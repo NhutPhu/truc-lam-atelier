@@ -465,14 +465,24 @@
     initialized = true;
     const Store = window.TrucLam.Store;
 
-    // Sticky header glass transition
-    function handleScroll() {
+    // Sticky header glass transition + dynamic announcement-bar offset (prevents mobile overlap)
+    function syncHeaderPosition() {
       const header = document.getElementById('main-header');
+      const ann = document.querySelector('.announcement-bar');
       if (!header) return;
-      header.classList.toggle('is-scrolled', window.scrollY > 36);
+      const annHeight = ann ? ann.offsetHeight : 36;
+      const scrolled = window.scrollY > Math.max(24, annHeight);
+      header.classList.toggle('is-scrolled', scrolled);
+      if (header.classList.contains('site-header--overlay')) {
+        header.style.top = scrolled ? '0px' : Math.max(0, annHeight - window.scrollY) + 'px';
+      }
     }
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
+    window.addEventListener('scroll', syncHeaderPosition, { passive: true });
+    window.addEventListener('resize', syncHeaderPosition, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(syncHeaderPosition);
+    }
+    syncHeaderPosition();
 
     // Delegated clicks
     document.addEventListener('click', function (e) {

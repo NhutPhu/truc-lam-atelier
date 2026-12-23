@@ -7,13 +7,16 @@
   background-color: var(--bg-dark);
   color: var(--ink-inverse);
   font-size: var(--text-xs);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-align: center;
   min-height: var(--announcement-height);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  gap: 0.2rem;
   padding: 0.45rem var(--gutter);
+  line-height: 1.4;
 }
 
 .announcement-bar span {
@@ -686,7 +689,7 @@
 /* Toast Notifications */
 .toast-stack {
   position: fixed;
-  right: 1.5rem;
+  left: 1.5rem;
   bottom: 1.5rem;
   z-index: var(--z-toast);
   display: flex;
