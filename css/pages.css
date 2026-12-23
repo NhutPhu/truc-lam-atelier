@@ -1122,12 +1122,14 @@
   justify-content: center;
   padding: 2rem;
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
-  transition: opacity var(--duration-base) ease;
+  transition: opacity var(--duration-base) ease, visibility var(--duration-base) ease;
 }
 
 .lightbox.is-open {
   opacity: 1;
+  visibility: visible;
   pointer-events: auto;
 }
 
@@ -1485,12 +1487,14 @@
     padding: 1.5rem;
     overflow-y: auto;
     transform: translateX(-100%);
-    transition: transform var(--duration-base) var(--ease-gallery);
+    visibility: hidden;
+    transition: transform var(--duration-base) var(--ease-gallery), visibility var(--duration-base) var(--ease-gallery);
     box-shadow: var(--shadow-float);
   }
 
   .shop-sidebar.is-open {
     transform: translateX(0);
+    visibility: visible;
   }
 
   .mobile-filter-trigger {

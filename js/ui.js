@@ -13,6 +13,7 @@
   };
 
   let initialized = false;
+  let lastFocusedTrigger = null;
 
   function badgeClass(label) {
     if (label === 'Giới hạn') return 'badge badge--limited';
@@ -405,30 +406,43 @@
     }).join('');
   }
 
-  function closeAllOverlays() {
+  function closeAllOverlays(restoreFocus) {
     ['cart-drawer', 'wishlist-drawer', 'mobile-nav-drawer', 'search-overlay'].forEach(function (id) {
       const el = document.getElementById(id);
       if (el) {
         el.classList.remove('is-open');
         el.setAttribute('aria-hidden', 'true');
+        el.inert = true;
       }
     });
     const sidebar = document.getElementById('shop-sidebar');
     if (sidebar) sidebar.classList.remove('is-open');
 
     const lightbox = document.getElementById('product-lightbox');
-    if (lightbox) lightbox.classList.remove('is-open');
+    if (lightbox) {
+      lightbox.classList.remove('is-open');
+      lightbox.inert = true;
+    }
 
     const backdrop = document.getElementById('overlay-backdrop');
     if (backdrop) backdrop.classList.remove('is-open');
     document.body.classList.remove('no-scroll');
+
+    if (restoreFocus !== false && lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+      const target = lastFocusedTrigger;
+      lastFocusedTrigger = null;
+      target.focus();
+    }
   }
 
   function openOverlay(id) {
-    closeAllOverlays();
+    const opener = document.activeElement;
+    closeAllOverlays(false);
+    lastFocusedTrigger = opener;
     const el = document.getElementById(id);
     const backdrop = document.getElementById('overlay-backdrop');
     if (!el) return;
+    el.inert = false;
     el.classList.add('is-open');
     el.setAttribute('aria-hidden', 'false');
     if (backdrop) backdrop.classList.add('is-open');
@@ -438,6 +452,9 @@
       const input = document.getElementById('global-search-input');
       renderSearchHits(input ? input.value : '');
       if (input) setTimeout(function () { input.focus(); }, 60);
+    } else {
+      const focusable = el.querySelector('button, a, input, [tabindex]:not([tabindex="-1"])');
+      if (focusable) setTimeout(function () { focusable.focus(); }, 60);
     }
   }
 
@@ -605,6 +622,10 @@
     renderHeader(activeNav);
     renderFooter();
     renderOverlays();
+    ['cart-drawer', 'wishlist-drawer', 'mobile-nav-drawer', 'search-overlay'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.inert = true;
+    });
     bindGlobalEvents();
     updateBadgesAndDrawers();
     initRevealObserver();

@@ -13,15 +13,23 @@
       'over-6': 'Trên 6.000.000₫'
     };
 
+    const TAG_MAP = {
+      'moi': 'Mới',
+      'ban-chay': 'Bán chạy',
+      'gioi-han': 'Giới hạn'
+    };
+
     // Safely read initial URL query parameters (Review Focus #2)
     const params = new URLSearchParams(window.location.search);
     const rawCat = params.get('category') || 'all';
+    const rawTag = Store.normalizeText(params.get('tag') || '').replace(/\s+/g, '-');
     const validCatSlugs = DATA.CATEGORIES.map(function (c) { return c.slug; });
 
     const filters = {
       category: validCatSlugs.indexOf(rawCat) >= 0 ? rawCat : 'all',
       price: 'all',
       finish: 'all',
+      tag: Object.prototype.hasOwnProperty.call(TAG_MAP, rawTag) ? rawTag : 'all',
       search: (params.get('search') || '').trim(),
       sort: 'featured'
     };
@@ -92,6 +100,7 @@
       try {
         const next = new URLSearchParams();
         if (filters.category !== 'all') next.set('category', filters.category);
+        if (filters.tag !== 'all') next.set('tag', filters.tag);
         if (filters.search) next.set('search', filters.search);
         const qs = next.toString();
         const url = window.location.pathname + (qs ? '?' + qs : '');
@@ -131,6 +140,9 @@
         const fin = Store.getFinishById(filters.finish);
         if (fin) chips.push({ type: 'finish', label: 'Hoàn thiện: ' + fin.name });
       }
+      if (filters.tag !== 'all' && TAG_MAP[filters.tag]) {
+        chips.push({ type: 'tag', label: 'Nhãn: ' + TAG_MAP[filters.tag] });
+      }
       if (filters.search) {
         chips.push({ type: 'search', label: 'Từ khóa: "' + filters.search + '"' });
       }
@@ -158,6 +170,7 @@
         if (filters.category !== 'all' && p.category !== filters.category) return false;
         if (!matchesPrice(p.price, filters.price)) return false;
         if (filters.finish !== 'all' && p.finishes.indexOf(filters.finish) === -1) return false;
+        if (filters.tag !== 'all' && p.badge !== TAG_MAP[filters.tag]) return false;
         if (normSearch) {
           const hay = Store.normalizeText(p.name + ' ' + p.shortDesc + ' ' + p.material + ' ' + p.village + ' ' + p.artisan);
           if (hay.indexOf(normSearch) === -1) return false;
@@ -219,6 +232,7 @@
       filters.category = 'all';
       filters.price = 'all';
       filters.finish = 'all';
+      filters.tag = 'all';
       filters.search = '';
       filters.sort = 'featured';
       if (searchInput) searchInput.value = '';
@@ -296,7 +310,7 @@
         if (type === 'search') {
           filters.search = '';
           if (searchInput) searchInput.value = '';
-        } else if (type === 'category' || type === 'price' || type === 'finish') {
+        } else if (type === 'category' || type === 'price' || type === 'finish' || type === 'tag') {
           filters[type] = 'all';
         }
         applyFilters();

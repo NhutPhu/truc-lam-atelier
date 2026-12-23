@@ -121,7 +121,7 @@
                 '<button type="button" id="qty-plus" aria-label="Tăng số lượng">+</button>' +
               '</div>' +
               '<button type="button" class="btn btn-primary" id="add-to-cart-btn">Thêm vào giỏ hàng</button>' +
-              '<button type="button" class="btn btn-secondary js-wishlist-toggle' + (wishActive ? ' is-active' : '') + '" data-product-id="' + Store.escapeHTML(product.id) + '" aria-label="Lưu yêu thích">' + UI.ICONS.heart + '</button>' +
+              '<button type="button" class="btn btn-secondary js-wishlist-toggle' + (wishActive ? ' is-active' : '') + '" data-product-id="' + Store.escapeHTML(product.id) + '" aria-label="' + (wishActive ? 'Bỏ yêu thích' : 'Lưu vào yêu thích') + '">' + UI.ICONS.heart + '</button>' +
             '</div>' +
 
             '<button type="button" class="btn btn-accent btn-full" id="buy-now-btn">Mua ngay · Thanh toán nhanh</button>' +
@@ -175,19 +175,30 @@
     const lightbox = document.getElementById('product-lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
     const closeLightboxBtn = document.getElementById('close-lightbox');
+    let lastFocusedTrigger = null;
+
+    if (lightbox) lightbox.inert = true;
 
     function openLightbox() {
       if (!lightbox || !lightboxImg) return;
+      lastFocusedTrigger = document.activeElement;
       lightboxImg.src = activeImgSrc;
       lightboxImg.alt = product.name;
+      lightbox.inert = false;
       lightbox.classList.add('is-open');
       document.body.classList.add('no-scroll');
+      if (closeLightboxBtn) setTimeout(function () { closeLightboxBtn.focus(); }, 60);
     }
 
     function closeLightbox() {
       if (!lightbox) return;
       lightbox.classList.remove('is-open');
+      lightbox.inert = true;
       document.body.classList.remove('no-scroll');
+      if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
+        lastFocusedTrigger.focus();
+        lastFocusedTrigger = null;
+      }
     }
 
     if (thumbsEl) {
