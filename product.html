@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi Tiết Tác Phẩm — TRÚC LÂM Atelier</title>
+  <meta name="description" content="Chi tiết tác phẩm decor tre nứa thủ công cao cấp tại TRÚC LÂM Atelier — kích thước, sắc độ hoàn thiện tre, câu chuyện nghệ nhân và đặt mua trực tuyến.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="product-detail">
+      <div class="container">
+        <nav class="breadcrumb" id="product-breadcrumb" aria-label="Breadcrumb"></nav>
+        <div id="product-detail-root"></div>
+      </div>
+    </section>
+
+    <section class="section section--surface" aria-labelledby="related-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow">Gợi ý phối hợp</span>
+            <h2 class="section-head__title" id="related-heading">Tác phẩm <span class="italic-accent">đồng điệu</span></h2>
+          </div>
+          <a href="shop.html" class="btn-ghost">Xem tất cả bộ sưu tập →</a>
+        </div>
+        <div class="product-grid" id="related-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fullscreen Image Lightbox -->
+  <div class="lightbox" id="product-lightbox" role="dialog" aria-modal="true" aria-label="Phóng to ảnh tác phẩm">
+    <button type="button" class="lightbox__close" id="close-lightbox" aria-label="Đóng ảnh phóng to">✕</button>
+    <img id="lightbox-img" src="assets/images/prod-den-van-may.jpg" alt="Ảnh phóng to tác phẩm">
+  </div>
+
+  <div id="site-footer"></div>
+  <div id="site-overlays"></div>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/product.js"></script>
+</body>
+</html>
