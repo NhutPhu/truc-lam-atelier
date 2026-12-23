@@ -1,0 +1,81 @@
+/* ==========================================================================
+   TRÚC LÂM Atelier — Design System Tokens
+   Organic Artisanal Luxury (Editorial Warm Gallery)
+   ========================================================================== */
+
+:root {
+  /* Colors */
+  --bg-canvas: #F7F3EC;
+  --bg-surface: #EFE9DE;
+  --bg-card: #FFFDF9;
+  --bg-dark: #1D1B18;
+  --bg-dark-elevated: #28241F;
+  --bg-glass: rgba(247, 243, 236, 0.88);
+
+  --ink-primary: #1D1B18;
+  --ink-secondary: #5C564D;
+  --ink-muted: #7C7468;
+  --ink-inverse: #F7F3EC;
+  --ink-inverse-soft: rgba(247, 243, 236, 0.78);
+
+  --border-subtle: rgba(29, 27, 24, 0.12);
+  --border-strong: rgba(29, 27, 24, 0.24);
+  --border-inverse: rgba(247, 243, 236, 0.2);
+
+  --accent-primary: #8C5A32;
+  --accent-primary-hover: #704523;
+  --accent-primary-soft: rgba(140, 90, 50, 0.12);
+
+  --accent-secondary: #3B5242;
+  --accent-secondary-soft: rgba(59, 82, 66, 0.12);
+
+  --status-error: #A84432;
+  --status-error-soft: rgba(168, 68, 50, 0.1);
+  --status-gold: #B78742;
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-body: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;      /* 12px */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-base: 1rem;       /* 16px */
+  --text-lg: 1.125rem;     /* 18px */
+  --text-xl: 1.375rem;     /* 22px */
+  --text-2xl: clamp(1.75rem, 2.5vw, 2.25rem);
+  --text-3xl: clamp(2.25rem, 3.8vw, 3.25rem);
+  --text-hero: clamp(2.75rem, 5.4vw, 4.65rem);
+
+  /* Layout & Spacing */
+  --container-max: 1360px;
+  --gutter: clamp(1.25rem, 3vw, 2.5rem);
+  --section-py: clamp(4.5rem, 7.5vw, 7.5rem);
+  --header-height: 76px;
+  --announcement-height: 36px;
+
+  /* Radii */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+
+  /* Shadows */
+  --shadow-subtle: 0 2px 12px rgba(29, 27, 24, 0.05);
+  --shadow-card: 0 12px 32px rgba(29, 27, 24, 0.08);
+  --shadow-float: 0 20px 54px rgba(29, 27, 24, 0.16);
+
+  /* Motion */
+  --ease-gallery: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 180ms;
+  --duration-base: 320ms;
+  --duration-slow: 560ms;
+
+  /* Z-index Layers */
+  --z-sticky: 40;
+  --z-header: 100;
+  --z-backdrop: 200;
+  --z-drawer: 220;
+  --z-modal: 260;
+  --z-toast: 300;
+}
