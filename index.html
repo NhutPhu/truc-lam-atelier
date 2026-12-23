@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TRÚC LÂM Atelier — Nghệ Thuật Decor Tre Nứa Thủ Công Cao Cấp</title>
+  <meta name="description" content="TRÚC LÂM Atelier — Thương hiệu decor tre nứa thủ công cao cấp Việt Nam. Đèn điêu khắc mây tre, bình uốn nghệ thuật, khay trà tre hun và tranh đan nổi 3D từ làng nghề Phú Vinh, Bao La.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <!-- 1. Editorial Full-Bleed Hero -->
+    <section class="hero" aria-label="Giới thiệu bộ sưu tập TRÚC LÂM Atelier">
+      <div class="hero__media">
+        <img src="assets/images/hero-interior.jpg" alt="Không gian phòng ăn tối giản với đèn thả trần tre điêu khắc Vân Mây tỏa ánh sáng vàng ấm" fetchpriority="high">
+      </div>
+      <div class="container">
+        <div class="hero__content">
+          <div>
+            <span class="eyebrow hero__eyebrow">Bộ sưu tập Thu — Đông 2026</span>
+            <h1 class="hero__title">Nghệ thuật <span class="italic-accent">tre nứa</span> trong không gian đương đại</h1>
+            <p class="hero__desc">Mỗi tác phẩm là kết tinh từ tre già 5 năm tuổi hun khói tự nhiên và hơn 45 giờ đan tay tỉ mỉ của các nghệ nhân làng nghề Việt — mang hơi thở tĩnh tại và ánh sáng dịu dàng về với ngôi nhà của bạn.</p>
+            <div class="hero__actions">
+              <a href="shop.html" class="btn btn-inverse">Khám phá bộ sưu tập</a>
+              <a href="#craft-story" class="btn btn-outline-inverse">Câu chuyện làng nghề</a>
+            </div>
+          </div>
+          <div class="hero__stats" aria-label="Cam kết thủ công">
+            <div>
+              <div class="hero__stat-num">5+ năm</div>
+              <div class="hero__stat-label">Tre luồng già tuyển chọn, hun khói tự nhiên 14 ngày</div>
+            </div>
+            <div>
+              <div class="hero__stat-num">100%</div>
+              <div class="hero__stat-label">Đan tay bởi nghệ nhân Phú Vinh, Bao La & Xuân Lai</div>
+            </div>
+            <div>
+              <div class="hero__stat-num">24 tháng</div>
+              <div class="hero__stat-label">Bảo hành mối mọt & đóng kiện gỗ giao toàn quốc</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 5 Curated Categories (Asymmetric Bento Grid) -->
+    <section class="section" aria-labelledby="categories-heading">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Danh mục điêu nghệ</span>
+            <h2 class="section-head__title" id="categories-heading">Năm dòng tác phẩm <span class="italic-accent">tuyển chọn</span></h2>
+          </div>
+          <p class="section-head__desc">Từ những chùm đèn thả trần mang hiệu ứng bóng đổ kiến trúc tới khay trà ghép đá bazan và phù điêu nan tre nổi khối 3D.</p>
+        </div>
+        <div class="bento-grid reveal" id="bento-categories"></div>
+      </div>
+    </section>
+
+    <!-- 3. Featured Masterpieces with Quick Category Tabs -->
+    <section class="section section--surface" aria-labelledby="featured-heading">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">Tuyển tác nổi bật</span>
+            <h2 class="section-head__title" id="featured-heading">Tác phẩm được <span class="italic-accent">yêu chuộng nhất</span></h2>
+          </div>
+          <div class="filter-tabs" id="featured-tabs" role="tablist" aria-label="Lọc nhanh tác phẩm nổi bật">
+            <button type="button" class="filter-tab is-active" data-cat="all" role="tab" aria-selected="true">Tất cả (8)</button>
+            <button type="button" class="filter-tab" data-cat="den-dieu-khac" role="tab" aria-selected="false">Đèn điêu khắc</button>
+            <button type="button" class="filter-tab" data-cat="binh-tuong-tre" role="tab" aria-selected="false">Bình & Tượng</button>
+            <button type="button" class="filter-tab" data-cat="khay-tra-ban-an" role="tab" aria-selected="false">Trà & Bàn ăn</button>
+            <button type="button" class="filter-tab" data-cat="tranh-decor-tuong" role="tab" aria-selected="false">Decor tường</button>
+            <button type="button" class="filter-tab" data-cat="gio-don-noi-that" role="tab" aria-selected="false">Giỏ & Đôn</button>
+          </div>
+        </div>
+        <div class="product-grid reveal" id="featured-grid"></div>
+        <div style="text-align:center;margin-top:3rem;">
+          <a href="shop.html" class="btn btn-secondary">Xem trọn bộ 12 tác phẩm →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Interactive Living Spaces Lookbook -->
+    <section class="section" id="lookbook" aria-labelledby="lookbook-heading">
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <span class="eyebrow">Không gian sống Lookbook</span>
+          <h2 class="section-head__title" id="lookbook-heading">Chạm để khám phá <span class="italic-accent">từng tác phẩm</span> trong không gian</h2>
+          <p class="section-head__desc">Nhấn vào các điểm sáng trên ảnh phòng khách để xem thông tin chi tiết và thêm trực tiếp tác phẩm vào giỏ hàng của bạn.</p>
+        </div>
+        <div class="lookbook-stage reveal" id="lookbook-stage">
+          <img class="lookbook-stage__img" src="assets/images/lookbook-living.jpg" alt="Phòng khách phối hợp đèn thả trần Vân Mây, bộ 5 đĩa tre Nhật Nguyệt, khay trà Tĩnh Tâm và đôn Phú Vinh" loading="lazy">
+          <div id="lookbook-hotspots"></div>
+          <div class="lookbook-popover is-hidden" id="lookbook-popover" role="region" aria-label="Thông tin sản phẩm Lookbook"></div>
+        </div>
+        <div class="lookbook-legend reveal" id="lookbook-legend"></div>
+      </div>
+    </section>
+
+    <!-- 5. Craftsmanship & Artisan Village Story -->
+    <section class="section section--surface" id="craft-story" aria-labelledby="craft-heading">
+      <div class="container">
+        <div class="craft-grid">
+          <div class="craft-media reveal">
+            <img src="assets/images/craft-artisan.jpg" alt="Đôi bàn tay nghệ nhân đan từng nan tre hun mật ong dưới ánh nắng xưởng thủ công" loading="lazy">
+            <blockquote class="craft-quote">
+              <p>“Một nan tre đẹp phải có độ dẻo của tuổi già, sắc ấm của khói rơm và nhịp thở chậm rãi của người thợ.”</p>
+              <cite>— Nghệ nhân Ưu tú Nguyễn Văn Tĩnh · Làng nghề Phú Vinh</cite>
+            </blockquote>
+          </div>
+          <div class="reveal">
+            <span class="eyebrow">Hành trình chế tác</span>
+            <h2 class="section-head__title" id="craft-heading">Từ rừng tre già đến <span class="italic-accent">tác phẩm điêu khắc</span></h2>
+            <p class="muted" style="margin-top:1rem;">Chúng tôi từ chối hóa chất tẩy trắng công nghiệp. Mỗi sản phẩm của TRÚC LÂM đều đi qua quy trình thủ công ba chặng kéo dài nhiều tuần lễ để đạt độ bền và sắc độ tự nhiên nhất.</p>
+            <div class="craft-steps">
+              <div class="craft-step">
+                <div class="craft-step__num">01</div>
+                <div>
+                  <h3 class="craft-step__title">Tuyển tre già 5 năm tuổi</h3>
+                  <p class="craft-step__desc">Thu hoạch đúng mùa khô khi thân tre đạt mật độ sợi dày và ít đường nhất, giúp hạn chế tối đa co ngót theo thời gian.</p>
+                </div>
+              </div>
+              <div class="craft-step">
+                <div class="craft-step__num">02</div>
+                <div>
+                  <h3 class="craft-step__title">Hun khói rơm & uốn nhiệt tự nhiên</h3>
+                  <p class="craft-step__desc">Ngâm suối và hun khói suốt 14 ngày để tạo màu mật ong – nâu trầm tự nhiên, kháng mối mọt bền bỉ mà vẫn giữ nguyên hương tre mộc.</p>
+                </div>
+              </div>
+              <div class="craft-step">
+                <div class="craft-step__num">03</div>
+                <div>
+                  <h3 class="craft-step__title">Đan tay & hoàn thiện dầu lanh</h3>
+                  <p class="craft-step__desc">Từng nan tre được vót mảnh đến 0.8mm, đan cài không mối nối lộ liễu và dưỡng bề mặt bằng dầu lanh hữu cơ mềm mịn khi chạm vào.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Testimonials from Architects & Collectors -->
+    <section class="section" aria-labelledby="testimonials-heading">
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <span class="eyebrow">Cảm nhận đồng điệu</span>
+          <h2 class="section-head__title" id="testimonials-heading">Được tin chọn bởi <span class="italic-accent">Kiến trúc sư & Gia chủ</span></h2>
+        </div>
+        <div class="testimonials-grid reveal" id="testimonials-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <div id="site-overlays"></div>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/home.js"></script>
+</body>
+</html>
