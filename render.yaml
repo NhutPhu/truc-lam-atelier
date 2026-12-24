@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: truc-lam-atelier
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_PASSWORD
+        value: truclam2026
+      - key: SECRET_KEY
+        generateValue: true
+      - key: LLM_PROVIDER
+        value: auto
+      - key: OLLAMA_BASE_URL
+        value: ""
+      - key: OLLAMA_CHAT_MODEL
+        value: qwen2.5:7b
+      - key: OLLAMA_EMBED_MODEL
+        value: bge-m3
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
