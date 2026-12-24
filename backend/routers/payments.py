@@ -6,13 +6,13 @@ from urllib.parse import urlencode
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
-from sqlalchemy import update
+from sqlalchemy import case, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from backend.config import get_settings
 from backend.database import get_db
 from backend.models import Order
-from backend.rate_limit import client_ip
+from backend.rate_limit import RateLimiter, client_ip
 from backend.schemas import SimulatorCompleteRequest
 from backend.services.mailer import dispatch_order_email_task, is_email_configured
 from backend.services.vnpay import (
@@ -20,14 +20,15 @@ from backend.services.vnpay import (
     build_simulator_url,
     build_vnpay_payment_url,
     extract_order_code,
+    is_simulator_enabled,
     is_vnpay_live_configured,
     make_txn_ref,
     verify_simulator_token,
     verify_vnpay_signature,
-    vnpay_response_message,
 )
 
 router = APIRouter(prefix="/api/payments", tags=["Payments"])
+retry_rate_limiter = RateLimiter(max_requests=10, window_seconds=60)
 
 
 def resolve_public_base_url(request: Request) -> str:
@@ -86,7 +87,6 @@ def _process_vnpay_callback(
 
     if resp_code == "00" and txn_status == "00":
         now = datetime.now(timezone.utc)
-        next_status = "crafting" if order.status == "pending" else order.status
         res = db.execute(
             update(Order)
             .where(Order.order_code == order.order_code, Order.payment_status != "paid", Order.status != "cancelled")
@@ -94,7 +94,7 @@ def _process_vnpay_callback(
                 payment_status="paid",
                 payment_ref=txn_no[:80],
                 paid_at=now,
-                status=next_status,
+                status=case((Order.status == "pending", "crafting"), else_=Order.status),
             )
         )
         db.commit()
@@ -110,10 +110,15 @@ def _process_vnpay_callback(
             return {"rsp_code": "00", "message": "Confirm Success", "order_code": order_code, "paid": True}
         return {"rsp_code": "02", "message": "Order already confirmed", "order_code": order_code, "paid": True}
 
-    # Payment failed or cancelled by customer
+    # Payment failed or cancelled by customer — only update if this callback belongs to the latest attempt
     db.execute(
         update(Order)
-        .where(Order.order_code == order.order_code, Order.payment_status != "paid", Order.status != "cancelled")
+        .where(
+            Order.order_code == order.order_code,
+            Order.vnp_txn_ref == txn_ref,
+            Order.payment_status != "paid",
+            Order.status != "cancelled",
+        )
         .values(payment_status="failed")
     )
     db.commit()
@@ -159,14 +164,7 @@ def vnpay_return(
         else "invalid_amount" if result["rsp_code"] == "04"
         else result.get("vnp_code", "99")
     )
-    msg = (
-        "Đơn hàng đã bị hủy trước khi thanh toán hoàn tất."
-        if reason == "cancelled"
-        else "Chữ ký xác thực giao dịch không hợp lệ."
-        if reason == "invalid_signature"
-        else vnpay_response_message(reason)
-    )
-    qs = urlencode({"code": code, "status": "failed", "reason": reason, "msg": msg})
+    qs = urlencode({"code": code, "status": "failed", "reason": reason})
     return RedirectResponse(url=f"/payment-result.html?{qs}", status_code=302)
 
 
@@ -187,6 +185,7 @@ def retry_vnpay_payment(
     request: Request,
     db: Session = Depends(get_db),
 ):
+    retry_rate_limiter.check(client_ip(request))
     clean_code = order_code.strip().upper()
     order = db.get(Order, clean_code)
     if not order:
@@ -198,10 +197,21 @@ def retry_vnpay_payment(
     if order.payment_status == "paid":
         raise HTTPException(status_code=400, detail="Đơn hàng này đã được thanh toán.")
 
-    # Generate brand-new unique vnp_txn_ref so real VNPay Sandbox never rejects duplicate TxnRef
-    order.vnp_txn_ref = make_txn_ref(order.order_code)
-    order.payment_status = "pending_online"
+    # Atomic conditional update prevents overwriting concurrent paid/cancelled transitions
+    new_txn_ref = make_txn_ref(order.order_code)
+    res = db.execute(
+        update(Order)
+        .where(
+            Order.order_code == order.order_code,
+            Order.payment_method == "vnpay",
+            Order.status != "cancelled",
+            Order.payment_status.in_(("failed", "pending_online")),
+        )
+        .values(vnp_txn_ref=new_txn_ref, payment_status="pending_online")
+    )
     db.commit()
+    if res.rowcount != 1:
+        raise HTTPException(status_code=400, detail="Đơn hàng không còn ở trạng thái cho phép thanh toán lại.")
     db.refresh(order)
 
     payment_url = create_payment_url_for_order(order, request)
@@ -218,9 +228,10 @@ def complete_simulator_payment(
     request: Request,
     db: Session = Depends(get_db),
 ):
-    """Only active in simulator mode (no live VNPay keys); signs a real HMAC-SHA512 return callback."""
-    if is_vnpay_live_configured():
-        raise HTTPException(status_code=403, detail="Cổng VNPay Sandbox thật đang được bật.")
+    """Only active when neither live VNPay credential is configured; signs a real HMAC-SHA512 return callback."""
+    retry_rate_limiter.check(client_ip(request))
+    if not is_simulator_enabled():
+        raise HTTPException(status_code=403, detail="Cổng giả lập VNPay không khả dụng khi đã cấu hình khóa VNPay.")
 
     if not verify_simulator_token(payload.order_code, payload.txn_ref, payload.amount, payload.sig):
         raise HTTPException(status_code=400, detail="Chữ ký phiên giả lập không hợp lệ.")
@@ -232,7 +243,7 @@ def complete_simulator_payment(
     code_map = {"success": "00", "cancel": "24", "insufficient": "51"}
     resp_code = code_map[payload.outcome]
     callback_url = build_signed_return_callback_url(
-        base_url=resolve_public_base_url(request),
+        base_url="",
         txn_ref=payload.txn_ref,
         amount_vnd=order.total,
         response_code=resp_code,

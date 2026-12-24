@@ -4,8 +4,10 @@ from __future__ import annotations
 import html
 import smtplib
 from datetime import datetime, timezone
+from email.header import Header
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from email.utils import formataddr
 from typing import Any
 
 import httpx
@@ -257,7 +259,7 @@ def send_order_email(
             msg = MIMEMultipart("alternative")
             msg["Subject"] = subject
             sender_email = s.MAIL_FROM_EMAIL or s.SMTP_USER
-            msg["From"] = f"{s.MAIL_FROM_NAME} <{sender_email}>"
+            msg["From"] = formataddr((str(Header(s.MAIL_FROM_NAME, "utf-8")), sender_email))
             msg["To"] = to_email
             msg.attach(MIMEText(text_body, "plain", "utf-8"))
             msg.attach(MIMEText(html_body, "html", "utf-8"))

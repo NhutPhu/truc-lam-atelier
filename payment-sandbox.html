@@ -72,6 +72,9 @@
             sig: sig,
             outcome: outcome
           });
+          if (!res || typeof res.redirect_url !== 'string' || !res.redirect_url.startsWith('/')) {
+            throw new Error('Liên kết chuyển hướng không hợp lệ.');
+          }
           window.location.href = res.redirect_url;
         } catch (err) {
           errEl.textContent = (err && err.message) || 'Không thể hoàn tất giao dịch giả lập.';

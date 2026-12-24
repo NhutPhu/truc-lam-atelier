@@ -58,10 +58,15 @@ def _verify_payload(token: str, secret: str | None = None) -> dict:
     if len(parts) != 2:
         raise HTTPException(status_code=401, detail="Token xác thực không hợp lệ.")
     payload_b64, sig_b64 = parts
+    try:
+        payload_bytes = payload_b64.encode("ascii")
+        sig_bytes = sig_b64.encode("ascii")
+    except UnicodeEncodeError as exc:
+        raise HTTPException(status_code=401, detail="Token xác thực không hợp lệ.") from exc
     expected_sig = _b64url_encode(
-        hmac.new(sec, payload_b64.encode("ascii"), hashlib.sha256).digest()
-    )
-    if not hmac.compare_digest(sig_b64, expected_sig):
+        hmac.new(sec, payload_bytes, hashlib.sha256).digest()
+    ).encode("ascii")
+    if not hmac.compare_digest(sig_bytes, expected_sig):
         raise HTTPException(status_code=401, detail="Phiên đăng nhập không hợp lệ.")
     try:
         payload = json.loads(_b64url_decode(payload_b64).decode("utf-8"))
@@ -82,7 +87,7 @@ def create_admin_token(secret: str | None = None, username: str = "admin") -> st
 
 def verify_admin_token(token: str, secret: str | None = None) -> dict:
     payload = _verify_payload(token, secret=secret)
-    if payload.get("role") not in ("admin", None):
+    if payload.get("role") != "admin":
         raise HTTPException(status_code=403, detail="Bạn không có quyền quản trị viên.")
     return payload
 

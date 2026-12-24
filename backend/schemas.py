@@ -1,9 +1,12 @@
 """Pydantic v2 request and response schemas."""
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+EMAIL_RE = re.compile(r"^[^\s@\r\n]+@[^\s@\r\n]+\.[^\s@\r\n]+$")
 
 
 class OrderItemInput(BaseModel):
@@ -41,6 +44,16 @@ class OrderCreateRequest(BaseModel):
         cleaned = "".join(ch for ch in v.strip() if ch not in " .-")
         if len(cleaned) < 9:
             raise ValueError("Số điện thoại không hợp lệ.")
+        return cleaned
+
+    @field_validator("customer_email")
+    @classmethod
+    def clean_email(cls, v: str) -> str:
+        if "\r" in v or "\n" in v:
+            raise ValueError("Địa chỉ email không hợp lệ.")
+        cleaned = v.strip().lower()
+        if not EMAIL_RE.match(cleaned):
+            raise ValueError("Địa chỉ email không hợp lệ.")
         return cleaned
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from sqlalchemy import or_
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from backend.auth import (
@@ -61,7 +61,11 @@ def register_customer(
         role="customer",
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=400, detail="Email này đã được đăng ký tài khoản. Vui lòng đăng nhập.")
     db.refresh(user)
 
     token = create_user_token(user.id, user.email)
@@ -126,7 +130,7 @@ def get_my_orders(claims: dict = Depends(require_customer), db: Session = Depend
 
     rows = (
         db.query(Order)
-        .filter(or_(Order.user_id == user.id, Order.customer_email == user.email))
+        .filter(Order.user_id == user.id)
         .order_by(Order.created_at.desc())
         .all()
     )

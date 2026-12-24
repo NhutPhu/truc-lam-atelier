@@ -41,9 +41,19 @@ def is_vnpay_live_configured() -> bool:
     return bool(s.VNP_TMN_CODE and s.VNP_HASH_SECRET)
 
 
+def is_simulator_enabled() -> bool:
+    """Simulator is ONLY allowed when neither live VNPay credential is set."""
+    s = get_settings()
+    return not s.VNP_TMN_CODE and not s.VNP_HASH_SECRET
+
+
+def _simulator_secret() -> str:
+    return f"sim_{get_settings().SECRET_KEY}"
+
+
 def active_signing_secret() -> str:
     s = get_settings()
-    return s.VNP_HASH_SECRET if s.VNP_HASH_SECRET else f"sim_{s.SECRET_KEY}"
+    return s.VNP_HASH_SECRET if is_vnpay_live_configured() else _simulator_secret()
 
 
 def make_txn_ref(order_code: str) -> str:
@@ -121,14 +131,15 @@ def build_vnpay_payment_url(
 
 def build_simulator_url(base_url: str, order_code: str, txn_ref: str, amount_vnd: int) -> str:
     """Build signed URL to built-in VNPay Sandbox Simulator page when real keys are not yet configured."""
-    secret = active_signing_secret()
+    secret = _simulator_secret()
     sig = hmac.new(secret.encode("utf-8"), f"{order_code}:{txn_ref}:{amount_vnd}".encode("utf-8"), hashlib.sha256).hexdigest()
     qs = urlencode({"code": order_code, "txn_ref": txn_ref, "amount": str(amount_vnd), "sig": sig})
-    return f"{base_url.rstrip('/')}/payment-sandbox.html?{qs}"
+    prefix = base_url.rstrip("/") if base_url else ""
+    return f"{prefix}/payment-sandbox.html?{qs}"
 
 
 def verify_simulator_token(order_code: str, txn_ref: str, amount_vnd: int, sig: str) -> bool:
-    secret = active_signing_secret()
+    secret = _simulator_secret()
     expected = hmac.new(secret.encode("utf-8"), f"{order_code}:{txn_ref}:{amount_vnd}".encode("utf-8"), hashlib.sha256).hexdigest()
     return hmac.compare_digest((sig or "").encode("utf-8"), expected.encode("utf-8"))
 
@@ -158,4 +169,5 @@ def build_signed_return_callback_url(
     }
     hash_data = _build_hash_data(params)
     secure_hash = sign_vnpay_params(params, active_signing_secret())
-    return f"{base_url.rstrip('/')}/api/payments/vnpay/return?{hash_data}&vnp_SecureHash={secure_hash}"
+    prefix = base_url.rstrip("/") if base_url else ""
+    return f"{prefix}/api/payments/vnpay/return?{hash_data}&vnp_SecureHash={secure_hash}"
