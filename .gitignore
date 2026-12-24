@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+truc_lam.db
+truc_lam.db-*
+backend/rag/.embed_cache.json
+.superpowers/
+.DS_Store
