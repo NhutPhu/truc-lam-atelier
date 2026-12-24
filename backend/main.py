@@ -69,7 +69,7 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
     # Wire Admin product/AI-settings updates -> automatic RAG index refresh
     admin.set_reindex_callback(lambda db, reset_breaker=False: chat.rebuild_rag_index(db, reset_breaker=reset_breaker))
 
-    @application.get("/api/health", tags=["System"])
+    @application.api_route("/api/health", methods=["GET", "HEAD"], tags=["System"])
     def health_check():
         settings = get_settings()
         rag = chat.get_rag_status()
@@ -94,7 +94,7 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
         if dir_path.is_dir():
             application.mount(f"/{folder}", StaticFiles(directory=str(dir_path)), name=folder)
 
-    @application.get("/", include_in_schema=False)
+    @application.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
     def serve_root():
         return FileResponse(PROJECT_ROOT / "index.html")
 

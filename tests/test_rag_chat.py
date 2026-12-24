@@ -98,3 +98,5 @@ def test_static_frontend_root_serves_index_html(chat_env):
     res = client.get("/")
     assert res.status_code == 200
     assert "Nếp Tre" in res.text
+    assert client.head("/api/health").status_code == 200
+    assert client.head("/").status_code == 200
