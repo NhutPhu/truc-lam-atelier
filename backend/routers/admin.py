@@ -1,0 +1,386 @@
+"""Admin authentication, stats, orders, products CRUD, chat logs, and runtime AI settings."""
+from __future__ import annotations
+
+import re
+from collections import Counter
+from typing import Callable
+from urllib.parse import urlparse
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
+
+from backend.auth import TOKEN_TTL_SECONDS, create_admin_token, require_admin, verify_admin_credentials
+from backend.config import get_settings
+from backend.database import get_db
+from backend.models import AppSetting, Category, ChatLog, Order, Product
+from backend.routers.orders import STATUS_LABELS
+from backend.schemas import (
+    AISettingsUpdateRequest,
+    AdminLoginRequest,
+    AdminProductCreateRequest,
+    AdminProductUpdateRequest,
+    OrderStatusUpdateRequest,
+)
+from backend.services.pricing import normalize_vi, serialize_product
+
+router = APIRouter(prefix="/api/admin", tags=["Admin"])
+
+TRYCLOUDFLARE_HOST_RE = re.compile(r"^[a-z0-9-]+\.trycloudflare\.com$")
+_reindex_callback: Callable[[Session], None] | None = None
+
+
+def set_reindex_callback(fn: Callable[[Session], None] | None) -> None:
+    global _reindex_callback
+    _reindex_callback = fn
+
+
+def _trigger_reindex(db: Session) -> None:
+    if _reindex_callback is not None:
+        try:
+            _reindex_callback(db)
+        except Exception:
+            pass
+
+
+def validate_ollama_url(raw_url: str) -> str:
+    """Strict SSRF whitelist: allow empty, http://localhost|127.0.0.1:*, or https://*.trycloudflare.com."""
+    url = (raw_url or "").strip().rstrip("/")
+    if not url:
+        return ""
+    parsed = urlparse(url)
+    if parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise HTTPException(status_code=400, detail="URL Ollama không hợp lệ.")
+    if parsed.path not in ("", "/"):
+        raise HTTPException(status_code=400, detail="URL Ollama không cần đường dẫn con (chỉ nhập gốc domain/port).")
+
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme == "http" and host in ("localhost", "127.0.0.1"):
+        return url
+    if parsed.scheme == "https" and TRYCLOUDFLARE_HOST_RE.match(host):
+        return url
+
+    raise HTTPException(
+        status_code=400,
+        detail="Chỉ chấp nhận http://127.0.0.1:<port>, http://localhost:<port> hoặc https://<subdomain>.trycloudflare.com để chống SSRF.",
+    )
+
+
+def validate_image_path(image: str) -> str:
+    clean = (image or "").strip()
+    if clean.startswith("assets/images/") and ".." not in clean:
+        return clean
+    if clean.startswith("https://") and len(clean) > 12:
+        return clean
+    raise HTTPException(
+        status_code=400,
+        detail="Ảnh sản phẩm phải chọn từ bộ ảnh có sẵn (assets/images/...) hoặc URL https:// hợp lệ.",
+    )
+
+
+def slugify_product_id(name: str) -> str:
+    base = normalize_vi(name)
+    slug = re.sub(r"[^a-z0-9]+", "-", base).strip("-")
+    return slug[:64] or "tac-pham-tre"
+
+
+def get_runtime_ai_settings(db: Session) -> dict[str, str]:
+    settings = get_settings()
+    stored_url = db.get(AppSetting, "ollama_base_url")
+    stored_provider = db.get(AppSetting, "llm_provider")
+    return {
+        "ollama_base_url": stored_url.value if stored_url is not None else settings.OLLAMA_BASE_URL,
+        "llm_provider": stored_provider.value if stored_provider is not None else settings.LLM_PROVIDER,
+        "ollama_chat_model": settings.OLLAMA_CHAT_MODEL,
+        "ollama_embed_model": settings.OLLAMA_EMBED_MODEL,
+        "groq_configured": "true" if bool(settings.GROQ_API_KEY) else "false",
+    }
+
+
+@router.post("/login")
+def admin_login(payload: AdminLoginRequest):
+    if not verify_admin_credentials(payload.username, payload.password):
+        raise HTTPException(status_code=401, detail="Sai tài khoản hoặc mật khẩu quản trị.")
+    return {
+        "token": create_admin_token(username="admin"),
+        "token_type": "bearer",
+        "expires_in": TOKEN_TTL_SECONDS,
+        "username": "admin",
+    }
+
+
+@router.get("/stats")
+def admin_stats(_admin: str = Depends(require_admin), db: Session = Depends(get_db)):
+    orders = db.query(Order).all()
+    products = db.query(Product).all()
+    chats = db.query(ChatLog).all()
+
+    revenue = sum(o.total for o in orders if o.status != "cancelled")
+    status_counts = Counter(o.status for o in orders)
+    provider_counts = Counter(c.provider_used for c in chats)
+
+    rec_counter: Counter[str] = Counter()
+    for log in chats:
+        for pid in log.recommended_product_ids_json or []:
+            rec_counter[pid] += 1
+
+    prod_names = {p.id: p.name for p in products}
+    top_recommended = [
+        {"product_id": pid, "name": prod_names.get(pid, pid), "count": cnt}
+        for pid, cnt in rec_counter.most_common(5)
+    ]
+
+    return {
+        "total_orders": len(orders),
+        "total_revenue": revenue,
+        "active_products": sum(1 for p in products if p.is_active),
+        "total_products": len(products),
+        "low_stock_products": sum(1 for p in products if p.is_active and p.stock <= 3),
+        "total_chats": len(chats),
+        "order_status_counts": dict(status_counts),
+        "chat_provider_counts": dict(provider_counts),
+        "top_recommended_products": top_recommended,
+    }
+
+
+@router.get("/orders")
+def admin_list_orders(
+    status: str | None = Query(default=None),
+    _admin: str = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    q = db.query(Order).order_by(Order.created_at.desc())
+    if status and status != "all":
+        q = q.filter(Order.status == status)
+    orders = q.all()
+    return {
+        "orders": [
+            {
+                "order_code": o.order_code,
+                "customer_name": o.customer_name,
+                "customer_phone": o.customer_phone,
+                "customer_email": o.customer_email,
+                "city": o.city,
+                "address": o.address,
+                "note": o.note,
+                "shipping_method": o.shipping_method,
+                "payment_method": o.payment_method,
+                "voucher_code": o.voucher_code,
+                "subtotal": o.subtotal,
+                "discount": o.discount,
+                "standard_fee": o.standard_fee,
+                "crate_fee": o.crate_fee,
+                "total": o.total,
+                "status": o.status,
+                "status_label": STATUS_LABELS.get(o.status, o.status),
+                "items": o.items_json,
+                "created_at": o.created_at.isoformat(),
+                "updated_at": o.updated_at.isoformat(),
+            }
+            for o in orders
+        ]
+    }
+
+
+@router.patch("/orders/{order_code}")
+def admin_update_order_status(
+    order_code: str,
+    payload: OrderStatusUpdateRequest,
+    _admin: str = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    order = db.get(Order, order_code.strip().upper())
+    if not order:
+        raise HTTPException(status_code=404, detail="Không tìm thấy đơn hàng.")
+
+    old_status = order.status
+    new_status = payload.status
+
+    # Transactional stock rollback on cancel, re-deduct if reactivated from cancelled
+    if old_status != "cancelled" and new_status == "cancelled":
+        for item in order.items_json or []:
+            prod = db.get(Product, item.get("product_id"))
+            if prod:
+                prod.stock += int(item.get("qty", 0))
+    elif old_status == "cancelled" and new_status != "cancelled":
+        for item in order.items_json or []:
+            prod = db.get(Product, item.get("product_id"))
+            if prod:
+                prod.stock = max(0, prod.stock - int(item.get("qty", 0)))
+
+    order.status = new_status
+    db.commit()
+    db.refresh(order)
+
+    return {
+        "order_code": order.order_code,
+        "status": order.status,
+        "status_label": STATUS_LABELS.get(order.status, order.status),
+        "updated_at": order.updated_at.isoformat(),
+    }
+
+
+@router.get("/products")
+def admin_list_products(_admin: str = Depends(require_admin), db: Session = Depends(get_db)):
+    rows = db.query(Product).order_by(Product.is_active.desc(), Product.created_at.desc()).all()
+    return {"products": [serialize_product(p) for p in rows]}
+
+
+@router.post("/products", status_code=201)
+def admin_create_product(
+    payload: AdminProductCreateRequest,
+    _admin: str = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    if not db.get(Category, payload.category_slug):
+        raise HTTPException(status_code=400, detail=f"Danh mục '{payload.category_slug}' không tồn tại.")
+
+    sku_clean = payload.sku.strip().upper()
+    if db.query(Product).filter(Product.sku == sku_clean).first():
+        raise HTTPException(status_code=400, detail=f"Mã SKU '{sku_clean}' đã tồn tại.")
+
+    pid = slugify_product_id(payload.id or payload.name)
+    base_pid = pid
+    suffix = 2
+    while db.get(Product, pid):
+        pid = f"{base_pid}-{suffix}"
+        suffix += 1
+
+    img = validate_image_path(payload.image)
+    dims = payload.dimensions.strip() or "Tiêu chuẩn thủ công"
+
+    prod = Product(
+        id=pid,
+        sku=sku_clean,
+        name=payload.name.strip(),
+        category_slug=payload.category_slug,
+        base_price=payload.base_price,
+        badge=payload.badge.strip() if payload.badge else None,
+        is_featured=payload.is_featured,
+        is_active=True,
+        stock=payload.stock,
+        rating=5.0,
+        review_count=1,
+        short_desc=payload.short_desc.strip() or f"Tác phẩm thủ công {payload.name.strip()} từ tre già hun khói tự nhiên.",
+        story="Chế tác thủ công theo lô nhỏ tại xưởng TRÚC LÂM Atelier từ tre già 5 năm tuổi hun khói rơm nếp tự nhiên.",
+        artisan="Nghệ nhân Xưởng Phú Vinh",
+        village="Làng nghề Phú Vinh, Hà Nội",
+        craft_hours=24,
+        material="Tre già hun khói tự nhiên hoàn thiện dầu lanh hữu cơ",
+        dimensions=dims,
+        weight="1.8 kg",
+        care="Dùng chổi lông mềm phủi bụi định kỳ. Tránh ẩm ướt trực tiếp.",
+        image=img,
+        gallery_json=[img, "assets/images/lookbook-living.jpg", "assets/images/craft-artisan.jpg"],
+        finishes_json=["hun-mat-ong", "tu-nhien", "hun-nau-tram"],
+        sizes_json=[{"label": f"Tiêu chuẩn ({dims})", "priceDelta": 0, "dimensions": dims}],
+        spaces_json=payload.spaces or ["phong-khach", "qua-tang"],
+    )
+    db.add(prod)
+    db.commit()
+    db.refresh(prod)
+    _trigger_reindex(db)
+    return serialize_product(prod)
+
+
+@router.patch("/products/{product_id}")
+def admin_update_product(
+    product_id: str,
+    payload: AdminProductUpdateRequest,
+    _admin: str = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    prod = db.get(Product, product_id)
+    if not prod:
+        raise HTTPException(status_code=404, detail="Không tìm thấy tác phẩm.")
+
+    data = payload.model_dump(exclude_unset=True)
+    if "image" in data and data["image"] is not None:
+        prod.image = validate_image_path(data["image"])
+    if "name" in data and data["name"] is not None:
+        prod.name = data["name"].strip()
+    if "base_price" in data and data["base_price"] is not None:
+        prod.base_price = data["base_price"]
+    if "stock" in data and data["stock"] is not None:
+        prod.stock = data["stock"]
+    if "badge" in data:
+        prod.badge = data["badge"].strip() if data["badge"] else None
+    if "is_featured" in data and data["is_featured"] is not None:
+        prod.is_featured = data["is_featured"]
+    if "is_active" in data and data["is_active"] is not None:
+        prod.is_active = data["is_active"]
+    if "short_desc" in data and data["short_desc"] is not None:
+        prod.short_desc = data["short_desc"].strip()
+    if "dimensions" in data and data["dimensions"] is not None:
+        prod.dimensions = data["dimensions"].strip()
+    if "spaces" in data and data["spaces"] is not None:
+        prod.spaces_json = data["spaces"]
+
+    db.commit()
+    db.refresh(prod)
+    _trigger_reindex(db)
+    return serialize_product(prod)
+
+
+@router.delete("/products/{product_id}")
+def admin_soft_delete_product(
+    product_id: str,
+    _admin: str = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    prod = db.get(Product, product_id)
+    if not prod:
+        raise HTTPException(status_code=404, detail="Không tìm thấy tác phẩm.")
+    prod.is_active = False
+    db.commit()
+    _trigger_reindex(db)
+    return {"status": "deleted", "product_id": product_id}
+
+
+@router.get("/chat-logs")
+def admin_chat_logs(
+    limit: int = Query(default=30, ge=1, le=100),
+    _admin: str = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    rows = db.query(ChatLog).order_by(ChatLog.created_at.desc()).limit(limit).all()
+    return {
+        "logs": [
+            {
+                "id": r.id,
+                "session_id": r.session_id,
+                "user_message": r.user_message,
+                "assistant_reply": r.assistant_reply,
+                "recommended_product_ids": r.recommended_product_ids_json or [],
+                "retrieved_sources": r.retrieved_sources_json or [],
+                "provider_used": r.provider_used,
+                "retrieval_mode": r.retrieval_mode,
+                "latency_ms": r.latency_ms,
+                "created_at": r.created_at.isoformat(),
+            }
+            for r in rows
+        ]
+    }
+
+
+@router.get("/ai-settings")
+def admin_get_ai_settings(_admin: str = Depends(require_admin), db: Session = Depends(get_db)):
+    return get_runtime_ai_settings(db)
+
+
+@router.patch("/ai-settings")
+def admin_update_ai_settings(
+    payload: AISettingsUpdateRequest,
+    _admin: str = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    clean_url = validate_ollama_url(payload.ollama_base_url)
+
+    for k, v in [("ollama_base_url", clean_url), ("llm_provider", payload.llm_provider)]:
+        existing = db.get(AppSetting, k)
+        if existing:
+            existing.value = v
+        else:
+            db.add(AppSetting(key=k, value=v))
+    db.commit()
+    _trigger_reindex(db)
+    return get_runtime_ai_settings(db)

@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.config import get_settings
 from backend.database import SessionLocal, init_db
-from backend.routers import catalog, orders
+from backend.routers import admin, catalog, orders
 from backend.seed import seed_database
 
 
@@ -48,6 +48,7 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
 
     application.include_router(catalog.router)
     application.include_router(orders.router)
+    application.include_router(admin.router)
 
     return application
 
