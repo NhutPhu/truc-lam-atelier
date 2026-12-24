@@ -43,6 +43,7 @@ def ensure_order_columns(target_engine=None) -> None:
     existing = {c["name"] for c in insp.get_columns("orders")}
     is_pg = eng.dialect.name == "postgresql"
     ts_type = "TIMESTAMP WITH TIME ZONE" if is_pg else "DATETIME"
+    json_type = "JSON" if is_pg else "TEXT"
 
     migrations = [
         ("user_id", "INTEGER"),
@@ -53,6 +54,16 @@ def ensure_order_columns(target_engine=None) -> None:
         ("email_status", "VARCHAR(24) NOT NULL DEFAULT 'pending'"),
         ("email_error", "TEXT"),
         ("email_sent_at", ts_type),
+        ("cancel_reason", "TEXT"),
+        ("cancelled_at", ts_type),
+        ("completed_at", ts_type),
+        ("refund_status", "VARCHAR(24) NOT NULL DEFAULT 'none'"),
+        ("refund_amount", "INTEGER NOT NULL DEFAULT 0"),
+        ("refund_reason", "TEXT"),
+        ("refund_bank_info", json_type),
+        ("refund_ref", "VARCHAR(80)"),
+        ("refund_note", "TEXT"),
+        ("refunded_at", ts_type),
     ]
     with eng.begin() as conn:
         for col_name, col_ddl in migrations:

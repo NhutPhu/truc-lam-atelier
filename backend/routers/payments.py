@@ -79,8 +79,8 @@ def _process_vnpay_callback(
     if order.status == "cancelled":
         return {"rsp_code": "02", "message": "Order already cancelled", "order_code": order_code, "paid": False, "reason": "cancelled"}
 
-    if order.payment_status == "paid":
-        return {"rsp_code": "02", "message": "Order already confirmed", "order_code": order_code, "paid": True}
+    if order.payment_status in ("paid", "refund_pending", "refunded"):
+        return {"rsp_code": "02", "message": "Order already confirmed", "order_code": order_code, "paid": order.payment_status == "paid"}
 
     resp_code = params.get("vnp_ResponseCode", "99")
     txn_status = params.get("vnp_TransactionStatus", resp_code)
@@ -90,7 +90,11 @@ def _process_vnpay_callback(
         now = datetime.now(timezone.utc)
         res = db.execute(
             update(Order)
-            .where(Order.order_code == order.order_code, Order.payment_status != "paid", Order.status != "cancelled")
+            .where(
+                Order.order_code == order.order_code,
+                Order.payment_status.notin_(("paid", "refund_pending", "refunded")),
+                Order.status != "cancelled",
+            )
             .values(
                 payment_status="paid",
                 payment_ref=txn_no[:80],
@@ -117,7 +121,7 @@ def _process_vnpay_callback(
         .where(
             Order.order_code == order.order_code,
             Order.vnp_txn_ref == txn_ref,
-            Order.payment_status != "paid",
+            Order.payment_status.notin_(("paid", "refund_pending", "refunded")),
             Order.status != "cancelled",
         )
         .values(payment_status="failed")

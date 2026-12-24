@@ -12,6 +12,7 @@
     }
 
     let cachedProducts = [];
+    let cachedOrders = [];
 
     const loginSection = document.getElementById('admin-login-section');
     const dashboardSection = document.getElementById('admin-dashboard');
@@ -49,49 +50,56 @@
       if (!grid) return;
       grid.innerHTML =
         '<div class="stat-card"><div class="stat-card__label">Tổng đơn hàng</div><div class="stat-card__value price">' + stats.total_orders + '</div></div>' +
-        '<div class="stat-card"><div class="stat-card__label">Doanh thu mô phỏng</div><div class="stat-card__value price" style="font-size:1.65rem;">' + Store.formatVND(stats.total_revenue) + '</div></div>' +
-        '<div class="stat-card"><div class="stat-card__label">Tác phẩm đang bán</div><div class="stat-card__value price">' + stats.active_products + ' / ' + stats.total_products + '</div></div>' +
-        '<div class="stat-card"><div class="stat-card__label">Lượt tư vấn Chatbot RAG</div><div class="stat-card__value price">' + stats.total_chats + '</div></div>';
+        '<div class="stat-card"><div class="stat-card__label">Doanh thu thuần</div><div class="stat-card__value price" style="font-size:1.55rem;">' + Store.formatVND(stats.total_revenue) + '</div><div class="muted" style="font-size:0.72rem;margin-top:0.2rem;">Quỹ 2% đủ điều kiện: ' + Store.formatVND(stats.fund_2pct_eligible || 0) + '</div></div>' +
+        '<div class="stat-card"><div class="stat-card__label">Chờ xử lý hoàn tiền</div><div class="stat-card__value price" style="color:' + (stats.pending_refunds > 0 ? 'var(--status-error)' : 'inherit') + ';">' + (stats.pending_refunds || 0) + '</div></div>' +
+        '<div class="stat-card"><div class="stat-card__label">Sản phẩm đang bán · RAG</div><div class="stat-card__value price" style="font-size:1.55rem;">' + stats.active_products + ' / ' + stats.total_products + '</div><div class="muted" style="font-size:0.72rem;margin-top:0.2rem;">' + stats.total_chats + ' lượt hỏi Chatbot</div></div>';
     }
 
     async function loadOrders() {
       const filterEl = document.getElementById('admin-order-filter');
       const status = filterEl ? filterEl.value : 'all';
       const data = await API.adminRequest('/api/admin/orders?status=' + encodeURIComponent(status), {}, token);
+      cachedOrders = data.orders || [];
       const tbody = document.getElementById('admin-orders-tbody');
       if (!tbody) return;
 
-      if (!data.orders.length) {
+      if (!cachedOrders.length) {
         tbody.innerHTML = '<tr><td colspan="5" class="muted" style="text-align:center;padding:2rem;">Chưa có đơn hàng nào ở trạng thái này.</td></tr>';
         return;
       }
 
-      tbody.innerHTML = data.orders.map(function (o) {
+      tbody.innerHTML = cachedOrders.map(function (o) {
         const count = (o.items || []).reduce(function (s, i) { return s + (i.qty || 0); }, 0);
-        const payCls = o.payment_status === 'paid'
+        const payCls = (o.payment_status === 'paid' || o.payment_status === 'refunded')
           ? 'status-pill--completed'
           : (o.payment_status === 'failed' ? 'status-pill--cancelled' : 'status-pill--pending');
         const emailLabels = { sent: 'Đã gửi mail', skipped: 'Chưa cấu hình mail', failed: 'Lỗi gửi mail', pending: 'Đang chờ mail' };
-        const canConfirmPay = o.payment_status !== 'paid' && o.status !== 'cancelled';
+        const canConfirmPay = o.payment_status !== 'paid' && o.payment_status !== 'refund_pending' && o.payment_status !== 'refunded' && o.status !== 'cancelled';
+        const needsRefundAction = o.refund_status === 'pending' || o.refund_status === 'requested';
+        const refundPill = (o.refund_status && o.refund_status !== 'none')
+          ? '<span class="status-pill ' + (o.refund_status === 'refunded' ? 'status-pill--completed' : (o.refund_status === 'rejected' ? 'status-pill--cancelled' : 'status-pill--pending')) + '">' + Store.escapeHTML(o.refund_status_label || o.refund_status) + '</span>'
+          : '';
         return (
           '<tr>' +
-            '<td><strong><a href="track.html?code=' + encodeURIComponent(o.order_code) + '" target="_blank" style="text-decoration:underline;">' + Store.escapeHTML(o.order_code) + '</a></strong><div class="muted" style="font-size:var(--text-xs);">' + count + ' sp · ' + Store.escapeHTML(o.payment_method.toUpperCase()) + ' · ' + (o.shipping_method === 'crate' ? 'Kiện gỗ' : 'Tiêu chuẩn') + '</div></td>' +
+            '<td><strong><a href="track.html?code=' + encodeURIComponent(o.order_code) + '" target="_blank" style="text-decoration:underline;">' + Store.escapeHTML(o.order_code) + '</a></strong><div class="muted" style="font-size:var(--text-xs);">' + count + ' sp · ' + Store.escapeHTML(o.payment_method.toUpperCase()) + ' · ' + (o.shipping_method === 'crate' ? 'Gia cố' : 'Tiêu chuẩn') + '</div>' + (o.cancel_reason ? '<div class="muted" style="font-size:0.7rem;color:var(--status-error);">Hủy: ' + Store.escapeHTML(o.cancel_reason) + '</div>' : '') + '</td>' +
             '<td>' + Store.escapeHTML(o.customer_name) + '<div class="muted" style="font-size:var(--text-xs);">' + Store.escapeHTML(o.customer_phone) + ' · ' + Store.escapeHTML(o.customer_email) + '</div></td>' +
             '<td class="price" style="font-weight:600;">' + Store.formatVND(o.total) + '</td>' +
             '<td>' +
               '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-bottom:0.4rem;">' +
                 '<span class="status-pill ' + payCls + '">' + Store.escapeHTML(o.payment_status_label || o.payment_status) + '</span>' +
+                refundPill +
                 '<span class="status-pill status-pill--crafting" title="' + Store.escapeHTML(o.email_error || '') + '">' + Store.escapeHTML(emailLabels[o.email_status] || o.email_status) + '</span>' +
               '</div>' +
               '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;">' +
                 (canConfirmPay ? '<button type="button" class="btn btn-accent btn-sm js-confirm-pay" data-code="' + Store.escapeHTML(o.order_code) + '" style="padding:0.25rem 0.55rem;font-size:0.7rem;">Xác nhận thu tiền</button>' : '') +
+                (needsRefundAction ? '<button type="button" class="btn btn-primary btn-sm js-open-refund" data-code="' + Store.escapeHTML(o.order_code) + '" style="padding:0.25rem 0.55rem;font-size:0.7rem;background:var(--status-error);border-color:var(--status-error);">Xử lý hoàn tiền</button>' : '') +
                 '<button type="button" class="btn btn-secondary btn-sm js-resend-email" data-code="' + Store.escapeHTML(o.order_code) + '" style="padding:0.25rem 0.55rem;font-size:0.7rem;">Gửi lại mail</button>' +
               '</div>' +
             '</td>' +
             '<td>' +
               '<select class="select js-order-status" data-code="' + Store.escapeHTML(o.order_code) + '" style="padding:0.42rem 0.6rem;font-size:var(--text-xs);min-width:170px;">' +
                 '<option value="pending"' + (o.status === 'pending' ? ' selected' : '') + '>Chờ xác nhận</option>' +
-                '<option value="crafting"' + (o.status === 'crafting' ? ' selected' : '') + '>Chuẩn bị & đóng kiện</option>' +
+                '<option value="crafting"' + (o.status === 'crafting' ? ' selected' : '') + '>Kiểm hàng và đóng gói 3 lớp</option>' +
                 '<option value="shipping"' + (o.status === 'shipping' ? ' selected' : '') + '>Đang vận chuyển</option>' +
                 '<option value="completed"' + (o.status === 'completed' ? ' selected' : '') + '>Hoàn tất</option>' +
                 '<option value="cancelled"' + (o.status === 'cancelled' ? ' selected' : '') + '>Đã hủy (hoàn kho)</option>' +
@@ -354,7 +362,97 @@
     const cancelModalBtn = document.getElementById('cancel-product-modal');
     if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeProductModal);
 
+    const refundModalBackdrop = document.getElementById('refund-modal-backdrop');
+    const refundForm = document.getElementById('admin-refund-form');
+    const rfErr = document.getElementById('rf-error');
+
+    function openRefundModal(order) {
+      if (!refundModalBackdrop || !order) return;
+      document.getElementById('refund-modal-title').textContent = 'Xử lý hoàn tiền đơn ' + order.order_code;
+      document.getElementById('rf-order-code').value = order.order_code;
+      document.getElementById('rf-ref').value = order.refund_ref || '';
+      document.getElementById('rf-note').value = order.refund_note || '';
+      if (rfErr) rfErr.textContent = '';
+
+      const bank = order.refund_bank_info || {};
+      const bankLine = bank.bank_id
+        ? 'Tài khoản nhận hoàn: ' + Store.escapeHTML(bank.bank_id) + ' · ' + Store.escapeHTML(bank.account_no || '') + ' · ' + Store.escapeHTML(bank.account_name || '')
+        : 'Khách chưa cung cấp tài khoản nhận hoàn tiền.';
+
+      document.getElementById('refund-modal-summary').innerHTML =
+        '<div>Khách hàng: <strong>' + Store.escapeHTML(order.customer_name) + '</strong> (' + Store.escapeHTML(order.customer_phone) + ')</div>' +
+        '<div>Số tiền hoàn: <strong class="price">' + Store.formatVND(order.refund_amount || order.total) + '</strong> · Trạng thái: ' + Store.escapeHTML(order.refund_status_label || order.refund_status) + '</div>' +
+        '<div>Lý do: ' + Store.escapeHTML(order.refund_reason || order.cancel_reason || 'Không ghi chú') + '</div>' +
+        '<div>' + bankLine + '</div>';
+
+      const qrWrap = document.getElementById('refund-modal-qr-wrap');
+      const qrImg = document.getElementById('refund-modal-qr-img');
+      if (order.refund_qr_url && qrWrap && qrImg) {
+        qrImg.src = order.refund_qr_url;
+        qrWrap.style.display = 'block';
+      } else if (qrWrap) {
+        qrWrap.style.display = 'none';
+      }
+
+      const rejectBtn = document.getElementById('rf-reject-btn');
+      if (rejectBtn) rejectBtn.style.display = order.refund_status === 'requested' ? 'inline-flex' : 'none';
+      refundModalBackdrop.classList.add('is-open');
+    }
+
+    function closeRefundModal() {
+      if (refundModalBackdrop) refundModalBackdrop.classList.remove('is-open');
+    }
+
+    const closeRefundBtn = document.getElementById('close-refund-modal');
+    if (closeRefundBtn) closeRefundBtn.addEventListener('click', closeRefundModal);
+
+    async function submitRefundAction(action) {
+      const code = document.getElementById('rf-order-code').value;
+      if (rfErr) rfErr.textContent = '';
+      try {
+        const res = await API.adminRequest('/api/admin/orders/' + encodeURIComponent(code) + '/refund', {
+          method: 'POST',
+          body: {
+            action: action,
+            refund_ref: document.getElementById('rf-ref').value.trim() || null,
+            refund_note: document.getElementById('rf-note').value.trim() || null,
+            send_email: true
+          }
+        }, token);
+        showToast(
+          action === 'approve'
+            ? 'Đã xác nhận hoàn tiền đơn ' + code + ' (Email: ' + res.email_status + ')'
+            : 'Đã từ chối yêu cầu hoàn tiền đơn ' + code + ' (Email: ' + res.email_status + ')',
+          action === 'approve' ? 'success' : 'info'
+        );
+        closeRefundModal();
+        await Promise.all([loadOrders(), loadStats()]);
+      } catch (err) {
+        if (rfErr) rfErr.textContent = (err && err.message) || 'Không thể xử lý yêu cầu hoàn tiền.';
+      }
+    }
+
+    if (refundForm) {
+      refundForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        submitRefundAction('approve');
+      });
+    }
+    const rfRejectBtn = document.getElementById('rf-reject-btn');
+    if (rfRejectBtn) {
+      rfRejectBtn.addEventListener('click', function () {
+        submitRefundAction('reject');
+      });
+    }
+
     document.addEventListener('click', async function (e) {
+      const openRefundBtn = e.target.closest('.js-open-refund');
+      if (openRefundBtn) {
+        const code = openRefundBtn.getAttribute('data-code');
+        const found = cachedOrders.find(function (o) { return o.order_code === code; });
+        if (found) openRefundModal(found);
+        return;
+      }
       const confirmPayBtn = e.target.closest('.js-confirm-pay');
       if (confirmPayBtn) {
         const code = confirmPayBtn.getAttribute('data-code');

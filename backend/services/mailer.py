@@ -29,6 +29,16 @@ PAYMENT_STATUS_LABELS = {
     "unpaid": "Chờ thanh toán",
     "pending_online": "Đang chờ thanh toán VNPay",
     "failed": "Thanh toán chưa hoàn tất",
+    "refund_pending": "Chờ hoàn tiền",
+    "refunded": "Đã hoàn tiền",
+}
+
+REFUND_STATUS_LABELS = {
+    "none": "Không có",
+    "pending": "Chờ hoàn tiền (đơn đã hủy)",
+    "requested": "Đang xem xét hoàn tiền (7 ngày)",
+    "refunded": "Đã hoàn tiền",
+    "rejected": "Từ chối yêu cầu hoàn tiền",
 }
 
 
@@ -60,6 +70,12 @@ def order_to_email_dict(order: Order) -> dict[str, Any]:
         "standard_fee": order.standard_fee,
         "crate_fee": order.crate_fee,
         "total": order.total,
+        "cancel_reason": order.cancel_reason,
+        "refund_status": order.refund_status,
+        "refund_amount": order.refund_amount,
+        "refund_reason": order.refund_reason,
+        "refund_ref": order.refund_ref,
+        "refund_note": order.refund_note,
         "items": order.items_json or [],
     }
 
@@ -81,14 +97,43 @@ def render_order_email_html(
     pay_status_label = PAYMENT_STATUS_LABELS.get(pay_status, pay_status)
     pay_method_label = PAYMENT_METHOD_LABELS.get(pay_method, pay_method)
 
-    if event_type == "payment_confirmed" or pay_status == "paid":
+    if event_type == "order_cancelled":
+        subject = f"[Nếp Tre] Xác nhận hủy đơn hàng {code}"
+        headline = "Đơn hàng của bạn đã được hủy"
+        badge_bg, badge_fg = "#F6E4E1", "#9C3B2B"
+        intro_msg = f"Xin chào {esc(str(order['customer_name']))}, đơn hàng {esc(code)} đã được hủy theo yêu cầu. Lý do: {esc(str(order.get('cancel_reason') or 'Khách hàng yêu cầu hủy'))}."
+    elif event_type == "refund_pending":
+        subject = f"[Nếp Tre] Đã hủy đơn {code} và tiếp nhận hoàn tiền"
+        headline = "Đơn hàng đã hủy và đang chờ hoàn tiền"
+        badge_bg, badge_fg = "#F4E9D8", "#8C5A32"
+        intro_msg = f"Xin chào {esc(str(order['customer_name']))}, đơn hàng {esc(code)} đã được hủy. Nếp Tre đã ghi nhận số tiền chờ hoàn {format_vnd(int(order.get('refund_amount') or order['total']))} và sẽ đối soát chuyển hoàn về tài khoản bạn cung cấp."
+    elif event_type == "refund_requested":
+        subject = f"[Nếp Tre] Đã tiếp nhận yêu cầu hoàn tiền đơn {code}"
+        headline = "Đã tiếp nhận yêu cầu đổi trả và hoàn tiền"
+        badge_bg, badge_fg = "#F4E9D8", "#8C5A32"
+        intro_msg = f"Xin chào {esc(str(order['customer_name']))}, Nếp Tre đã tiếp nhận yêu cầu hoàn tiền trong 7 ngày cho đơn {esc(code)}. Lý do ghi nhận: {esc(str(order.get('refund_reason') or ''))}. Bộ phận chăm sóc khách hàng sẽ kiểm tra và phản hồi sớm."
+    elif event_type == "refund_completed":
+        subject = f"[Nếp Tre] Đã hoàn tiền đơn hàng {code}"
+        headline = "Hoàn tiền thành công"
+        badge_bg, badge_fg = "#E6EFE8", "#3B5242"
+        ref_txt = f" Mã giao dịch đối soát: {esc(str(order.get('refund_ref') or 'Đã xác nhận'))}."
+        note_txt = f" Ghi chú: {esc(str(order['refund_note']))}." if order.get("refund_note") else ""
+        intro_msg = f"Xin chào {esc(str(order['customer_name']))}, Nếp Tre đã hoàn trả {format_vnd(int(order.get('refund_amount') or order['total']))} cho đơn hàng {esc(code)}.{ref_txt}{note_txt}"
+    elif event_type == "refund_rejected":
+        subject = f"[Nếp Tre] Phản hồi yêu cầu hoàn tiền đơn {code}"
+        headline = "Cập nhật kết quả xử lý yêu cầu hoàn tiền"
+        badge_bg, badge_fg = "#F6E4E1", "#9C3B2B"
+        intro_msg = f"Xin chào {esc(str(order['customer_name']))}, yêu cầu hoàn tiền cho đơn {esc(code)} chưa được chấp thuận. Lý do từ bộ phận kiểm tra: {esc(str(order.get('refund_note') or 'Không đủ điều kiện hoàn trả'))}."
+    elif event_type == "payment_confirmed" or pay_status == "paid":
         subject = f"[Nếp Tre] Thanh toán thành công đơn hàng {code}"
         headline = "Thanh toán đã được xác nhận"
         badge_bg, badge_fg = "#E6EFE8", "#3B5242"
+        intro_msg = f"Xin chào {esc(str(order['customer_name']))}, Nếp Tre đã xác nhận thanh toán cho đơn hàng {esc(code)}. Đơn giao thành công qua hạn đổi trả 7 ngày sẽ được trích 2% doanh thu vào Quỹ Đồng Hành Nếp Tre gửi Hội Bảo trợ Người khuyết tật và Trẻ mồ côi TP. Hồ Chí Minh."
     else:
         subject = f"[Nếp Tre] Xác nhận đơn hàng {code}"
         headline = "Nếp Tre đã tiếp nhận đơn hàng của bạn"
         badge_bg, badge_fg = "#F4E9D8", "#8C5A32"
+        intro_msg = f"Xin chào {esc(str(order['customer_name']))}, Nếp Tre đã ghi nhận đơn hàng {esc(code)}. Đơn giao thành công qua hạn đổi trả 7 ngày sẽ được trích 2% doanh thu vào Quỹ Đồng Hành Nếp Tre gửi Hội Bảo trợ Người khuyết tật và Trẻ mồ côi TP. Hồ Chí Minh."
 
     item_rows_html = []
     item_lines_txt = []
@@ -110,9 +155,9 @@ def render_order_email_html(
             f"</tr>"
         )
 
-    # Embed dynamic VietQR block ONLY for unpaid bank transfer orders
+    # Embed dynamic VietQR block ONLY for unpaid bank transfer orders on active order events
     vietqr_html = ""
-    if pay_method == "bank" and pay_status != "paid":
+    if pay_method == "bank" and pay_status != "paid" and event_type in ("order_created", "payment_confirmed"):
         qr = build_vietqr_info(code, int(order["total"]), db=db)
         vietqr_html = (
             f"<div style='margin:22px 0;padding:18px;background:#EFE9DE;border-radius:4px;text-align:center;'>"
@@ -161,7 +206,7 @@ def render_order_email_html(
         </div>
         <h1 style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:500;color:#1D1B18;">{esc(headline)}</h1>
         <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#5C564D;">
-          Xin chào {esc(str(order['customer_name']))}, Nếp Tre đã ghi nhận đơn hàng {esc(code)}. Đơn giao thành công và qua hạn đổi trả 7 ngày sẽ được trích 2% doanh thu vào Quỹ Đồng Hành Nếp Tre gửi Hội Bảo trợ Người khuyết tật và Trẻ mồ côi TP. Hồ Chí Minh.
+          {intro_msg}
         </p>
 
         <div style="background:#F7F3EC;padding:14px 16px;border-radius:4px;font-size:13px;line-height:1.65;margin-bottom:18px;">

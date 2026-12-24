@@ -66,10 +66,11 @@
       <div class="admin-panel is-active" id="panel-orders">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.75rem;">
           <h2 style="font-size:1.6rem;">Quản lý đơn hàng</h2>
-          <select id="admin-order-filter" class="select" style="width:auto;min-width:190px;padding-block:0.5rem;">
+          <select id="admin-order-filter" class="select" style="width:auto;min-width:210px;padding-block:0.5rem;">
             <option value="all">Tất cả trạng thái</option>
+            <option value="refund_queue">Chờ xử lý hoàn tiền</option>
             <option value="pending">Chờ xác nhận</option>
-            <option value="crafting">Đang chuẩn bị & đóng kiện</option>
+            <option value="crafting">Kiểm hàng và đóng gói 3 lớp</option>
             <option value="shipping">Đang vận chuyển</option>
             <option value="completed">Hoàn tất</option>
             <option value="cancelled">Đã hủy</option>
@@ -301,6 +302,37 @@
         <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:0.5rem;">
           <button type="button" class="btn btn-secondary btn-sm" id="cancel-product-modal">Hủy</button>
           <button type="submit" class="btn btn-primary btn-sm" id="save-product-btn">Lưu tác phẩm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Refund Resolution Modal -->
+  <div class="admin-modal-backdrop" id="refund-modal-backdrop" role="dialog" aria-modal="true" aria-label="Đối soát và xử lý hoàn tiền">
+    <div class="admin-modal" style="max-width:560px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;">
+        <h2 id="refund-modal-title" style="font-size:1.5rem;">Xử lý hoàn tiền</h2>
+        <button type="button" class="btn-icon" id="close-refund-modal" aria-label="Đóng">✕</button>
+      </div>
+      <div id="refund-modal-summary" style="padding:0.9rem 1rem;background:var(--bg-surface);border-radius:var(--radius-xs);font-size:var(--text-xs);line-height:1.65;margin-bottom:1rem;"></div>
+      <div id="refund-modal-qr-wrap" style="display:none;text-align:center;margin-bottom:1rem;padding:0.9rem;background:var(--bg-surface);border-radius:var(--radius-xs);">
+        <div style="font-size:var(--text-xs);font-weight:600;color:var(--accent-primary);margin-bottom:0.45rem;">Quét mã VietQR để chuyển hoàn về tài khoản khách hàng</div>
+        <img id="refund-modal-qr-img" src="https://img.vietqr.io/image/VCB-00110068241988-compact2.png?amount=10000&amp;addInfo=HOAN%20TIEN&amp;accountName=NEP%20TRE" alt="Mã VietQR hoàn tiền" style="width:200px;margin:0 auto;border-radius:4px;background:#fff;padding:6px;">
+      </div>
+      <form id="admin-refund-form" style="display:flex;flex-direction:column;gap:0.85rem;">
+        <input type="hidden" id="rf-order-code">
+        <div class="field">
+          <label for="rf-ref" class="field__label">Mã giao dịch hoàn tiền (nếu xác nhận hoàn)</label>
+          <input type="text" id="rf-ref" class="input" placeholder="Ví dụ: FT2635812345 hoặc REFUND-VCB-01">
+        </div>
+        <div class="field">
+          <label for="rf-note" class="field__label">Ghi chú đối soát / Lý do từ chối</label>
+          <textarea id="rf-note" class="textarea" rows="2" placeholder="Ghi chú gửi kèm email thông báo cho khách hàng..."></textarea>
+        </div>
+        <div class="field__error" id="rf-error"></div>
+        <div style="display:flex;justify-content:flex-end;gap:0.65rem;flex-wrap:wrap;margin-top:0.35rem;">
+          <button type="button" class="btn btn-secondary btn-sm" id="rf-reject-btn" style="color:var(--status-error);border-color:var(--status-error);display:none;">Từ chối yêu cầu</button>
+          <button type="submit" class="btn btn-accent btn-sm" id="rf-approve-btn">Xác nhận đã hoàn tiền</button>
         </div>
       </form>
     </div>

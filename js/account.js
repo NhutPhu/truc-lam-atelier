@@ -31,7 +31,7 @@
     });
 
     function payBadgeClass(status) {
-      if (status === 'paid') return 'status-pill--completed';
+      if (status === 'paid' || status === 'refunded') return 'status-pill--completed';
       if (status === 'failed') return 'status-pill--cancelled';
       return 'status-pill--pending';
     }
@@ -82,15 +82,21 @@
                     '<div style="display:flex;gap:0.4rem;flex-wrap:wrap;">' +
                       '<span class="status-pill status-pill--' + Store.escapeHTML(o.status) + '">' + Store.escapeHTML(o.status_label) + '</span>' +
                       '<span class="status-pill ' + payBadgeClass(o.payment_status) + '">' + Store.escapeHTML(o.payment_status_label) + '</span>' +
+                      (o.refund_status && o.refund_status !== 'none'
+                        ? '<span class="status-pill ' + (o.refund_status === 'refunded' ? 'status-pill--completed' : (o.refund_status === 'rejected' ? 'status-pill--cancelled' : 'status-pill--pending')) + '">' + Store.escapeHTML(o.refund_status_label) + '</span>'
+                        : '') +
                     '</div>' +
                   '</div>' +
                   '<div class="muted" style="font-size:var(--text-xs);margin-bottom:0.65rem;">' +
                     (o.items || []).map(function (it) { return Store.escapeHTML(it.name) + ' × ' + it.qty; }).join(' · ') +
                   '</div>' +
+                  (o.refund_ref ? '<div class="muted" style="font-size:var(--text-xs);margin-bottom:0.45rem;">Mã giao dịch hoàn tiền: ' + Store.escapeHTML(o.refund_ref) + '</div>' : '') +
                   '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.65rem;">' +
                     '<strong class="price" style="color:var(--accent-primary);">' + Store.formatVND(o.total) + '</strong>' +
-                    '<div style="display:flex;gap:0.5rem;">' +
+                    '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;">' +
                       (canRetry ? '<button type="button" class="btn btn-accent btn-sm js-retry-vnpay" data-code="' + Store.escapeHTML(o.order_code) + '">Thanh toán lại VNPay</button>' : '') +
+                      (o.can_cancel ? '<a href="track.html?code=' + encodeURIComponent(o.order_code) + '" class="btn btn-secondary btn-sm" style="color:var(--status-error);border-color:var(--status-error);">Hủy đơn</a>' : '') +
+                      (o.can_request_refund ? '<a href="track.html?code=' + encodeURIComponent(o.order_code) + '" class="btn btn-secondary btn-sm">Yêu cầu hoàn tiền</a>' : '') +
                       '<a href="track.html?code=' + encodeURIComponent(o.order_code) + '" class="btn btn-secondary btn-sm">Xem chi tiết</a>' +
                     '</div>' +
                   '</div>' +

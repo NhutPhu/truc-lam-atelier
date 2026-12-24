@@ -69,3 +69,20 @@ def build_vietqr_info(order_code: str, amount_vnd: int, db: Session | None = Non
         "transfer_content": add_info,
         "qr_url": qr_url,
     }
+
+
+def build_refund_vietqr_url(
+    bank_id: str,
+    account_no: str,
+    account_name: str,
+    amount_vnd: int,
+    order_code: str,
+) -> str:
+    """Build dynamic NAPAS VietQR URL pointing to customer's bank account for Admin refund payout."""
+    safe_amount = max(0, int(amount_vnd))
+    add_info = f"HOAN TIEN {order_code.strip().upper()}"
+    return (
+        f"https://img.vietqr.io/image/{quote(bank_id.strip().upper(), safe='')}-"
+        f"{quote(account_no.strip(), safe='')}-compact2.png"
+        f"?amount={safe_amount}&addInfo={quote(add_info, safe='')}&accountName={quote(account_name.strip().upper(), safe='')}"
+    )

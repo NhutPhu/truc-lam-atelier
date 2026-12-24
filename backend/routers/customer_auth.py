@@ -17,9 +17,9 @@ from backend.auth import (
 from backend.database import get_db
 from backend.models import Order, User
 from backend.rate_limit import RateLimiter, client_ip
-from backend.routers.orders import STATUS_LABELS
+from backend.routers.orders import STATUS_LABELS, can_cancel_order, can_request_refund_7d
 from backend.schemas import UserLoginRequest, UserProfileUpdateRequest, UserRegisterRequest
-from backend.services.mailer import PAYMENT_STATUS_LABELS
+from backend.services.mailer import PAYMENT_STATUS_LABELS, REFUND_STATUS_LABELS
 
 router = APIRouter(prefix="/api/auth", tags=["Customer Auth"])
 auth_rate_limiter = RateLimiter(max_requests=12, window_seconds=60)
@@ -145,6 +145,14 @@ def get_my_orders(claims: dict = Depends(require_customer), db: Session = Depend
                 "payment_status_label": PAYMENT_STATUS_LABELS.get(o.payment_status, o.payment_status),
                 "payment_ref": o.payment_ref,
                 "email_status": o.email_status,
+                "cancel_reason": o.cancel_reason,
+                "refund_status": o.refund_status,
+                "refund_status_label": REFUND_STATUS_LABELS.get(o.refund_status, o.refund_status),
+                "refund_amount": o.refund_amount,
+                "refund_ref": o.refund_ref,
+                "refund_note": o.refund_note,
+                "can_cancel": can_cancel_order(o),
+                "can_request_refund": can_request_refund_7d(o),
                 "total": o.total,
                 "items": o.items_json,
                 "created_at": o.created_at.isoformat(),

@@ -180,3 +180,70 @@ class PaymentSettingsUpdateRequest(BaseModel):
         if len(cleaned) < 2:
             raise ValueError("Vui lòng nhập tên chủ tài khoản.")
         return cleaned
+
+
+class RefundBankInfoInput(BaseModel):
+    bank_id: str = Field(..., min_length=2, max_length=12)
+    account_no: str = Field(..., min_length=4, max_length=36)
+    account_name: str = Field(..., min_length=2, max_length=80)
+
+    @field_validator("bank_id")
+    @classmethod
+    def clean_bank_id(cls, v: str) -> str:
+        cleaned = v.strip().upper()
+        if not re.match(r"^[A-Z0-9]{2,12}$", cleaned):
+            raise ValueError("Mã ngân hàng NAPAS không hợp lệ (ví dụ: VCB, MB, TCB, BIDV, ACB).")
+        return cleaned
+
+    @field_validator("account_no")
+    @classmethod
+    def clean_account_no(cls, v: str) -> str:
+        cleaned = "".join(ch for ch in v.strip() if ch not in " .-")
+        if not re.match(r"^[A-Za-z0-9]{4,30}$", cleaned):
+            raise ValueError("Số tài khoản nhận hoàn tiền phải từ 4 đến 30 ký tự hợp lệ.")
+        return cleaned
+
+    @field_validator("account_name")
+    @classmethod
+    def clean_account_name(cls, v: str) -> str:
+        if "\r" in v or "\n" in v:
+            raise ValueError("Tên chủ tài khoản không hợp lệ.")
+        cleaned = " ".join(v.strip().split()).upper()
+        if len(cleaned) < 2:
+            raise ValueError("Vui lòng nhập tên chủ tài khoản nhận hoàn tiền.")
+        return cleaned
+
+
+class OrderCancelRequest(BaseModel):
+    reason: str = Field(..., min_length=3, max_length=400)
+    customer_phone: str | None = Field(default=None, max_length=32)
+    refund_bank_info: RefundBankInfoInput | None = None
+
+    @field_validator("reason")
+    @classmethod
+    def clean_reason(cls, v: str) -> str:
+        s = v.strip()
+        if len(s) < 3:
+            raise ValueError("Vui lòng nêu lý do hủy đơn.")
+        return s
+
+
+class OrderRefundRequest(BaseModel):
+    reason: str = Field(..., min_length=5, max_length=500)
+    customer_phone: str | None = Field(default=None, max_length=32)
+    refund_bank_info: RefundBankInfoInput
+
+    @field_validator("reason")
+    @classmethod
+    def clean_reason(cls, v: str) -> str:
+        s = v.strip()
+        if len(s) < 5:
+            raise ValueError("Vui lòng mô tả cụ thể lý do yêu cầu hoàn tiền.")
+        return s
+
+
+class AdminRefundActionRequest(BaseModel):
+    action: Literal["approve", "reject"]
+    refund_ref: str | None = Field(default=None, max_length=80)
+    refund_note: str | None = Field(default=None, max_length=400)
+    send_email: bool = True

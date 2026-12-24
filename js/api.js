@@ -135,6 +135,33 @@
     return requestJSON('/api/orders/track?code=' + encodeURIComponent(code));
   }
 
+  function cancelOrder(code, payload) {
+    if (!isHTTP()) return Promise.reject(new Error('Vui lòng chạy qua máy chủ FastAPI để hủy đơn hàng.'));
+    const headers = {};
+    const tok = getUserToken();
+    if (tok) headers['Authorization'] = 'Bearer ' + tok;
+    return requestJSON('/api/orders/' + encodeURIComponent(code) + '/cancel', {
+      method: 'POST',
+      headers: headers,
+      body: payload
+    }).then(function (res) {
+      try { window.sessionStorage.removeItem(CATALOG_CACHE_KEY); } catch (_e) {}
+      return res;
+    });
+  }
+
+  function requestRefund(code, payload) {
+    if (!isHTTP()) return Promise.reject(new Error('Vui lòng chạy qua máy chủ FastAPI để gửi yêu cầu hoàn tiền.'));
+    const headers = {};
+    const tok = getUserToken();
+    if (tok) headers['Authorization'] = 'Bearer ' + tok;
+    return requestJSON('/api/orders/' + encodeURIComponent(code) + '/refund-request', {
+      method: 'POST',
+      headers: headers,
+      body: payload
+    });
+  }
+
   function getPaymentConfig() {
     if (!isHTTP()) return Promise.resolve({ vnpay_configured: false, vnpay_mode: 'offline', email_configured: false });
     return requestJSON('/api/payments/config');
@@ -201,6 +228,8 @@
     validateVoucher: validateVoucher,
     createOrder: createOrder,
     trackOrder: trackOrder,
+    cancelOrder: cancelOrder,
+    requestRefund: requestRefund,
     getPaymentConfig: getPaymentConfig,
     retryVnpay: retryVnpay,
     completeSimulator: completeSimulator,

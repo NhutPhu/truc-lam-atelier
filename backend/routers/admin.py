@@ -25,11 +25,12 @@ from backend.schemas import (
     AdminOrderPaymentUpdateRequest,
     AdminProductCreateRequest,
     AdminProductUpdateRequest,
+    AdminRefundActionRequest,
     OrderStatusUpdateRequest,
     PaymentSettingsUpdateRequest,
 )
-from backend.services.mailer import PAYMENT_STATUS_LABELS, order_to_email_dict, send_order_email
-from backend.services.vietqr import build_vietqr_info, get_runtime_vietqr_settings
+from backend.services.mailer import PAYMENT_STATUS_LABELS, REFUND_STATUS_LABELS, order_to_email_dict, send_order_email
+from backend.services.vietqr import build_refund_vietqr_url, build_vietqr_info, get_runtime_vietqr_settings
 from backend.services.pricing import normalize_vi, serialize_product
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
@@ -129,7 +130,22 @@ def admin_stats(_admin: str = Depends(require_admin), db: Session = Depends(get_
     revenue = sum(
         o.total
         for o in orders
-        if o.status != "cancelled" and o.payment_status not in ("pending_online", "failed")
+        if o.status != "cancelled"
+        and o.payment_status not in ("pending_online", "failed", "refund_pending", "refunded")
+        and o.refund_status not in ("requested", "refunded")
+    )
+    pending_refunds = sum(1 for o in orders if o.refund_status in ("pending", "requested"))
+    fund_2pct_eligible = int(
+        round(
+            sum(
+                o.total
+                for o in orders
+                if o.status == "completed"
+                and o.payment_status == "paid"
+                and o.refund_status not in ("pending", "requested", "refunded")
+            )
+            * 0.02
+        )
     )
     status_counts = Counter(o.status for o in orders)
     provider_counts = Counter(c.provider_used for c in chats)
@@ -148,6 +164,8 @@ def admin_stats(_admin: str = Depends(require_admin), db: Session = Depends(get_
     return {
         "total_orders": len(orders),
         "total_revenue": revenue,
+        "pending_refunds": pending_refunds,
+        "fund_2pct_eligible": fund_2pct_eligible,
         "active_products": sum(1 for p in products if p.is_active),
         "total_products": len(products),
         "low_stock_products": sum(1 for p in products if p.is_active and p.stock <= 3),
@@ -165,9 +183,24 @@ def admin_list_orders(
     db: Session = Depends(get_db),
 ):
     q = db.query(Order).order_by(Order.created_at.desc())
-    if status and status != "all":
+    if status == "refund_queue":
+        q = q.filter(Order.refund_status.in_(("pending", "requested")))
+    elif status and status != "all":
         q = q.filter(Order.status == status)
     orders = q.all()
+
+    def _refund_qr(o: Order) -> str | None:
+        info = o.refund_bank_info
+        if isinstance(info, dict) and info.get("bank_id") and info.get("account_no"):
+            return build_refund_vietqr_url(
+                bank_id=str(info["bank_id"]),
+                account_no=str(info["account_no"]),
+                account_name=str(info.get("account_name") or o.customer_name),
+                amount_vnd=int(o.refund_amount or o.total),
+                order_code=o.order_code,
+            )
+        return None
+
     return {
         "orders": [
             {
@@ -185,6 +218,15 @@ def admin_list_orders(
                 "payment_ref": o.payment_ref,
                 "email_status": o.email_status,
                 "email_error": o.email_error,
+                "cancel_reason": o.cancel_reason,
+                "refund_status": o.refund_status,
+                "refund_status_label": REFUND_STATUS_LABELS.get(o.refund_status, o.refund_status),
+                "refund_amount": o.refund_amount,
+                "refund_reason": o.refund_reason,
+                "refund_bank_info": o.refund_bank_info,
+                "refund_qr_url": _refund_qr(o),
+                "refund_ref": o.refund_ref,
+                "refund_note": o.refund_note,
                 "voucher_code": o.voucher_code,
                 "subtotal": o.subtotal,
                 "discount": o.discount,
@@ -231,10 +273,21 @@ def admin_update_order_status(
             qty_by_product[pid] = qty_by_product.get(pid, 0) + int(item.get("qty", 0))
 
     # Conditional status guard prevents concurrent double-refund / double-deduct (C2)
+    status_values: dict = {"status": new_status}
+    now = datetime.now(timezone.utc)
+    if new_status == "completed" and order.completed_at is None:
+        status_values["completed_at"] = now
+    if old_status != "cancelled" and new_status == "cancelled":
+        status_values["cancelled_at"] = now
+        if order.payment_status == "paid":
+            status_values["payment_status"] = "refund_pending"
+            status_values["refund_status"] = "pending"
+            status_values["refund_amount"] = order.total
+
     status_res = db.execute(
         update(Order)
         .where(Order.order_code == order.order_code, Order.status == old_status)
-        .values(status=new_status)
+        .values(**status_values)
     )
     if status_res.rowcount != 1:
         db.rollback()
@@ -348,6 +401,83 @@ def admin_resend_order_email(
         "order_code": order.order_code,
         "email_status": order.email_status,
         "email_provider": email_result["provider"],
+        "email_error": order.email_error,
+    }
+
+
+@router.post("/orders/{order_code}/refund")
+def admin_process_order_refund(
+    order_code: str,
+    payload: AdminRefundActionRequest,
+    request: Request,
+    _admin: str = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    """Admin approves (marks refunded + sends receipt email) or rejects a 7-day refund request."""
+    order = db.get(Order, order_code.strip().upper())
+    if not order:
+        raise HTTPException(status_code=404, detail="Không tìm thấy đơn hàng.")
+
+    now = datetime.now(timezone.utc)
+    if payload.action == "approve":
+        can_approve = (
+            order.refund_status in ("pending", "requested")
+            or (order.status == "cancelled" and order.payment_status in ("paid", "refund_pending"))
+        )
+        if not can_approve:
+            raise HTTPException(status_code=400, detail="Đơn hàng này không ở trạng thái chờ hoàn tiền.")
+
+        order.payment_status = "refunded"
+        order.refund_status = "refunded"
+        order.refund_amount = int(order.refund_amount or order.total)
+        order.refund_ref = (payload.refund_ref or order.refund_ref or "REFUND-CONFIRMED").strip()[:80]
+        order.refund_note = (payload.refund_note or "").strip()[:400] or None
+        order.refunded_at = now
+        db.commit()
+        db.refresh(order)
+
+        email_event = "refund_completed"
+    else:
+        if order.refund_status != "requested":
+            raise HTTPException(
+                status_code=400,
+                detail="Chỉ có thể từ chối yêu cầu hoàn tiền đổi trả 7 ngày. Đơn đã thanh toán bị hủy trước khi giao bắt buộc phải hoàn tiền.",
+            )
+        note_clean = (payload.refund_note or "").strip()
+        if len(note_clean) < 5:
+            raise HTTPException(status_code=400, detail="Vui lòng ghi rõ lý do từ chối yêu cầu hoàn tiền (tối thiểu 5 ký tự).")
+        order.refund_status = "rejected"
+        order.refund_note = note_clean[:400]
+        db.commit()
+        db.refresh(order)
+
+        email_event = "refund_rejected"
+
+    if payload.send_email:
+        email_result = send_order_email(
+            order_to_email_dict(order),
+            resolve_public_base_url(request),
+            event_type=email_event,
+            db=db,
+        )
+        order.email_status = email_result["status"]
+        order.email_error = email_result["error"]
+        if email_result["status"] == "sent":
+            order.email_sent_at = datetime.now(timezone.utc)
+        db.commit()
+        db.refresh(order)
+
+    return {
+        "order_code": order.order_code,
+        "status": order.status,
+        "payment_status": order.payment_status,
+        "payment_status_label": PAYMENT_STATUS_LABELS.get(order.payment_status, order.payment_status),
+        "refund_status": order.refund_status,
+        "refund_status_label": REFUND_STATUS_LABELS.get(order.refund_status, order.refund_status),
+        "refund_amount": order.refund_amount,
+        "refund_ref": order.refund_ref,
+        "refund_note": order.refund_note,
+        "email_status": order.email_status,
         "email_error": order.email_error,
     }
 
