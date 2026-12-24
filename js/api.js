@@ -39,6 +39,9 @@
         .then(function (remote) {
           if (remote && Array.isArray(remote.PRODUCTS) && remote.PRODUCTS.length > 0) {
             window.TrucLam.DATA = remote;
+            if (window.TrucLam.Store && typeof window.TrucLam.Store.refreshFromData === 'function') {
+              window.TrucLam.Store.refreshFromData();
+            }
           }
           return window.TrucLam.DATA;
         })

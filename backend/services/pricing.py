@@ -131,9 +131,26 @@ def calculate_order_totals(
         qty_by_product[pid] = qty_by_product.get(pid, 0) + qty
 
         sizes = prod.sizes_json or [{"label": "Tiêu chuẩn", "priceDelta": 0, "dimensions": prod.dimensions}]
-        matched_size = next((s for s in sizes if s.get("label") == size_label), sizes[0])
+        if size_label:
+            matched_size = next((s for s in sizes if s.get("label") == size_label), None)
+            if matched_size is None:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f'Kích thước "{size_label}" không tồn tại cho tác phẩm "{prod.name}".',
+                )
+        else:
+            matched_size = sizes[0]
+
         finishes = prod.finishes_json or ["hun-mat-ong"]
-        matched_finish_id = finish_id if finish_id in finishes else finishes[0]
+        if finish_id:
+            if finish_id not in finishes:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f'Tông tre "{finish_id}" không khả dụng cho tác phẩm "{prod.name}".',
+                )
+            matched_finish_id = finish_id
+        else:
+            matched_finish_id = finishes[0]
         finish_name = finish_map.get(matched_finish_id, {}).get("name", "Tre hun mật ong")
 
         unit_price = max(0, int(prod.base_price) + int(matched_size.get("priceDelta", 0)))

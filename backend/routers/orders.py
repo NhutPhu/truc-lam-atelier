@@ -4,16 +4,18 @@ from __future__ import annotations
 import random
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
-from backend.models import Order, Voucher
+from backend.models import Order, Product, Voucher
 from backend.rate_limit import RateLimiter, client_ip
 from backend.schemas import OrderCreateRequest, VoucherValidateRequest
 from backend.services.pricing import calculate_order_totals, evaluate_voucher_totals
 
 router = APIRouter(prefix="/api", tags=["Orders"])
 order_rate_limiter = RateLimiter(max_requests=10, window_seconds=60)
+track_rate_limiter = RateLimiter(max_requests=20, window_seconds=60)
 
 STATUS_LABELS = {
     "pending": "Chờ xác nhận",
@@ -92,15 +94,27 @@ def create_order(
         items_json=calc["items_snapshot"],
     )
 
-    # Atomically deduct stock and record voucher usage
+    # Atomically deduct stock using conditional SQL UPDATE to prevent concurrent oversell (C2)
     for pid, qty in calc["qty_by_product"].items():
-        prod = calc["products_by_id"][pid]
-        prod.stock = max(0, prod.stock - qty)
+        res = db.execute(
+            update(Product)
+            .where(Product.id == pid, Product.is_active.is_(True), Product.stock >= qty)
+            .values(stock=Product.stock - qty)
+        )
+        if res.rowcount != 1:
+            db.rollback()
+            prod = calc["products_by_id"][pid]
+            raise HTTPException(
+                status_code=400,
+                detail=f'Tác phẩm "{prod.name}" vừa thay đổi tồn kho và không đủ số lượng bạn chọn.',
+            )
 
     if calc["voucher_code"]:
-        voucher = db.get(Voucher, calc["voucher_code"])
-        if voucher:
-            voucher.used_count += 1
+        db.execute(
+            update(Voucher)
+            .where(Voucher.code == calc["voucher_code"])
+            .values(used_count=Voucher.used_count + 1)
+        )
 
     db.add(order)
     db.commit()
@@ -135,9 +149,11 @@ def create_order(
 
 @router.get("/orders/track")
 def track_order(
+    request: Request,
     code: str = Query(..., min_length=4, max_length=32),
     db: Session = Depends(get_db),
 ):
+    track_rate_limiter.check(client_ip(request))
     clean_code = code.strip().upper()
     order = db.get(Order, clean_code)
     if not order:

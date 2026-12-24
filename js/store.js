@@ -273,6 +273,12 @@
     };
   }
 
+  function refreshFromData() {
+    state.cart = hydrateCart();
+    state.wishlist = hydrateWishlist();
+    notify();
+  }
+
   window.TrucLam.Store = {
     FREESHIP_THRESHOLD: FREESHIP_THRESHOLD,
     formatVND: formatVND,
@@ -281,6 +287,7 @@
     getProductById: getProductById,
     getCategoryBySlug: getCategoryBySlug,
     getFinishById: getFinishById,
+    refreshFromData: refreshFromData,
     getCart: getCart,
     addToCart: addToCart,
     updateCartQty: updateCartQty,

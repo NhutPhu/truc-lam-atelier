@@ -164,6 +164,12 @@ class RAGIndex:
         self.avgdl: float = 1.0
         self.has_vectors: bool = False
         self.embed_model: str = ""
+        self.catalog_stats: dict[str, Any] = {
+            "count": 0,
+            "min_price": 0,
+            "max_price": 0,
+            "cheapest": [],
+        }
 
     def build_from_db(
         self,
@@ -177,34 +183,44 @@ class RAGIndex:
             .order_by(Product.is_featured.desc(), Product.base_price.asc())
             .all()
         )
-        self.product_chunks = [_build_product_chunk(p) for p in active_products]
-        self.guide_chunks = _build_guide_chunks()
-        self.chunks = self.product_chunks + self.guide_chunks
+        new_product_chunks = [_build_product_chunk(p) for p in active_products]
+        new_guide_chunks = _build_guide_chunks()
+        new_chunks = new_product_chunks + new_guide_chunks
+
+        # Dynamic catalog stats for honest RAG fallback & prompts (I5)
+        sorted_by_price = sorted(active_products, key=lambda p: p.base_price)
+        new_stats = {
+            "count": len(active_products),
+            "min_price": sorted_by_price[0].base_price if sorted_by_price else 0,
+            "max_price": sorted_by_price[-1].base_price if sorted_by_price else 0,
+            "cheapest": [
+                {"id": p.id, "name": p.name, "price": p.base_price}
+                for p in sorted_by_price[:2]
+            ],
+        }
 
         # Precompute BM25 IDF & average document length
-        n_docs = max(1, len(self.chunks))
+        n_docs = max(1, len(new_chunks))
         df: Counter[str] = Counter()
         total_len = 0
-        for ch in self.chunks:
+        for ch in new_chunks:
             total_len += ch.length
             for term in set(ch.tokens):
                 df[term] += 1
-        self.avgdl = max(1.0, total_len / n_docs)
-        self.idf = {
+        new_avgdl = max(1.0, total_len / n_docs)
+        new_idf = {
             term: math.log(1.0 + (n_docs - freq + 0.5) / (freq + 0.5))
             for term, freq in df.items()
         }
 
         # Optional Ollama vector embeddings with disk cache
-        self.has_vectors = False
-        self.embed_model = embed_model or ""
-        if ollama_url and embed_model and self.chunks:
+        new_has_vectors = False
+        if ollama_url and embed_model and new_chunks:
             cache = _load_embed_cache()
             cache_dirty = False
             vectors_ok = 0
 
-            # Quick probe on first uncached chunk so unreachable Ollama aborts in <= 2.5s
-            for ch in self.chunks:
+            for ch in new_chunks:
                 digest = hashlib.sha256(f"{embed_model}::{ch.content}".encode("utf-8")).hexdigest()[:24]
                 if digest in cache:
                     ch.vector = cache[digest]
@@ -220,9 +236,20 @@ class RAGIndex:
 
             if cache_dirty:
                 _save_embed_cache(cache)
-            self.has_vectors = vectors_ok == len(self.chunks)
+            new_has_vectors = vectors_ok == len(new_chunks)
+
+        # Atomic field swap (safe for concurrent readers when paired with lock in chat.py)
+        self.product_chunks = new_product_chunks
+        self.guide_chunks = new_guide_chunks
+        self.chunks = new_chunks
+        self.idf = new_idf
+        self.avgdl = new_avgdl
+        self.has_vectors = new_has_vectors
+        self.embed_model = embed_model or ""
+        self.catalog_stats = new_stats
 
         return {
+            "reindex_ok": True,
             "total_chunks": len(self.chunks),
             "product_chunks": len(self.product_chunks),
             "guide_chunks": len(self.guide_chunks),

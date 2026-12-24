@@ -49,7 +49,7 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
     )
 
     # Wire Admin product/AI-settings updates -> automatic RAG index refresh
-    admin.set_reindex_callback(lambda db: chat.rebuild_rag_index(db))
+    admin.set_reindex_callback(lambda db, reset_breaker=False: chat.rebuild_rag_index(db, reset_breaker=reset_breaker))
 
     @application.get("/api/health", tags=["System"])
     def health_check():

@@ -8,88 +8,159 @@ from typing import Any
 from backend.rag.indexer import RAGChunk, RAGIndex, fetch_ollama_embedding, tokenize_vi
 from backend.services.pricing import normalize_vi
 
-CATEGORY_KEYWORDS: dict[str, list[str]] = {
-    "den-dieu-khac": ["den", "den tha", "den ban", "den tran", "den ngu", "chieu sang", "bong do"],
-    "binh-tuong-tre": ["binh", "lo hoa", "cam hoa", "tuong", "dieu khac", "de ban", "san"],
-    "khay-tra-ban-an": ["khay tra", "ban tra", "uong tra", "bat", "dia an", "son mai", "ban an"],
-    "tranh-decor-tuong": ["tranh", "treo tuong", "dia tuong", "tuong trong", "phu dieu", "op tuong"],
-    "gio-don-noi-that": ["don", "ghe don", "gio", "dung chan", "dung goi", "dung do", "noi that"],
+# Accent-safe Vietnamese phrase patterns (word boundaries prevent false hits like "ch[o to]i", "bảo [quả]n", "đ[ơ]n hàng", "đ[ế]n")
+CATEGORY_PATTERNS: dict[str, list[tuple[str, bool]]] = {
+    # (pattern, require_accent_if_present) -> if original query has Vietnamese diacritics, check accented; otherwise check normalized
+    "den-dieu-khac": [
+        (r"\bđèn(?:\s+thả|\s+bàn|\s+trần|\s+ngủ|\s+tre|\s+mây)?\b", True),
+        (r"\bden\s+(?:tha|ban|tran|ngu|tre|may)\b", False),
+        (r"\bchieu\s+sang\b", False),
+        (r"\bbong\s+do\b", False),
+    ],
+    "binh-tuong-tre": [
+        (r"\bbình(?:\s+hoa|\s+tre|\s+cao)?\b", True),
+        (r"\blọ\s+hoa\b", True),
+        (r"\btượng\b", True),
+        (r"\b(?:binh\s+hoa|lo\s+hoa|cam\s+hoa|tuong\s+tre|dieu\s+khac)\b", False),
+    ],
+    "khay-tra-ban-an": [
+        (r"\b(?:khay\s+trà|bàn\s+trà|uống\s+trà|bát\s+tre|đĩa\s+ăn|sơn\s+mài)\b", True),
+        (r"\b(?:khay\s+tra|ban\s+tra|uong\s+tra|bat\s+tre|dia\s+an|son\s+mai)\b", False),
+    ],
+    "tranh-decor-tuong": [
+        (r"\b(?:tranh|treo\s+tường|đĩa\s+tường|đĩa\s+tre\s+đan\s+tường|phù\s+điêu|ốp\s+tường)\b", True),
+        (r"\b(?:tranh|treo\s+tuong|dia\s+tuong|phu\s+dieu|op\s+tuong)\b", False),
+    ],
+    "gio-don-noi-that": [
+        (r"\b(?:đôn|ghế\s+đôn|giỏ|đựng\s+chăn|đựng\s+gối)\b", True),
+        (r"\b(?:ghe\s+don|don\s+ngoi|don\s+tre|gio\s+tre|gio\s+dung)\b", False),
+    ],
 }
 
-SPACE_KEYWORDS: dict[str, list[str]] = {
-    "phong-khach": ["phong khach", "sofa", "tiep khach"],
-    "ban-an": ["ban an", "phong an", "bep"],
-    "phong-ngu": ["phong ngu", "dau giuong", "doc sach"],
-    "qua-tang": ["qua", "tan gia", "khai truong", "tang sep", "doi tac", "bieu"],
-    "van-phong": ["van phong", "lam viec", "cong ty", "dai sanh"],
-    "resort": ["resort", "villa", "khach san", "homestay", "quan tra", "nha hang"],
-    "tuong-trong": ["tuong trong", "mang tuong", "treo tuong"],
+SPACE_PATTERNS: dict[str, list[tuple[str, bool]]] = {
+    "phong-khach": [(r"\b(?:phong\s+khach|tiep\s+khach)\b", False)],
+    "ban-an": [(r"\b(?:ban\s+an|phong\s+an)\b", False)],
+    "phong-ngu": [(r"\b(?:phong\s+ngu|dau\s+giuong|doc\s+sach)\b", False)],
+    "qua-tang": [
+        (r"\b(?:quà|quà\s+tặng|tân\s+gia|khai\s+trương|tặng\s+sếp|biếu)\b", True),
+        (r"\b(?:qua\s+tang|tan\s+gia|khai\s+truong|tang\s+sep)\b", False),
+    ],
+    "van-phong": [(r"\b(?:van\s+phong|lam\s+viec|dai\s+sanh)\b", False)],
+    "resort": [(r"\b(?:resort|villa|khach\s+san|homestay|quan\s+tra|nha\s+hang)\b", False)],
+    "tuong-trong": [(r"\b(?:tuong\s+trong|mang\s+tuong|treo\s+tuong)\b", False)],
 }
 
-OUT_OF_CATALOG_TERMS = [
-    "sofa", "tu lanh", "tivi", "may giat", "giuong ngu", "tu quan ao", "dien thoai", "laptop", "o to",
+OUT_OF_CATALOG_PATTERNS: list[str] = [
+    r"\bsofa\b",
+    r"\bghe\s+sofa\b",
+    r"\btu\s+lanh\b",
+    r"\btivi\b",
+    r"\bmay\s+giat\b",
+    r"\bgiuong\s+ngu\b",
+    r"\btu\s+quan\s+ao\b",
+    r"\bdien\s+thoai\b",
+    r"\blaptop\b",
+    r"\bo\s+to\b",
+    r"\bxe\s+may\b",
+]
+
+GENUINE_DECOR_PATTERNS: list[tuple[str, bool]] = [
+    (r"\b(?:tre|nứa|mây\s+tre|decor|thủ\s+công|mỹ\s+nghệ|bảo\s+quản|voucher|vận\s+chuyển|làng\s+nghề|trúc\s+lâm)\b", True),
+    (r"\b(?:tre|nua|may\s+tre|decor|thu\s+cong|my\s+nghe|bao\s+quan|voucher|van\s+chuyen|lang\s+nghe|truc\s+lam)\b", False),
 ]
 
 
-def _parse_number_vnd(num_str: str, unit: str) -> int:
-    val = float(num_str.replace(",", "."))
-    u = unit.strip().lower()
-    if u in ("tr", "trieu", "m"):
-        return int(round(val * 1_000_000))
-    if u in ("k", "nghin", "ngan"):
-        return int(round(val * 1_000))
-    return int(round(val))
+def _has_diacritics(text: str) -> bool:
+    return text.lower() != normalize_vi(text)
+
+
+def _match_patterns(raw_lower: str, norm: str, has_accents: bool, patterns: list[tuple[str, bool]]) -> bool:
+    for pat, accented in patterns:
+        if accented:
+            if has_accents and re.search(pat, raw_lower):
+                return True
+        else:
+            if re.search(pat, norm):
+                return True
+    return False
+
+
+# Price token pattern matching: "1tr5", "1.5tr", "2 triệu rưỡi", "300k", "300.000đ", "300000 đồng"
+PRICE_TOKEN = (
+    r"(?:"
+    r"(\d+)\s*(tr|trieu)\s*(\d)"  # e.g. 1tr5 -> 1,500,000
+    r"|(\d+(?:[.,]\d+)?)\s*(tr|trieu)\s*ruoi"  # e.g. 1 trieu ruoi -> 1,500,000
+    r"|(\d+(?:[.,]\d+)?)\s*(tr|trieu|k|nghin|ngan)\b"  # e.g. 2 trieu, 1.5tr, 300k
+    r"|(\d{1,3}(?:\.\d{3})+|\d{5,9})\s*(?:d|dong|vnd)?\b"  # e.g. 300.000d, 1.500.000
+    r")"
+)
+
+
+def _extract_price_value(m: re.Match, offset: int = 0) -> int:
+    g = m.groups()
+    if g[offset + 0] is not None:  # 1tr5
+        return int(g[offset + 0]) * 1_000_000 + int(g[offset + 2]) * 100_000
+    if g[offset + 3] is not None:  # 1 trieu ruoi
+        return int(round((float(g[offset + 3].replace(",", ".")) + 0.5) * 1_000_000))
+    if g[offset + 5] is not None:  # 2 trieu / 300k
+        val = float(g[offset + 5].replace(",", "."))
+        unit = g[offset + 6].lower()
+        return int(round(val * (1_000_000 if unit in ("tr", "trieu") else 1_000)))
+    if g[offset + 7] is not None:  # 300.000d / 300000
+        return int(g[offset + 7].replace(".", ""))
+    return 0
 
 
 def parse_query_constraints(query: str) -> dict[str, Any]:
-    """Extract structured Vietnamese price bounds, categories, and room/space intents."""
-    norm = normalize_vi(query)
+    """Extract structured Vietnamese price bounds, categories, and room/space intents accurately."""
+    raw_lower = str(query or "").lower()
+    norm = normalize_vi(query).replace("₫", "d")
+    has_accents = _has_diacritics(raw_lower)
+
     min_price: int | None = None
     max_price: int | None = None
 
-    # Range: "tu 2 den 4 trieu" / "2 - 4tr" / "2tr den 4tr"
-    range_match = re.search(
-        r"(?:tu\s+)?(\d+(?:[.,]\d+)?)\s*(tr|trieu|k|nghin|ngan)?\s*(?:den|toi|-|~)\s*(\d+(?:[.,]\d+)?)\s*(tr|trieu|k|nghin|ngan)",
+    # 1. Range: "tu 3 den 5 trieu" / "10 den 20 trieu" / "500k - 2tr"
+    simple_range = re.search(
+        r"(?:tu\s+)?(\d+(?:[.,]\d+)?)\s*(tr|trieu|k|nghin|ngan)?\s*(?:den|toi|-|~)\s*" + PRICE_TOKEN,
         norm,
     )
-    if range_match:
-        n1, u1, n2, u2 = range_match.groups()
-        u1 = u1 or u2
-        p1 = _parse_number_vnd(n1, u1)
-        p2 = _parse_number_vnd(n2, u2)
+    if simple_range:
+        n1_str, u1 = simple_range.group(1), simple_range.group(2)
+        p2 = _extract_price_value(simple_range, offset=2)
+        if u1:
+            mult = 1_000_000 if u1 in ("tr", "trieu") else 1_000
+            p1 = int(round(float(n1_str.replace(",", ".")) * mult))
+        else:
+            # Inherit scale from upper bound
+            mult = 1_000_000 if p2 >= 1_000_000 else (1_000 if p2 >= 10_000 else 1)
+            p1 = int(round(float(n1_str.replace(",", ".")) * mult))
         min_price, max_price = min(p1, p2), max(p1, p2)
     else:
-        under_match = re.search(
-            r"(?:duoi|<=|khong qua|toi da|it hon|thap hon)\s*(\d+(?:[.,]\d+)?)\s*(tr|trieu|k|nghin|ngan)",
-            norm,
-        )
-        over_match = re.search(
-            r"(?:tren|>=|tu|hon|toi thieu)\s*(\d+(?:[.,]\d+)?)\s*(tr|trieu|k|nghin|ngan)",
-            norm,
-        )
-        approx_match = re.search(
-            r"(?:tam|khoang|ngan sach|gia)\s*(\d+(?:[.,]\d+)?)\s*(tr|trieu|k|nghin|ngan)",
-            norm,
-        )
-        if under_match:
-            max_price = _parse_number_vnd(under_match.group(1), under_match.group(2))
-        if over_match:
-            min_price = _parse_number_vnd(over_match.group(1), over_match.group(2))
-        if not under_match and not over_match and approx_match:
-            mid = _parse_number_vnd(approx_match.group(1), approx_match.group(2))
+        under_m = re.search(r"(?:duoi|<=|khong qua|toi da|it hon|thap hon)\s*" + PRICE_TOKEN, norm)
+        over_m = re.search(r"(?:tren|>=|hon|toi thieu)\s*" + PRICE_TOKEN, norm)
+        approx_m = re.search(r"(?:tam|khoang|ngan sach|gia)\s*" + PRICE_TOKEN, norm)
+
+        if under_m:
+            max_price = _extract_price_value(under_m)
+        if over_m:
+            min_price = _extract_price_value(over_m)
+        if not under_m and not over_m and approx_m:
+            mid = _extract_price_value(approx_m)
             min_price = max(0, int(mid * 0.65))
             max_price = int(mid * 1.25)
 
     cat_hints = [
-        slug for slug, kws in CATEGORY_KEYWORDS.items() if any(kw in norm for kw in kws)
+        slug for slug, pats in CATEGORY_PATTERNS.items() if _match_patterns(raw_lower, norm, has_accents, pats)
     ]
     space_hints = [
-        sp for sp, kws in SPACE_KEYWORDS.items() if any(kw in norm for kw in kws)
+        sp for sp, pats in SPACE_PATTERNS.items() if _match_patterns(raw_lower, norm, has_accents, pats)
     ]
 
-    # Detect pure out-of-catalog product requests (only when no bamboo/decor keywords present)
-    has_decor_signal = bool(cat_hints or space_hints or any(w in norm for w in ("tre", "nua", "may", "decor", "thu cong", "bao quan", "voucher", "ship", "lang nghe")))
-    out_of_catalog = (not has_decor_signal) and any(term in norm for term in OUT_OF_CATALOG_TERMS)
+    # Out-of-catalog detection: strictly word-boundary matched, NOT bypassed by generic words like "máy" or "quần"
+    matched_ooc = any(re.search(pat, norm) for pat in OUT_OF_CATALOG_PATTERNS)
+    has_bamboo_signal = bool(cat_hints) or _match_patterns(raw_lower, norm, has_accents, GENUINE_DECOR_PATTERNS)
+    out_of_catalog = matched_ooc and not has_bamboo_signal
 
     return {
         "min_price": min_price,
@@ -141,19 +212,21 @@ def retrieve(
     ollama_url: str | None = None,
     embed_model: str | None = None,
     query_vector: list[float] | None = None,
+    on_embed_failure=None,
 ) -> dict[str, Any]:
-    """Run Hybrid BM25 + optional Vector Cosine retrieval with strict budget honesty."""
+    """Run Hybrid BM25 + optional Vector Cosine retrieval with strict budget & category honesty."""
     constraints = parse_query_constraints(query)
     q_tokens = tokenize_vi(query)
 
     q_vec = query_vector
     if q_vec is None and index.has_vectors and ollama_url and embed_model:
         q_vec = fetch_ollama_embedding(query, ollama_url, embed_model, timeout=2.5)
+        if q_vec is None and callable(on_embed_failure):
+            on_embed_failure()
 
     use_vectors = bool(index.has_vectors and q_vec)
     retrieval_mode = "hybrid_vector" if use_vectors else "lexical_structured"
 
-    # Compute raw BM25 scores and normalize to [0, 1]
     raw_bm25 = {ch.id: _bm25_score(q_tokens, ch, index) for ch in index.chunks}
     max_bm25 = max(raw_bm25.values(), default=0.0) or 1.0
 
@@ -194,7 +267,7 @@ def retrieve(
         if sc > 0.12
     ]
 
-    # 2. Rank Products with strict budget enforcement (Review Focus #5)
+    # 2. Rank Products with strict budget + category honesty (C1)
     selected_products: list[dict[str, Any]] = []
     if not constraints["out_of_catalog"]:
         eligible = [
@@ -202,6 +275,10 @@ def retrieve(
             for p in index.product_chunks
             if _matches_budget(p, constraints["min_price"], constraints["max_price"])
         ]
+        # When user explicitly asked for a specific category (e.g. "đèn dưới 2 triệu"), restrict to that category!
+        if constraints["category_hints"]:
+            eligible = [p for p in eligible if p.metadata.get("category") in constraints["category_hints"]]
+
         scored_prods = sorted(
             ((score_chunk(p), p) for p in eligible),
             key=lambda x: (x[0], 1 if x[1].metadata["product"].get("isFeatured") else 0),
@@ -214,7 +291,6 @@ def retrieve(
             or constraints["category_hints"]
             or constraints["space_hints"]
         )
-        # If user asked purely about policy/care with no product intent and low lexical product match, keep cards minimal
         min_threshold = 0.0 if has_price_or_intent else 0.18
         for sc, p in scored_prods:
             if len(selected_products) >= 3:
@@ -232,4 +308,5 @@ def retrieve(
         "sources": sources,
         "constraints": constraints,
         "retrieval_mode": retrieval_mode,
+        "catalog_stats": index.catalog_stats,
     }

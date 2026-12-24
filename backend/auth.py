@@ -54,8 +54,8 @@ def verify_admin_token(token: str, secret: str | None = None) -> dict:
 
 def verify_admin_credentials(username: str, password: str) -> bool:
     settings = get_settings()
-    user_ok = hmac.compare_digest(username.strip(), "admin")
-    pass_ok = hmac.compare_digest(password, settings.ADMIN_PASSWORD)
+    user_ok = hmac.compare_digest(username.strip().encode("utf-8"), b"admin")
+    pass_ok = hmac.compare_digest(password.encode("utf-8"), settings.ADMIN_PASSWORD.encode("utf-8"))
     return user_ok and pass_ok
 
 

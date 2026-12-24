@@ -6,13 +6,15 @@ from collections import Counter
 from typing import Callable
 from urllib.parse import urlparse
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from backend.auth import TOKEN_TTL_SECONDS, create_admin_token, require_admin, verify_admin_credentials
 from backend.config import get_settings
 from backend.database import get_db
 from backend.models import AppSetting, Category, ChatLog, Order, Product
+from backend.rate_limit import RateLimiter, client_ip
 from backend.routers.orders import STATUS_LABELS
 from backend.schemas import (
     AISettingsUpdateRequest,
@@ -25,21 +27,23 @@ from backend.services.pricing import normalize_vi, serialize_product
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
 
-TRYCLOUDFLARE_HOST_RE = re.compile(r"^[a-z0-9-]+\.trycloudflare\.com$")
-_reindex_callback: Callable[[Session], None] | None = None
+TRYCLOUDFLARE_HOST_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.trycloudflare\.com\Z")
+login_rate_limiter = RateLimiter(max_requests=8, window_seconds=60)
+_reindex_callback: Callable[..., dict | None] | None = None
 
 
-def set_reindex_callback(fn: Callable[[Session], None] | None) -> None:
+def set_reindex_callback(fn: Callable[..., dict | None] | None) -> None:
     global _reindex_callback
     _reindex_callback = fn
 
 
-def _trigger_reindex(db: Session) -> None:
+def _trigger_reindex(db: Session, reset_breaker: bool = False) -> dict | None:
     if _reindex_callback is not None:
         try:
-            _reindex_callback(db)
-        except Exception:
-            pass
+            return _reindex_callback(db, reset_breaker=reset_breaker)
+        except Exception as exc:
+            return {"reindex_ok": False, "error": str(exc)}
+    return None
 
 
 def validate_ollama_url(raw_url: str) -> str:
@@ -97,7 +101,8 @@ def get_runtime_ai_settings(db: Session) -> dict[str, str]:
 
 
 @router.post("/login")
-def admin_login(payload: AdminLoginRequest):
+def admin_login(payload: AdminLoginRequest, request: Request):
+    login_rate_limiter.check(client_ip(request))
     if not verify_admin_credentials(payload.username, payload.password):
         raise HTTPException(status_code=401, detail="Sai tài khoản hoặc mật khẩu quản trị.")
     return {
@@ -194,20 +199,50 @@ def admin_update_order_status(
 
     old_status = order.status
     new_status = payload.status
+    if old_status == new_status:
+        return {
+            "order_code": order.order_code,
+            "status": order.status,
+            "status_label": STATUS_LABELS.get(order.status, order.status),
+            "updated_at": order.updated_at.isoformat(),
+        }
 
-    # Transactional stock rollback on cancel, re-deduct if reactivated from cancelled
+    # Aggregate item quantities per product for atomic stock updates
+    qty_by_product: dict[str, int] = {}
+    for item in order.items_json or []:
+        pid = item.get("product_id")
+        if pid:
+            qty_by_product[pid] = qty_by_product.get(pid, 0) + int(item.get("qty", 0))
+
+    # Conditional status guard prevents concurrent double-refund / double-deduct (C2)
+    status_res = db.execute(
+        update(Order)
+        .where(Order.order_code == order.order_code, Order.status == old_status)
+        .values(status=new_status)
+    )
+    if status_res.rowcount != 1:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Trạng thái đơn hàng vừa được cập nhật bởi thao tác khác.")
+
     if old_status != "cancelled" and new_status == "cancelled":
-        for item in order.items_json or []:
-            prod = db.get(Product, item.get("product_id"))
-            if prod:
-                prod.stock += int(item.get("qty", 0))
+        for pid, qty in qty_by_product.items():
+            db.execute(update(Product).where(Product.id == pid).values(stock=Product.stock + qty))
     elif old_status == "cancelled" and new_status != "cancelled":
-        for item in order.items_json or []:
-            prod = db.get(Product, item.get("product_id"))
-            if prod:
-                prod.stock = max(0, prod.stock - int(item.get("qty", 0)))
+        for pid, qty in qty_by_product.items():
+            deduct_res = db.execute(
+                update(Product)
+                .where(Product.id == pid, Product.stock >= qty)
+                .values(stock=Product.stock - qty)
+            )
+            if deduct_res.rowcount != 1:
+                db.rollback()
+                prod = db.get(Product, pid)
+                pname = prod.name if prod else pid
+                raise HTTPException(
+                    status_code=400,
+                    detail=f'Không thể kích hoạt lại đơn: tác phẩm "{pname}" không đủ tồn kho (cần {qty}).',
+                )
 
-    order.status = new_status
     db.commit()
     db.refresh(order)
 
@@ -374,6 +409,7 @@ def admin_update_ai_settings(
     db: Session = Depends(get_db),
 ):
     clean_url = validate_ollama_url(payload.ollama_base_url)
+    prev_url = get_runtime_ai_settings(db)["ollama_base_url"]
 
     for k, v in [("ollama_base_url", clean_url), ("llm_provider", payload.llm_provider)]:
         existing = db.get(AppSetting, k)
@@ -382,5 +418,8 @@ def admin_update_ai_settings(
         else:
             db.add(AppSetting(key=k, value=v))
     db.commit()
-    _trigger_reindex(db)
-    return get_runtime_ai_settings(db)
+    rag_status = _trigger_reindex(db, reset_breaker=(clean_url != prev_url or payload.llm_provider == "ollama"))
+    result = get_runtime_ai_settings(db)
+    if rag_status is not None:
+        result["rag_status"] = rag_status
+    return result

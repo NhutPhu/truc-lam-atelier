@@ -349,19 +349,16 @@
               totals: apiRes.totals
             };
           } catch (err) {
-            if (err && err.status && err.status >= 400 && err.status < 500) {
-              UI.showToast(err.message || 'Không thể tạo đơn hàng.', 'error');
-              if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Hoàn tất đặt hàng';
-              }
-              return;
+            UI.showToast((err && err.message) || 'Không thể kết nối máy chủ để tạo đơn hàng. Vui lòng thử lại.', 'error');
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Hoàn tất đặt hàng';
             }
-            // Network error -> fallback to local offline mock below
+            return;
           }
         }
 
-        if (!order) {
+        if (!order && (!API || !API.isHTTP())) {
           const randNum = Math.floor(1000 + Math.random() * 9000);
           order = {
             orderCode: 'TL-2026-' + randNum,

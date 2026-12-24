@@ -12,7 +12,7 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: ADMIN_PASSWORD
-        value: truclam2026
+        sync: false
       - key: SECRET_KEY
         generateValue: true
       - key: LLM_PROVIDER
