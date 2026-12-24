@@ -16,8 +16,8 @@ REQUIRED_TOKENS = [
     ("#704523", "primary accent hover"),
     ("#3B5242", "secondary accent"),
     ("#A84432", "error status"),
-    ("Cormorant Garamond", "display font"),
-    ("Be Vietnam Pro", "body font"),
+    ("Fraunces", "display font"),
+    ("Plus Jakarta Sans", "body font"),
 ]
 
 

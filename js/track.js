@@ -45,13 +45,67 @@
     const input = document.getElementById('track-code-input');
     const resultEl = document.getElementById('track-result');
     let currentOrder = null;
+    let countdownIntervalId = null;
+
+    function stopCountdown() {
+      if (countdownIntervalId) {
+        window.clearInterval(countdownIntervalId);
+        countdownIntervalId = null;
+      }
+    }
 
     function formatDateVN(iso) {
       try {
-        return new Date(iso).toLocaleString('vi-VN');
+        const d = new Date(iso);
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mo = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        return hh + ':' + mm + ':' + ss + ' ngày ' + dd + '/' + mo + '/' + yyyy;
       } catch (_e) {
         return iso || '';
       }
+    }
+
+    function formatRemaining(ms) {
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(totalSec / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      const pad = function (n) { return String(n).padStart(2, '0'); };
+      return (h > 0 ? pad(h) + ':' : '') + pad(m) + ':' + pad(s);
+    }
+
+    function startCountdown(orderCode, expiresIso) {
+      stopCountdown();
+      if (!expiresIso) return;
+      const targetMs = new Date(expiresIso).getTime();
+      if (isNaN(targetMs)) return;
+
+      function tick() {
+        const clockEl = document.getElementById('track-countdown-clock');
+        const noteEl = document.getElementById('track-countdown-note');
+        if (!clockEl) {
+          stopCountdown();
+          return;
+        }
+        const rem = targetMs - Date.now();
+        if (rem <= 0) {
+          clockEl.textContent = '00:00';
+          if (noteEl) noteEl.textContent = 'Đã hết thời gian chờ thanh toán, đang tự động hủy đơn và hoàn kho...';
+          stopCountdown();
+          window.setTimeout(function () {
+            lookup(orderCode);
+          }, 800);
+          return;
+        }
+        clockEl.textContent = formatRemaining(rem);
+      }
+
+      tick();
+      countdownIntervalId = window.setInterval(tick, 1000);
     }
 
     function renderBankFields(prefix) {
@@ -75,6 +129,7 @@
 
     function renderOrder(order) {
       if (!resultEl) return;
+      stopCountdown();
       currentOrder = order;
       const isCancelled = order.status === 'cancelled';
       const currentIdx = STEPS.findIndex(function (s) { return s.key === order.status; });
@@ -130,6 +185,24 @@
         ? 'status-pill--completed'
         : (order.payment_status === 'failed' ? 'status-pill--cancelled' : 'status-pill--pending');
 
+      const countdownHTML = (order.payment_expires_at && order.status === 'pending' && order.payment_status !== 'paid')
+        ? '<div id="track-payment-countdown" style="margin:0 0 1.25rem;padding:1rem 1.2rem;border-radius:var(--radius-xs);background:#F4E9D8;border:1px solid rgba(140,90,50,0.35);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">' +
+            '<div>' +
+              '<div style="font-size:var(--text-xs);font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:var(--accent-primary);">Thời gian còn lại chờ thanh toán</div>' +
+              '<div id="track-countdown-note" style="font-size:var(--text-xs);color:var(--ink-secondary);margin-top:0.2rem;">Đơn sẽ tự động hủy và hoàn kho lúc ' + Store.escapeHTML(formatDateVN(order.payment_expires_at)) + ' nếu chưa thanh toán.</div>' +
+            '</div>' +
+            '<div id="track-countdown-clock" class="price" style="font-size:1.5rem;font-weight:600;color:var(--status-error);background:#FFFDF9;padding:0.35rem 0.9rem;border-radius:var(--radius-xs);border:1px solid rgba(168,68,50,0.28);">--:--</div>' +
+          '</div>'
+        : '';
+
+      const verifyingBannerHTML = (order.payment_method === 'bank' && order.payment_status === 'verifying' && order.status === 'pending')
+        ? '<div style="margin:0 0 1.25rem;padding:0.95rem 1.15rem;border-radius:var(--radius-xs);background:#E6EFE8;border:1px solid rgba(59,82,66,0.28);color:#3B5242;font-size:var(--text-sm);line-height:1.55;">' +
+            '<div style="font-weight:600;margin-bottom:0.2rem;">Đã ghi nhận bạn báo đã chuyển khoản VietQR</div>' +
+            '<div>Đồng hồ tự hủy 1 giờ đã tạm dừng. Nếp Tre đang kiểm tra sao kê ngân hàng và sẽ gửi email xác nhận ngay khi tiền khớp.</div>' +
+            (order.payment_ref ? '<div style="font-size:var(--text-xs);margin-top:0.25rem;">Mã tham chiếu ghi nhận: ' + Store.escapeHTML(order.payment_ref) + '</div>' : '') +
+          '</div>'
+        : '';
+
       const vietqrHTML = order.vietqr
         ? '<div style="margin:0 0 1.5rem;padding:1.15rem;background:var(--bg-surface);border-radius:var(--radius-xs);text-align:center;">' +
             '<div style="font-size:var(--text-xs);letter-spacing:0.08em;text-transform:uppercase;color:var(--accent-primary);font-weight:600;margin-bottom:0.6rem;">Mã VietQR thanh toán cho đơn này</div>' +
@@ -138,6 +211,9 @@
           '</div>'
         : '';
 
+      const confirmTransferBtnHTML = order.can_confirm_transfer
+        ? '<button type="button" class="btn btn-primary btn-sm" id="toggle-transfer-panel">Tôi đã chuyển khoản</button>'
+        : '';
       const retryHTML = order.can_retry_vnpay
         ? '<button type="button" class="btn btn-accent btn-sm" id="track-retry-vnpay" data-code="' + Store.escapeHTML(order.order_code) + '">Thanh toán lại qua VNPay</button>'
         : '';
@@ -148,8 +224,31 @@
         ? '<button type="button" class="btn btn-secondary btn-sm" id="toggle-refund-panel">Yêu cầu hoàn tiền (7 ngày)</button>'
         : '';
 
-      const actionBarHTML = (retryHTML || cancelBtnHTML || refundBtnHTML)
-        ? '<div style="display:flex;gap:0.65rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.25rem;">' + retryHTML + cancelBtnHTML + refundBtnHTML + '</div>'
+      const actionBarHTML = (confirmTransferBtnHTML || retryHTML || cancelBtnHTML || refundBtnHTML)
+        ? '<div style="display:flex;gap:0.65rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.25rem;">' + confirmTransferBtnHTML + retryHTML + cancelBtnHTML + refundBtnHTML + '</div>'
+        : '';
+
+      const phoneFieldTransfer = loggedIn
+        ? ''
+        : '<div class="field"><label class="field__label" for="transfer-phone">Số điện thoại đặt hàng (xác minh chính chủ) <span>*</span></label><input type="tel" id="transfer-phone" class="input" placeholder="Nhập đúng số điện thoại khi đặt đơn" required></div>';
+
+      const transferPanelHTML = order.can_confirm_transfer
+        ? '<form id="track-transfer-form" style="display:none;margin-bottom:1.5rem;padding:1.25rem;background:var(--bg-surface);border-radius:var(--radius-xs);border:1px solid var(--border-subtle);">' +
+            '<h3 style="font-size:1.2rem;margin-bottom:0.45rem;">Xác nhận đã chuyển khoản VietQR</h3>' +
+            '<p class="muted" style="font-size:var(--text-xs);margin-bottom:0.9rem;">Chỉ bấm sau khi bạn đã hoàn tất chuyển khoản trên ứng dụng ngân hàng. Đơn sẽ tạm dừng đếm ngược 1 giờ để Nếp Tre đối soát sao kê.</p>' +
+            '<div style="display:flex;flex-direction:column;gap:0.75rem;">' +
+              phoneFieldTransfer +
+              '<div class="field">' +
+                '<label class="field__label" for="transfer-ref-input">Mã giao dịch ngân hàng (tùy chọn, giúp đối soát nhanh hơn)</label>' +
+                '<input type="text" id="transfer-ref-input" class="input" maxlength="60" placeholder="Ví dụ: FT2635812345">' +
+              '</div>' +
+              '<div class="field__error" id="transfer-form-error"></div>' +
+              '<div style="display:flex;gap:0.6rem;justify-content:flex-end;">' +
+                '<button type="button" class="btn btn-secondary btn-sm" id="close-transfer-panel">Đóng</button>' +
+                '<button type="submit" class="btn btn-primary btn-sm" id="submit-transfer-btn">Gửi xác nhận đã chuyển khoản</button>' +
+              '</div>' +
+            '</div>' +
+          '</form>'
         : '';
 
       const phoneFieldCancel = loggedIn
@@ -235,9 +334,12 @@
             '</div>' +
           '</div>' +
           timelineHTML +
+          countdownHTML +
+          verifyingBannerHTML +
           refundBannerHTML +
           vietqrHTML +
           actionBarHTML +
+          transferPanelHTML +
           cancelPanelHTML +
           refundPanelHTML +
           '<dl class="confirmation-details">' +
@@ -260,9 +362,14 @@
             '<div class="summary-row summary-row--total"><span>Tổng thanh toán</span><span class="price">' + Store.formatVND(order.totals.total) + '</span></div>' +
           '</div>' +
         '</article>';
+
+      if (order.payment_expires_at && order.status === 'pending' && order.payment_status !== 'paid') {
+        startCountdown(order.order_code, order.payment_expires_at);
+      }
     }
 
     function renderError(message) {
+      stopCountdown();
       if (!resultEl) return;
       resultEl.innerHTML =
         '<div class="track-result-card" style="text-align:center;">' +
@@ -313,6 +420,16 @@
         }
         return;
       }
+      if (e.target.closest('#toggle-transfer-panel')) {
+        const el = document.getElementById('track-transfer-form');
+        if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        return;
+      }
+      if (e.target.closest('#close-transfer-panel')) {
+        const el = document.getElementById('track-transfer-form');
+        if (el) el.style.display = 'none';
+        return;
+      }
       if (e.target.closest('#toggle-cancel-panel')) {
         const el = document.getElementById('track-cancel-form');
         if (el) el.style.display = el.style.display === 'none' ? 'block' : 'none';
@@ -335,6 +452,29 @@
     });
 
     document.addEventListener('submit', async function (e) {
+      if (e.target && e.target.id === 'track-transfer-form' && currentOrder) {
+        e.preventDefault();
+        const errEl = document.getElementById('transfer-form-error');
+        const btn = document.getElementById('submit-transfer-btn');
+        if (errEl) errEl.textContent = '';
+
+        const phoneInp = document.getElementById('transfer-phone');
+        const refInp = document.getElementById('transfer-ref-input');
+        if (btn) btn.disabled = true;
+        try {
+          await API.confirmTransfer(currentOrder.order_code, {
+            customer_phone: phoneInp ? phoneInp.value.trim() : null,
+            transfer_ref: refInp ? refInp.value.trim() : null
+          });
+          UI.showToast('Đã ghi nhận thông báo chuyển khoản. Đồng hồ tự hủy đã tạm dừng.', 'success');
+          await lookup(currentOrder.order_code);
+        } catch (err) {
+          if (errEl) errEl.textContent = (err && err.message) || 'Không thể gửi xác nhận chuyển khoản.';
+          if (btn) btn.disabled = false;
+        }
+        return;
+      }
+
       if (e.target && e.target.id === 'track-cancel-form' && currentOrder) {
         e.preventDefault();
         const errEl = document.getElementById('cancel-form-error');

@@ -16,11 +16,12 @@
 
     const REASON_MESSAGES = {
       cancelled: 'Đơn hàng đã bị hủy trước khi thanh toán hoàn tất.',
+      cancelled_late_paid: 'Giao dịch VNPay đã ghi nhận thành công sau khi đơn bị hủy. Hệ thống đã tự động chuyển đơn sang hàng chờ hoàn tiền để Nếp Tre đối soát và hoàn lại cho bạn.',
       invalid_signature: 'Chữ ký xác thực giao dịch không hợp lệ.',
       invalid_amount: 'Số tiền giao dịch không khớp với giá trị đơn hàng.',
       '24': 'Khách hàng đã hủy giao dịch thanh toán trên cổng VNPay.',
       '51': 'Tài khoản không đủ số dư để thực hiện giao dịch.',
-      '11': 'Đã hết thời gian chờ thanh toán (15 phút).',
+      '11': 'Đã hết thời gian chờ thanh toán VNPay (10 phút).',
       '13': 'Nhập sai mật khẩu OTP xác thực giao dịch.',
       '09': 'Thẻ/Tài khoản chưa đăng ký dịch vụ InternetBanking.',
       '75': 'Ngân hàng thanh toán đang bảo trì.',
@@ -70,37 +71,25 @@
           '</div>' +
         '</div>';
     } else {
-      const canRetry = Boolean(order && order.can_retry_vnpay);
-      const failureMsg = REASON_MESSAGES[reason] || 'Bạn đã hủy giao dịch hoặc thanh toán chưa được xác nhận. Đơn hàng vẫn được giữ để bạn thử thanh toán lại.';
+      const isLatePaidRefund = reason === 'cancelled_late_paid';
+      const failureMsg = REASON_MESSAGES[reason] || 'Bạn đã hủy giao dịch hoặc thanh toán VNPay chưa hoàn tất. Đơn hàng không được tạo và giỏ hàng của bạn vẫn được giữ nguyên.';
+      const extraNote = isLatePaidRefund
+        ? ''
+        : ' Đơn hàng không được tạo và giỏ hàng của bạn vẫn còn nguyên để đặt lại khi cần.';
       root.innerHTML =
         '<div class="confirmation-card" style="border-top-color:var(--status-error);">' +
           '<div class="confirmation-card__icon" style="background:var(--status-error-soft);color:var(--status-error);">✕</div>' +
           '<span class="eyebrow" style="justify-content:center;color:var(--status-error);">Thanh toán chưa hoàn tất</span>' +
-          '<h1 style="font-size:2.1rem;margin-top:0.65rem;">Giao dịch VNPay chưa thành công</h1>' +
-          '<div class="confirmation-card__code">Mã đơn hàng: ' + Store.escapeHTML(code) + '</div>' +
-          '<p class="muted" style="max-width:52ch;margin:0 auto 1.5rem;font-size:var(--text-sm);">' + Store.escapeHTML(failureMsg) + '</p>' +
+          '<h1 style="font-size:2.1rem;margin-top:0.65rem;">' + (isLatePaidRefund ? 'Đơn hàng đang chờ hoàn tiền' : 'Giao dịch VNPay đã hủy') + '</h1>' +
+          (isLatePaidRefund ? '<div class="confirmation-card__code">Mã đơn hàng: ' + Store.escapeHTML(code) + '</div>' : '') +
+          '<p class="muted" style="max-width:52ch;margin:0.85rem auto 1.5rem;font-size:var(--text-sm);">' + Store.escapeHTML(failureMsg + extraNote) + '</p>' +
           '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.85rem;">' +
-            (canRetry ? '<button type="button" class="btn btn-accent" id="retry-vnpay-btn">Thử thanh toán lại VNPay</button>' : '') +
-            '<a href="track.html?code=' + encodeURIComponent(code) + '" class="btn btn-secondary">Xem trạng thái đơn</a>' +
+            (isLatePaidRefund
+              ? '<a href="track.html?code=' + encodeURIComponent(code) + '" class="btn btn-accent">Theo dõi tiến độ hoàn tiền</a>'
+              : '<a href="checkout.html" class="btn btn-accent">Quay lại thanh toán</a>') +
             '<a href="shop.html" class="btn btn-primary">Quay lại cửa hàng</a>' +
           '</div>' +
         '</div>';
-
-      const retryBtn = document.getElementById('retry-vnpay-btn');
-      if (retryBtn) {
-        retryBtn.addEventListener('click', async function () {
-          retryBtn.disabled = true;
-          retryBtn.textContent = 'Đang tạo liên kết VNPay mới...';
-          try {
-            const res = await API.retryVnpay(code);
-            window.location.href = res.payment_url;
-          } catch (err) {
-            UI.showToast((err && err.message) || 'Không thể thử lại thanh toán.', 'error');
-            retryBtn.disabled = false;
-            retryBtn.textContent = 'Thử thanh toán lại VNPay';
-          }
-        });
-      }
     }
   });
 })();

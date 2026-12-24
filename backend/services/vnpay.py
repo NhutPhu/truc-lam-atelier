@@ -20,7 +20,7 @@ VNPAY_RESPONSE_MESSAGES = {
     "07": "Trừ tiền thành công nhưng giao dịch bị nghi ngờ.",
     "09": "Thẻ/Tài khoản chưa đăng ký dịch vụ InternetBanking.",
     "10": "Xác thực thông tin thẻ/tài khoản không đúng quá 3 lần.",
-    "11": "Đã hết hạn chờ thanh toán (15 phút).",
+    "11": "Đã hết hạn chờ thanh toán (10 phút).",
     "12": "Thẻ/Tài khoản bị khóa.",
     "13": "Nhập sai mật khẩu OTP xác thực giao dịch.",
     "24": "Khách hàng đã hủy giao dịch thanh toán.",
@@ -106,7 +106,7 @@ def build_vnpay_payment_url(
     base_url = payment_url or settings.VNP_PAYMENT_URL
 
     now_vn = datetime.now(VN_TZ)
-    expire_vn = now_vn + timedelta(minutes=15)
+    expire_vn = now_vn + timedelta(minutes=10)
     safe_ip = client_ip if client_ip and ":" not in client_ip else "127.0.0.1"
 
     params = {

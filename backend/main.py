@@ -9,6 +9,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from backend.auth import is_request_admin_device_authorized
 from backend.config import PROJECT_ROOT, get_settings
 from backend.database import SessionLocal, init_db
 from backend.routers import admin, catalog, chat, customer_auth, orders, payments
@@ -62,7 +63,7 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
             if path.startswith("/assets/"):
                 response.headers.setdefault("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400")
             elif path.startswith("/css/") or path.startswith("/js/"):
-                response.headers.setdefault("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400")
+                response.headers.setdefault("Cache-Control", "public, no-cache")
             elif path == "/api/catalog":
                 response.headers.setdefault("Cache-Control", "public, max-age=30")
         return response
@@ -100,11 +101,16 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
         return FileResponse(PROJECT_ROOT / "index.html")
 
     @application.get("/{page_name}", include_in_schema=False)
-    def serve_html_page(page_name: str):
+    def serve_html_page(page_name: str, request: Request):
+        if page_name == "admin.html" and not is_request_admin_device_authorized(request):
+            raise HTTPException(status_code=404, detail="Không tìm thấy trang yêu cầu.")
         if page_name in ALLOWED_HTML_PAGES:
             target = PROJECT_ROOT / page_name
             if target.is_file():
-                return FileResponse(target)
+                resp = FileResponse(target)
+                if page_name == "admin.html":
+                    resp.headers["Cache-Control"] = "no-store"
+                return resp
         raise HTTPException(status_code=404, detail="Không tìm thấy trang yêu cầu.")
 
     return application

@@ -7,17 +7,29 @@ from datetime import datetime, timezone
 from typing import Callable
 from urllib.parse import urlparse
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi.responses import RedirectResponse
 from sqlalchemy import update
 from sqlalchemy.orm import Session
 
-from backend.auth import TOKEN_TTL_SECONDS, create_admin_token, require_admin, verify_admin_credentials
+from backend.auth import (
+    ADMIN_DEVICE_COOKIE,
+    ADMIN_DEVICE_TTL_SECONDS,
+    TOKEN_TTL_SECONDS,
+    create_admin_device_cookie,
+    create_admin_token,
+    is_admin_device_gate_active,
+    is_request_admin_device_authorized,
+    require_admin,
+    verify_admin_credentials,
+    verify_admin_device_key,
+)
 from backend.config import get_settings
 from backend.database import get_db
 from backend.models import AppSetting, Category, ChatLog, Order, Product
 from backend.rate_limit import RateLimiter, client_ip
 from backend.routers.catalog import invalidate_catalog_cache
-from backend.routers.orders import STATUS_LABELS
+from backend.routers.orders import STATUS_LABELS, is_unpaid_vnpay_draft, release_expired_vnpay_orders
 from backend.routers.payments import resolve_public_base_url
 from backend.schemas import (
     AISettingsUpdateRequest,
@@ -108,9 +120,45 @@ def get_runtime_ai_settings(db: Session) -> dict[str, str]:
     }
 
 
+@router.get("/device-auth", include_in_schema=False)
+def admin_device_auth(request: Request, key: str = Query(default="")):
+    """One-time secret activation link that binds an HttpOnly signed device cookie to the Admin's browser."""
+    login_rate_limiter.check(client_ip(request))
+    if not is_admin_device_gate_active() or not verify_admin_device_key(key):
+        raise HTTPException(status_code=404, detail="Không tìm thấy trang yêu cầu.")
+
+    is_https = (
+        request.url.scheme == "https"
+        or request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower() == "https"
+    )
+    resp = RedirectResponse(url="/admin.html", status_code=302)
+    resp.headers["Cache-Control"] = "no-store"
+    resp.set_cookie(
+        key=ADMIN_DEVICE_COOKIE,
+        value=create_admin_device_cookie(),
+        max_age=ADMIN_DEVICE_TTL_SECONDS,
+        path="/",
+        httponly=True,
+        secure=is_https,
+        samesite="strict",
+    )
+    return resp
+
+
+@router.post("/device-revoke")
+def admin_device_revoke(request: Request, response: Response):
+    """Immediately revoke Admin device authorization cookie from the current browser."""
+    if not is_request_admin_device_authorized(request):
+        raise HTTPException(status_code=404, detail="Không tìm thấy trang yêu cầu.")
+    response.delete_cookie(key=ADMIN_DEVICE_COOKIE, path="/")
+    return {"revoked": True}
+
+
 @router.post("/login")
 def admin_login(payload: AdminLoginRequest, request: Request):
     login_rate_limiter.check(client_ip(request))
+    if not is_request_admin_device_authorized(request):
+        raise HTTPException(status_code=404, detail="Không tìm thấy trang yêu cầu.")
     if not verify_admin_credentials(payload.username, payload.password):
         raise HTTPException(status_code=401, detail="Sai tài khoản hoặc mật khẩu quản trị.")
     return {
@@ -123,7 +171,8 @@ def admin_login(payload: AdminLoginRequest, request: Request):
 
 @router.get("/stats")
 def admin_stats(_admin: str = Depends(require_admin), db: Session = Depends(get_db)):
-    orders = db.query(Order).all()
+    release_expired_vnpay_orders(db)
+    orders = [o for o in db.query(Order).all() if not is_unpaid_vnpay_draft(o)]
     products = db.query(Product).all()
     chats = db.query(ChatLog).all()
 
@@ -182,12 +231,32 @@ def admin_list_orders(
     _admin: str = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
+    release_expired_vnpay_orders(db)
     q = db.query(Order).order_by(Order.created_at.desc())
-    if status == "refund_queue":
+    if status == "verify_payment":
+        q = q.filter(
+            Order.status != "cancelled",
+            Order.payment_method == "bank",
+            Order.payment_status.in_(("verifying", "unpaid")),
+        )
+    elif status == "refund_queue":
         q = q.filter(Order.refund_status.in_(("pending", "requested")))
     elif status and status != "all":
         q = q.filter(Order.status == status)
-    orders = q.all()
+    orders = [o for o in q.all() if not is_unpaid_vnpay_draft(o)]
+
+    def _priority_sort_key(o: Order) -> tuple[int, float]:
+        ts = o.created_at.timestamp() if o.created_at else 0.0
+        # 0: Customer reported VietQR transfer -> top priority, earliest created first (FIFO)
+        if o.status != "cancelled" and o.payment_status == "verifying":
+            return (0, ts)
+        # 1: Pending VietQR awaiting transfer -> next priority, earliest created first (FIFO)
+        if o.status == "pending" and o.payment_method == "bank" and o.payment_status == "unpaid":
+            return (1, ts)
+        # 2: Remaining orders -> newest first
+        return (2, -ts)
+
+    orders.sort(key=_priority_sort_key)
 
     def _refund_qr(o: Order) -> str | None:
         info = o.refund_bank_info
@@ -275,8 +344,13 @@ def admin_update_order_status(
     # Conditional status guard prevents concurrent double-refund / double-deduct (C2)
     status_values: dict = {"status": new_status}
     now = datetime.now(timezone.utc)
-    if new_status == "completed" and order.completed_at is None:
-        status_values["completed_at"] = now
+    if new_status == "completed":
+        if order.completed_at is None:
+            status_values["completed_at"] = now
+        if order.payment_method == "cod" and order.payment_status == "unpaid":
+            status_values["payment_status"] = "paid"
+            status_values["paid_at"] = now
+            status_values["payment_ref"] = order.payment_ref or "COD-COLLECTED"
     if old_status != "cancelled" and new_status == "cancelled":
         status_values["cancelled_at"] = now
         if order.payment_status == "paid":
@@ -342,6 +416,8 @@ def admin_update_order_payment(
     if payload.payment_status == "paid":
         order.paid_at = datetime.now(timezone.utc)
         order.payment_ref = (payload.payment_ref or order.payment_ref or "ADMIN-CONFIRMED")[:80]
+        if order.status == "pending":
+            order.status = "crafting"
     elif payload.payment_ref is not None:
         order.payment_ref = payload.payment_ref[:80]
     db.commit()

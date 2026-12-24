@@ -41,6 +41,7 @@ class Settings:
     SMTP_PORT: int
     SMTP_USER: str
     SMTP_PASSWORD: str
+    ADMIN_DEVICE_KEY: str = ""
 
 
 @lru_cache(maxsize=1)
@@ -48,6 +49,7 @@ def get_settings() -> Settings:
     return Settings(
         DATABASE_URL=os.getenv("DATABASE_URL", "sqlite:///./truc_lam.db").strip() or "sqlite:///./truc_lam.db",
         ADMIN_PASSWORD=os.getenv("ADMIN_PASSWORD", "truclam2026").strip() or "truclam2026",
+        ADMIN_DEVICE_KEY=os.getenv("ADMIN_DEVICE_KEY", "").strip(),
         SECRET_KEY=os.getenv("SECRET_KEY", "truc-lam-atelier-dev-secret-key-2026").strip() or "truc-lam-atelier-dev-secret-key-2026",
         PUBLIC_BASE_URL=os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/"),
         LLM_PROVIDER=os.getenv("LLM_PROVIDER", "auto").strip().lower() or "auto",

@@ -3,12 +3,13 @@ from __future__ import annotations
 
 import html
 import smtplib
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.header import Header
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import httpx
 
@@ -16,6 +17,32 @@ from backend.config import get_settings
 from backend.database import SessionLocal
 from backend.models import Order
 from backend.services.vietqr import build_vietqr_info
+
+try:
+    VN_TZ = ZoneInfo("Asia/Ho_Chi_Minh")
+except Exception:
+    VN_TZ = timezone(timedelta(hours=7))
+
+VIETQR_DEADLINE_MINUTES = 60
+
+
+def _to_vn_datetime(val: Any) -> datetime:
+    if isinstance(val, datetime):
+        dt = val
+    elif isinstance(val, str) and val.strip():
+        try:
+            dt = datetime.fromisoformat(val.strip().replace("Z", "+00:00"))
+        except ValueError:
+            dt = datetime.now(timezone.utc)
+    else:
+        dt = datetime.now(timezone.utc)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(VN_TZ)
+
+
+def format_vn_timestamp(dt: datetime) -> str:
+    return dt.strftime("%H:%M:%S ngày %d/%m/%Y (GMT+7)")
 
 PAYMENT_METHOD_LABELS = {
     "cod": "Thanh toán khi nhận hàng (COD)",
@@ -27,6 +54,7 @@ PAYMENT_METHOD_LABELS = {
 PAYMENT_STATUS_LABELS = {
     "paid": "Đã thanh toán",
     "unpaid": "Chờ thanh toán",
+    "verifying": "Chờ đối soát chuyển khoản",
     "pending_online": "Đang chờ thanh toán VNPay",
     "failed": "Thanh toán chưa hoàn tất",
     "refund_pending": "Chờ hoàn tiền",
@@ -76,6 +104,7 @@ def order_to_email_dict(order: Order) -> dict[str, Any]:
         "refund_reason": order.refund_reason,
         "refund_ref": order.refund_ref,
         "refund_note": order.refund_note,
+        "created_at": order.created_at,
         "items": order.items_json or [],
     }
 
@@ -155,10 +184,24 @@ def render_order_email_html(
             f"</tr>"
         )
 
+    created_vn = _to_vn_datetime(order.get("created_at"))
+    created_vn_str = format_vn_timestamp(created_vn)
+    deadline_vn_str = ""
+    if pay_method == "bank" and pay_status != "paid" and event_type == "order_created":
+        deadline_vn_str = format_vn_timestamp(created_vn + timedelta(minutes=VIETQR_DEADLINE_MINUTES))
+
     # Embed dynamic VietQR block ONLY for unpaid bank transfer orders on active order events
     vietqr_html = ""
     if pay_method == "bank" and pay_status != "paid" and event_type in ("order_created", "payment_confirmed"):
         qr = build_vietqr_info(code, int(order["total"]), db=db)
+        deadline_banner = (
+            f"<div style='margin-top:12px;padding:10px 12px;background:#FFFDF9;border:1px solid #D5C9B6;border-radius:4px;font-size:12px;color:#9C3B2B;line-height:1.55;'>"
+            f"Hạn chuyển khoản và giữ hàng: <strong>{esc(deadline_vn_str)}</strong><br/>"
+            f"Sau 1 giờ nếu hệ thống chưa nhận được chuyển khoản, đơn hàng sẽ tự động hủy và hoàn lại tồn kho."
+            f"</div>"
+            if deadline_vn_str
+            else ""
+        )
         vietqr_html = (
             f"<div style='margin:22px 0;padding:18px;background:#EFE9DE;border-radius:4px;text-align:center;'>"
             f"<div style='font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#8C5A32;font-weight:600;margin-bottom:8px;'>Chuyển khoản nhanh VietQR (NAPAS)</div>"
@@ -167,8 +210,14 @@ def render_order_email_html(
             f"Ngân hàng: <strong>{esc(qr['bank_id'])}</strong> · STK: <strong>{esc(qr['account_no'])}</strong><br/>"
             f"Chủ TK: <strong>{esc(qr['account_name'])}</strong><br/>"
             f"Nội dung: <strong>{esc(qr['transfer_content'])}</strong> · Số tiền: <strong>{format_vnd(qr['amount'])}</strong>"
-            f"</div></div>"
+            f"</div>{deadline_banner}</div>"
         )
+
+    deadline_info_line = (
+        f"<div style='color:#9C3B2B;'>Hạn thanh toán (tự hủy sau 1 giờ): <strong>{esc(deadline_vn_str)}</strong></div>"
+        if deadline_vn_str
+        else ""
+    )
 
     ref_line = (
         f"<div>Mã giao dịch: <strong>{esc(str(order['payment_ref']))}</strong></div>"
@@ -211,6 +260,8 @@ def render_order_email_html(
 
         <div style="background:#F7F3EC;padding:14px 16px;border-radius:4px;font-size:13px;line-height:1.65;margin-bottom:18px;">
           <div>Mã đơn hàng: <strong>{esc(code)}</strong></div>
+          <div>Thời gian đặt hàng: <strong>{esc(created_vn_str)}</strong></div>
+          {deadline_info_line}
           <div>Phương thức thanh toán: <strong>{esc(pay_method_label)}</strong></div>
           {ref_line}
           <div>Người nhận: <strong>{esc(str(order['customer_name']))}</strong> · {esc(str(order['customer_phone']))}</div>
@@ -251,9 +302,16 @@ def render_order_email_html(
 </body>
 </html>"""
 
+    deadline_txt_line = (
+        f"Han chuyen khoan (tu huy sau 1 gio): {deadline_vn_str}\n"
+        if deadline_vn_str
+        else ""
+    )
     text_body = (
         f"Nep Tre - {headline}\n"
         f"Ma don hang: {code}\n"
+        f"Thoi gian dat hang: {created_vn_str}\n"
+        f"{deadline_txt_line}"
         f"Trang thai thanh toan: {pay_status_label} ({pay_method_label})\n"
         f"Nguoi nhan: {order['customer_name']} - {order['customer_phone']}\n"
         f"Dia chi: {order['address']}, {order['city']}\n\n"

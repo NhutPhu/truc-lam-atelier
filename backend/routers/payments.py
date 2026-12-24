@@ -9,10 +9,12 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import case, update
 from sqlalchemy.orm import Session, sessionmaker
 
+from backend.auth import optional_customer
 from backend.config import get_settings
 from backend.database import get_db
-from backend.models import Order
+from backend.models import Order, Product
 from backend.rate_limit import RateLimiter, client_ip
+from backend.routers.catalog import invalidate_catalog_cache
 from backend.schemas import SimulatorCompleteRequest
 from backend.services.mailer import dispatch_order_email_task, is_email_configured
 from backend.services.vietqr import get_runtime_vietqr_settings
@@ -76,15 +78,50 @@ def _process_vnpay_callback(
     if vnp_amount != int(order.total) * 100:
         return {"rsp_code": "04", "message": "Invalid amount", "order_code": order_code, "paid": False}
 
+    resp_code = params.get("vnp_ResponseCode", "99")
+    txn_status = params.get("vnp_TransactionStatus", resp_code)
+    txn_no = params.get("vnp_TransactionNo", "") or txn_ref
+
     if order.status == "cancelled":
+        if resp_code == "00" and txn_status == "00" and order.payment_status not in ("paid", "refund_pending", "refunded"):
+            now = datetime.now(timezone.utc)
+            res = db.execute(
+                update(Order)
+                .where(
+                    Order.order_code == order.order_code,
+                    Order.status == "cancelled",
+                    Order.payment_status.notin_(("paid", "refund_pending", "refunded")),
+                )
+                .values(
+                    payment_status="refund_pending",
+                    payment_ref=txn_no[:80],
+                    paid_at=now,
+                    refund_status="pending",
+                    refund_amount=order.total,
+                    refund_reason="Giao dịch VNPay thành công sau khi đơn đã hủy (cần đối soát hoàn tiền).",
+                )
+            )
+            db.commit()
+            if res.rowcount == 1:
+                bg_factory = sessionmaker(bind=db.get_bind(), autoflush=False, autocommit=False)
+                background_tasks.add_task(
+                    dispatch_order_email_task,
+                    order.order_code,
+                    public_base_url,
+                    "refund_pending",
+                    bg_factory,
+                )
+            return {
+                "rsp_code": "02",
+                "message": "Order already cancelled - flagged for refund",
+                "order_code": order_code,
+                "paid": False,
+                "reason": "cancelled_late_paid",
+            }
         return {"rsp_code": "02", "message": "Order already cancelled", "order_code": order_code, "paid": False, "reason": "cancelled"}
 
     if order.payment_status in ("paid", "refund_pending", "refunded"):
         return {"rsp_code": "02", "message": "Order already confirmed", "order_code": order_code, "paid": order.payment_status == "paid"}
-
-    resp_code = params.get("vnp_ResponseCode", "99")
-    txn_status = params.get("vnp_TransactionStatus", resp_code)
-    txn_no = params.get("vnp_TransactionNo", "") or txn_ref
 
     if resp_code == "00" and txn_status == "00":
         now = datetime.now(timezone.utc)
@@ -115,8 +152,9 @@ def _process_vnpay_callback(
             return {"rsp_code": "00", "message": "Confirm Success", "order_code": order_code, "paid": True}
         return {"rsp_code": "02", "message": "Order already confirmed", "order_code": order_code, "paid": True}
 
-    # Payment failed or cancelled by customer — only update if this callback belongs to the latest attempt
-    db.execute(
+    # Payment failed or cancelled by customer — immediately cancel draft & restore stock (only for latest attempt)
+    now = datetime.now(timezone.utc)
+    fail_res = db.execute(
         update(Order)
         .where(
             Order.order_code == order.order_code,
@@ -124,9 +162,28 @@ def _process_vnpay_callback(
             Order.payment_status.notin_(("paid", "refund_pending", "refunded")),
             Order.status != "cancelled",
         )
-        .values(payment_status="failed")
+        .values(
+            status="cancelled",
+            payment_status="failed",
+            cancelled_at=now,
+            cancel_reason=f"Khách hủy hoặc thanh toán VNPay không thành công (mã {resp_code})",
+        )
     )
-    db.commit()
+    if fail_res.rowcount == 1:
+        from backend.routers.orders import clear_idempotency_for_order
+
+        qty_by_product: dict[str, int] = {}
+        for item in order.items_json or []:
+            pid = item.get("product_id")
+            if pid:
+                qty_by_product[pid] = qty_by_product.get(pid, 0) + int(item.get("qty", 0))
+        for pid, qty in qty_by_product.items():
+            db.execute(update(Product).where(Product.id == pid).values(stock=Product.stock + qty))
+        db.commit()
+        invalidate_catalog_cache()
+        clear_idempotency_for_order(order.order_code)
+    else:
+        db.commit()
     return {
         "rsp_code": "00",
         "message": "Confirm Failed Transaction",
@@ -189,13 +246,19 @@ def vnpay_ipn(
 def retry_vnpay_payment(
     order_code: str,
     request: Request,
+    customer_claims: dict | None = Depends(optional_customer),
     db: Session = Depends(get_db),
 ):
+    from backend.routers.orders import release_expired_vnpay_orders
+
     retry_rate_limiter.check(client_ip(request))
+    release_expired_vnpay_orders(db)
     clean_code = order_code.strip().upper()
     order = db.get(Order, clean_code)
     if not order:
         raise HTTPException(status_code=404, detail="Không tìm thấy đơn hàng.")
+    if customer_claims and order.user_id is not None and int(customer_claims["uid"]) != int(order.user_id):
+        raise HTTPException(status_code=403, detail="Bạn không có quyền thanh toán lại đơn hàng này.")
     if order.status == "cancelled":
         raise HTTPException(status_code=400, detail="Đơn hàng này đã bị hủy, không thể thanh toán lại.")
     if order.payment_method != "vnpay":

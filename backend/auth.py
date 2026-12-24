@@ -8,12 +8,14 @@ import json
 import os
 import time
 
-from fastapi import Header, HTTPException
+from fastapi import Header, HTTPException, Request
 
 from backend.config import get_settings
 
 TOKEN_TTL_SECONDS = 86400        # 24 hours for Admin
 USER_TOKEN_TTL_SECONDS = 604800  # 7 days for Customer
+ADMIN_DEVICE_COOKIE = "neptre_admin_device"
+ADMIN_DEVICE_TTL_SECONDS = 30 * 86400  # 30 days per authorized Admin device
 
 
 def _b64url_encode(raw: bytes) -> str:
@@ -113,7 +115,61 @@ def verify_admin_credentials(username: str, password: str) -> bool:
     return user_ok and pass_ok
 
 
-def require_admin(authorization: str | None = Header(default=None)) -> str:
+def is_admin_device_gate_active() -> bool:
+    return bool(get_settings().ADMIN_DEVICE_KEY)
+
+
+def _device_signing_secret() -> bytes:
+    s = get_settings()
+    return f"dev:{s.ADMIN_DEVICE_KEY}:{s.SECRET_KEY}".encode("utf-8")
+
+
+def verify_admin_device_key(key: str | None) -> bool:
+    expected = get_settings().ADMIN_DEVICE_KEY
+    if not expected or not key:
+        return False
+    return hmac.compare_digest(key.strip().encode("utf-8"), expected.encode("utf-8"))
+
+
+def create_admin_device_cookie() -> str:
+    exp = int(time.time()) + ADMIN_DEVICE_TTL_SECONDS
+    body = f"v1.{exp}"
+    sig = hmac.new(_device_signing_secret(), body.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"{body}.{sig}"
+
+
+def verify_admin_device_cookie(cookie_value: str | None) -> bool:
+    if not is_admin_device_gate_active():
+        return True
+    if not cookie_value:
+        return False
+    parts = cookie_value.strip().split(".")
+    if len(parts) != 3 or parts[0] != "v1":
+        return False
+    ver, exp_str, sig_hex = parts
+    try:
+        exp = int(exp_str)
+    except ValueError:
+        return False
+    if exp < int(time.time()):
+        return False
+    body = f"{ver}.{exp_str}"
+    expected_sig = hmac.new(_device_signing_secret(), body.encode("ascii"), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(sig_hex.encode("ascii", errors="ignore"), expected_sig.encode("ascii"))
+
+
+def is_request_admin_device_authorized(request: Request) -> bool:
+    if not is_admin_device_gate_active():
+        return True
+    return verify_admin_device_cookie(request.cookies.get(ADMIN_DEVICE_COOKIE))
+
+
+def require_admin(
+    authorization: str | None = Header(default=None),
+    request: Request = None,  # type: ignore[assignment]
+) -> str:
+    if request is not None and not is_request_admin_device_authorized(request):
+        raise HTTPException(status_code=404, detail="Không tìm thấy trang yêu cầu.")
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(status_code=401, detail="Vui lòng đăng nhập quản trị viên.")
     token = authorization[7:].strip()

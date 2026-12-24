@@ -17,7 +17,13 @@ from backend.auth import (
 from backend.database import get_db
 from backend.models import Order, User
 from backend.rate_limit import RateLimiter, client_ip
-from backend.routers.orders import STATUS_LABELS, can_cancel_order, can_request_refund_7d
+from backend.routers.orders import (
+    STATUS_LABELS,
+    can_cancel_order,
+    can_request_refund_7d,
+    is_unpaid_vnpay_draft,
+    release_expired_vnpay_orders,
+)
 from backend.schemas import UserLoginRequest, UserProfileUpdateRequest, UserRegisterRequest
 from backend.services.mailer import PAYMENT_STATUS_LABELS, REFUND_STATUS_LABELS
 
@@ -128,12 +134,15 @@ def get_my_orders(claims: dict = Depends(require_customer), db: Session = Depend
     if not user:
         raise HTTPException(status_code=401, detail="Tài khoản không còn tồn tại.")
 
-    rows = (
-        db.query(Order)
+    release_expired_vnpay_orders(db)
+    rows = [
+        o
+        for o in db.query(Order)
         .filter(Order.user_id == user.id)
         .order_by(Order.created_at.desc())
         .all()
-    )
+        if not is_unpaid_vnpay_draft(o)
+    ]
     return {
         "orders": [
             {

@@ -7,7 +7,7 @@
   <meta name="description" content="Trang quản trị đơn hàng, sản phẩm, nhật ký Chatbot RAG và cấu hình thanh toán, Local AI của Nếp Tre.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -24,6 +24,7 @@
       <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
         <a href="index.html" class="btn btn-outline-inverse btn-sm">Xem cửa hàng</a>
         <a href="/docs" target="_blank" rel="noopener" class="btn btn-outline-inverse btn-sm">Swagger API /docs</a>
+        <button type="button" class="btn btn-outline-inverse btn-sm" id="admin-revoke-device-btn" style="display:none;" title="Thu hồi quyền mở trang Admin trên trình duyệt máy này">Khóa máy này</button>
         <button type="button" class="btn btn-accent btn-sm" id="admin-logout-btn" style="display:none;">Đăng xuất</button>
       </div>
     </div>
@@ -66,8 +67,9 @@
       <div class="admin-panel is-active" id="panel-orders">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.75rem;">
           <h2 style="font-size:1.6rem;">Quản lý đơn hàng</h2>
-          <select id="admin-order-filter" class="select" style="width:auto;min-width:210px;padding-block:0.5rem;">
-            <option value="all">Tất cả trạng thái</option>
+          <select id="admin-order-filter" class="select" style="width:auto;min-width:230px;padding-block:0.5rem;">
+            <option value="all">Tất cả (ưu tiên đơn chờ duyệt)</option>
+            <option value="verify_payment">Cần xác nhận thanh toán</option>
             <option value="refund_queue">Chờ xử lý hoàn tiền</option>
             <option value="pending">Chờ xác nhận</option>
             <option value="crafting">Kiểm hàng và đóng gói 3 lớp</option>

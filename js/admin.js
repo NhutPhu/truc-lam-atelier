@@ -17,6 +17,7 @@
     const loginSection = document.getElementById('admin-login-section');
     const dashboardSection = document.getElementById('admin-dashboard');
     const logoutBtn = document.getElementById('admin-logout-btn');
+    const revokeDeviceBtn = document.getElementById('admin-revoke-device-btn');
     const loginForm = document.getElementById('admin-login-form');
     const loginErr = document.getElementById('admin-login-error');
 
@@ -42,6 +43,7 @@
       if (loginSection) loginSection.style.display = authenticated ? 'none' : 'block';
       if (dashboardSection) dashboardSection.style.display = authenticated ? 'block' : 'none';
       if (logoutBtn) logoutBtn.style.display = authenticated ? 'inline-flex' : 'none';
+      if (revokeDeviceBtn) revokeDeviceBtn.style.display = authenticated ? 'inline-flex' : 'none';
     }
 
     async function loadStats() {
@@ -72,16 +74,26 @@
         const count = (o.items || []).reduce(function (s, i) { return s + (i.qty || 0); }, 0);
         const payCls = (o.payment_status === 'paid' || o.payment_status === 'refunded')
           ? 'status-pill--completed'
-          : (o.payment_status === 'failed' ? 'status-pill--cancelled' : 'status-pill--pending');
+          : (o.payment_status === 'failed'
+            ? 'status-pill--cancelled'
+            : (o.payment_status === 'verifying' ? 'status-pill--crafting' : 'status-pill--pending'));
         const emailLabels = { sent: 'Đã gửi mail', skipped: 'Chưa cấu hình mail', failed: 'Lỗi gửi mail', pending: 'Đang chờ mail' };
         const canConfirmPay = o.payment_status !== 'paid' && o.payment_status !== 'refund_pending' && o.payment_status !== 'refunded' && o.status !== 'cancelled';
         const needsRefundAction = o.refund_status === 'pending' || o.refund_status === 'requested';
+        const refNote = o.payment_ref && o.payment_status === 'verifying'
+          ? '<div class="muted" style="font-size:0.7rem;color:var(--accent-secondary);margin-bottom:0.35rem;">' + Store.escapeHTML(o.payment_ref) + '</div>'
+          : '';
         const refundPill = (o.refund_status && o.refund_status !== 'none')
           ? '<span class="status-pill ' + (o.refund_status === 'refunded' ? 'status-pill--completed' : (o.refund_status === 'rejected' ? 'status-pill--cancelled' : 'status-pill--pending')) + '">' + Store.escapeHTML(o.refund_status_label || o.refund_status) + '</span>'
           : '';
+        const isPriorityVerify = o.status !== 'cancelled' && o.payment_status === 'verifying';
+        const rowStyle = isPriorityVerify ? ' style="background-color:rgba(216,185,138,0.18);"' : '';
+        const priorityTag = isPriorityVerify
+          ? '<span class="status-pill status-pill--pending" style="margin-left:0.35rem;font-size:0.65rem;">Ưu tiên duyệt</span>'
+          : '';
         return (
-          '<tr>' +
-            '<td><strong><a href="track.html?code=' + encodeURIComponent(o.order_code) + '" target="_blank" style="text-decoration:underline;">' + Store.escapeHTML(o.order_code) + '</a></strong><div class="muted" style="font-size:var(--text-xs);">' + count + ' sp · ' + Store.escapeHTML(o.payment_method.toUpperCase()) + ' · ' + (o.shipping_method === 'crate' ? 'Gia cố' : 'Tiêu chuẩn') + '</div>' + (o.cancel_reason ? '<div class="muted" style="font-size:0.7rem;color:var(--status-error);">Hủy: ' + Store.escapeHTML(o.cancel_reason) + '</div>' : '') + '</td>' +
+          '<tr' + rowStyle + '>' +
+            '<td><strong><a href="track.html?code=' + encodeURIComponent(o.order_code) + '" target="_blank" style="text-decoration:underline;">' + Store.escapeHTML(o.order_code) + '</a></strong>' + priorityTag + '<div class="muted" style="font-size:var(--text-xs);">' + count + ' sp · ' + Store.escapeHTML(o.payment_method.toUpperCase()) + ' · ' + (o.shipping_method === 'crate' ? 'Gia cố' : 'Tiêu chuẩn') + '</div>' + (o.cancel_reason ? '<div class="muted" style="font-size:0.7rem;color:var(--status-error);">Hủy: ' + Store.escapeHTML(o.cancel_reason) + '</div>' : '') + '</td>' +
             '<td>' + Store.escapeHTML(o.customer_name) + '<div class="muted" style="font-size:var(--text-xs);">' + Store.escapeHTML(o.customer_phone) + ' · ' + Store.escapeHTML(o.customer_email) + '</div></td>' +
             '<td class="price" style="font-weight:600;">' + Store.formatVND(o.total) + '</td>' +
             '<td>' +
@@ -90,6 +102,7 @@
                 refundPill +
                 '<span class="status-pill status-pill--crafting" title="' + Store.escapeHTML(o.email_error || '') + '">' + Store.escapeHTML(emailLabels[o.email_status] || o.email_status) + '</span>' +
               '</div>' +
+              refNote +
               '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;">' +
                 (canConfirmPay ? '<button type="button" class="btn btn-accent btn-sm js-confirm-pay" data-code="' + Store.escapeHTML(o.order_code) + '" style="padding:0.25rem 0.55rem;font-size:0.7rem;">Xác nhận thu tiền</button>' : '') +
                 (needsRefundAction ? '<button type="button" class="btn btn-primary btn-sm js-open-refund" data-code="' + Store.escapeHTML(o.order_code) + '" style="padding:0.25rem 0.55rem;font-size:0.7rem;background:var(--status-error);border-color:var(--status-error);">Xử lý hoàn tiền</button>' : '') +
@@ -282,6 +295,19 @@
         setToken('');
         showView(false);
         showToast('Đã đăng xuất quản trị.', 'info');
+      });
+    }
+
+    if (revokeDeviceBtn) {
+      revokeDeviceBtn.addEventListener('click', async function () {
+        if (!window.confirm('Thu hồi quyền mở trang quản trị trên trình duyệt máy này? Sau khi khóa, máy này sẽ nhận 404 khi vào trang Admin cho tới khi kích hoạt lại bằng link bí mật.')) {
+          return;
+        }
+        try {
+          await API.adminRequest('/api/admin/device-revoke', { method: 'POST' }, token);
+        } catch (_e) {}
+        setToken('');
+        window.location.href = 'index.html';
       });
     }
 

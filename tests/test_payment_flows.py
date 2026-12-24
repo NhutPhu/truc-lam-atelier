@@ -134,24 +134,30 @@ def test_vnpay_failure_retry_unique_txn_ref_and_cancelled_guard(pay_env):
         first_ref = db.get(Order, code).vnp_txn_ref
         total = db.get(Order, code).total
 
-    # Customer cancels VNPay (24)
-    cancel_url = build_signed_return_callback_url("http://testserver", first_ref, total, "24")
+    # Retry while still pending_online generates a brand-new unique vnp_txn_ref
+    retry = client.post(f"/api/payments/vnpay/retry/{code}")
+    assert retry.status_code == 200
+    second_ref = retry.json()["vnp_txn_ref"]
+    assert second_ref != first_ref
+
+    # Retry rejected on COD order
+    assert client.post("/api/payments/vnpay/retry/TL-2026-1003").status_code == 400
+
+    # Customer cancels VNPay (24) -> immediately cancels draft, restores stock, and hides from Admin/Track
+    cancel_url = build_signed_return_callback_url("http://testserver", second_ref, total, "24")
     cancel_qs = {k: v[0] for k, v in parse_qs(urlparse(cancel_url).query).items()}
     ret = client.get("/api/payments/vnpay/return", params=cancel_qs, follow_redirects=False)
     assert ret.status_code == 302
     assert "status=failed" in ret.headers["location"]
 
-    # Retry generates a brand-new unique vnp_txn_ref (Review Focus #4)
-    retry = client.post(f"/api/payments/vnpay/retry/{code}")
-    assert retry.status_code == 200
-    assert retry.json()["vnp_txn_ref"] != first_ref
+    # Cancelled VNPay attempt must NOT allow retry and must NOT appear in Admin orders or public track
+    assert client.post(f"/api/payments/vnpay/retry/{code}").status_code == 400
+    assert client.get("/api/orders/track", params={"code": code}).status_code == 404
+    admin_codes = [o["order_code"] for o in client.get("/api/admin/orders", headers=headers).json()["orders"]]
+    assert code not in admin_codes
 
-    # Retry rejected on COD order
-    assert client.post("/api/payments/vnpay/retry/TL-2026-1003").status_code == 400
-
-    # Admin cancels order -> late 00 IPN must NOT revive it (Review Focus #3)
-    assert client.patch(f"/api/admin/orders/{code}", json={"status": "cancelled"}, headers=headers).status_code == 200
-    late_url = build_signed_return_callback_url("http://testserver", retry.json()["vnp_txn_ref"], total, "00")
+    # Late 00 IPN on cancelled VNPay draft must NOT mark it paid; flags refund_pending (RspCode 02)
+    late_url = build_signed_return_callback_url("http://testserver", second_ref, total, "00")
     late_qs = {k: v[0] for k, v in parse_qs(urlparse(late_url).query).items()}
     assert client.get("/api/payments/vnpay/ipn", params=late_qs).json()["RspCode"] == "02"
     with Session() as db:

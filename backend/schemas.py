@@ -136,9 +136,14 @@ class UserProfileUpdateRequest(BaseModel):
 
 
 class AdminOrderPaymentUpdateRequest(BaseModel):
-    payment_status: Literal["paid", "unpaid", "failed"]
+    payment_status: Literal["paid", "unpaid", "failed", "verifying"]
     payment_ref: str | None = Field(default=None, max_length=80)
     send_email: bool = True
+
+
+class OrderTransferConfirmRequest(BaseModel):
+    customer_phone: str | None = Field(default=None, max_length=32)
+    transfer_ref: str | None = Field(default=None, max_length=60)
 
 
 class SimulatorCompleteRequest(BaseModel):

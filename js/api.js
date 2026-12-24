@@ -122,12 +122,16 @@
     return requestJSON('/api/vouchers/validate', { method: 'POST', body: payload });
   }
 
-  function createOrder(payload) {
+  function createOrder(payload, idempotencyKey) {
     if (!isHTTP()) return Promise.reject(new Error('offline'));
     const headers = {};
     const tok = getUserToken();
     if (tok) headers['Authorization'] = 'Bearer ' + tok;
-    return requestJSON('/api/orders', { method: 'POST', headers: headers, body: payload });
+    if (idempotencyKey) headers['X-Idempotency-Key'] = idempotencyKey;
+    return requestJSON('/api/orders', { method: 'POST', headers: headers, body: payload }).then(function (res) {
+      try { window.sessionStorage.removeItem(CATALOG_CACHE_KEY); } catch (_e) {}
+      return res;
+    });
   }
 
   function trackOrder(code) {
@@ -147,6 +151,18 @@
     }).then(function (res) {
       try { window.sessionStorage.removeItem(CATALOG_CACHE_KEY); } catch (_e) {}
       return res;
+    });
+  }
+
+  function confirmTransfer(code, payload) {
+    if (!isHTTP()) return Promise.reject(new Error('Vui lòng chạy qua máy chủ FastAPI để báo đã chuyển khoản.'));
+    const headers = {};
+    const tok = getUserToken();
+    if (tok) headers['Authorization'] = 'Bearer ' + tok;
+    return requestJSON('/api/orders/' + encodeURIComponent(code) + '/confirm-transfer', {
+      method: 'POST',
+      headers: headers,
+      body: payload || {}
     });
   }
 
@@ -173,7 +189,10 @@
   }
 
   function retryVnpay(orderCode) {
-    return requestJSON('/api/payments/vnpay/retry/' + encodeURIComponent(orderCode), { method: 'POST' });
+    const headers = {};
+    const tok = getUserToken();
+    if (tok) headers['Authorization'] = 'Bearer ' + tok;
+    return requestJSON('/api/payments/vnpay/retry/' + encodeURIComponent(orderCode), { method: 'POST', headers: headers });
   }
 
   function completeSimulator(payload) {
@@ -234,6 +253,7 @@
     createOrder: createOrder,
     trackOrder: trackOrder,
     cancelOrder: cancelOrder,
+    confirmTransfer: confirmTransfer,
     requestRefund: requestRefund,
     getFundSummary: getFundSummary,
     getPaymentConfig: getPaymentConfig,

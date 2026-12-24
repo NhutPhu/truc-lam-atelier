@@ -7,7 +7,7 @@
   <meta name="description" content="Rà soát đơn hàng, chọn phương thức giao nhận đóng gói 3 lớp và thanh toán VNPay, VietQR hoặc COD tại Nếp Tre.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -73,22 +73,33 @@
                     <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
                     <option value="Hà Nội">Hà Nội</option>
                     <option value="Đà Nẵng">Đà Nẵng</option>
+                    <option value="Bình Dương">Bình Dương</option>
+                    <option value="Đồng Nai">Đồng Nai</option>
+                    <option value="Tây Ninh">Tây Ninh</option>
                     <option value="Thừa Thiên Huế">Thừa Thiên Huế</option>
                     <option value="Quảng Nam (Hội An)">Quảng Nam (Hội An)</option>
                     <option value="Khánh Hòa (Nha Trang)">Khánh Hòa (Nha Trang)</option>
                     <option value="Lâm Đồng (Đà Lạt)">Lâm Đồng (Đà Lạt)</option>
                     <option value="Hải Phòng">Hải Phòng</option>
                     <option value="Cần Thơ">Cần Thơ</option>
-                    <option value="Tỉnh / Thành phố khác">Tỉnh / Thành phố khác</option>
                   </select>
                   <div class="field__error" id="err-city"></div>
                 </div>
               </div>
 
-              <div class="field" style="margin-top:0.75rem;">
-                <label class="field__label" for="co-address">Địa chỉ giao hàng chi tiết <span>*</span></label>
-                <input type="text" id="co-address" name="address" class="input" placeholder="Số nhà, tên đường, phường/xã, quận/huyện" required autocomplete="street-address">
-                <div class="field__error" id="err-address"></div>
+              <div class="form-grid-2" style="margin-top:0.75rem;">
+                <div class="field">
+                  <label class="field__label" for="co-ward">Phường / Xã <span>*</span></label>
+                  <select id="co-ward" name="ward" class="select" required disabled>
+                    <option value="">Chọn Tỉnh / Thành phố trước</option>
+                  </select>
+                  <div class="field__error" id="err-ward"></div>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="co-address">Số nhà, tên đường <span>*</span></label>
+                  <input type="text" id="co-address" name="address" class="input" placeholder="Ví dụ: 48 Xuân Thủy" required autocomplete="street-address">
+                  <div class="field__error" id="err-address"></div>
+                </div>
               </div>
 
               <div class="field" style="margin-top:0.75rem;">
@@ -134,7 +145,7 @@
                   <div class="radio-card__body">
                     <div>
                       <div class="radio-card__title">Thanh toán trực tuyến VNPay (ATM, QR, thẻ)</div>
-                      <div class="radio-card__desc">Chuyển hướng sang cổng VNPay Sandbox chuẩn HMAC-SHA512, tự xác nhận giao dịch và gửi email hóa đơn khi thanh toán thành công.</div>
+                      <div class="radio-card__desc">Bạn có 10 phút để hoàn tất trên cổng VNPay chuẩn HMAC-SHA512. Nếu hủy hoặc quá 10 phút chưa thanh toán, đơn hàng sẽ không được tạo và giỏ hàng vẫn giữ nguyên.</div>
                     </div>
                   </div>
                 </label>
@@ -144,7 +155,7 @@
                   <div class="radio-card__body">
                     <div>
                       <div class="radio-card__title">Chuyển khoản ngân hàng qua VietQR (NAPAS 247)</div>
-                      <div class="radio-card__desc">Tự tạo mã VietQR có sẵn đúng số tiền và mã đơn hàng, đồng thời gửi kèm mã QR về email của bạn để đối soát.</div>
+                      <div class="radio-card__desc">Tự tạo mã VietQR điền sẵn đúng số tiền và mã đơn, giữ hàng trong 1 giờ và gửi kèm giờ đặt cùng hạn thanh toán về email của bạn.</div>
                     </div>
                   </div>
                 </label>
@@ -162,13 +173,13 @@
 
               <!-- VNPay Info Panel -->
               <div class="payment-panel" id="panel-vnpay">
-                <p>Sau khi bấm xác nhận đặt hàng, trình duyệt sẽ chuyển sang cổng VNPay 2.1.0 để hoàn tất giao dịch.</p>
+                <p>Sau khi bấm xác nhận đặt hàng, trình duyệt chuyển sang cổng VNPay 2.1.0 với thời gian thanh toán 10 phút. Nếu bạn hủy giao dịch trên cổng hoặc quá 10 phút chưa thanh toán, đơn hàng sẽ không được tạo và giỏ hàng vẫn được giữ nguyên.</p>
                 <p style="margin-top:0.35rem;" id="vnpay-mode-hint">Thẻ ATM thử nghiệm VNPay Sandbox: Ngân hàng NCB, số thẻ <code>9704198526191432198</code>, chủ thẻ <code>NGUYEN VAN A</code>, phát hành <code>07/15</code>, OTP <code>123456</code>.</p>
               </div>
 
               <!-- Bank Transfer VietQR Info Panel -->
               <div class="payment-panel is-hidden" id="panel-bank">
-                <p>Ngay sau khi bấm xác nhận đặt hàng, hệ thống tạo ảnh mã VietQR điền sẵn đúng số tiền và nội dung chuyển khoản theo mã đơn hàng <code>TL-2026-XXXX</code>, đồng thời gửi bản sao qua email.</p>
+                <p>Ngay sau khi bấm xác nhận đặt hàng, hệ thống tạo mã VietQR điền sẵn số tiền và nội dung chuyển khoản theo mã đơn <code>TL-2026-XXXXXX</code>, giữ hàng trong 1 giờ và gửi email ghi rõ giờ đặt cùng hạn tự hủy. Sau khi chuyển xong, bạn có thể bấm nút "Tôi đã chuyển khoản" để tạm dừng đếm ngược chờ đối soát.</p>
               </div>
             </div>
 
@@ -213,7 +224,7 @@
   <script defer src="js/store.js"></script>
   <script defer src="js/ui.js"></script>
   <script defer src="js/chatbot.js"></script>
-  <script defer src="js/checkout.js"></script>
+  <script defer src="js/checkout.js?v=2"></script>
   <script defer src="js/motion3d.js"></script>
 </body>
 </html>

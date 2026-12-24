@@ -15,10 +15,12 @@
 
     try {
       const data = await API.getFundSummary();
+      const disbursableFund = typeof data.fund_2pct_disbursable === 'number' ? data.fund_2pct_disbursable : data.fund_2pct_total;
+      const pending7dCount = typeof data.pending_7d_orders_count === 'number' ? data.pending_7d_orders_count : 0;
       statsEl.innerHTML =
-        '<div class="stat-card"><div class="stat-card__label">Đơn hoàn tất đủ điều kiện</div><div class="stat-card__value price">' + data.eligible_orders_count + '</div></div>' +
-        '<div class="stat-card"><div class="stat-card__label">Doanh thu tính quỹ</div><div class="stat-card__value price" style="font-size:1.55rem;">' + Store.formatVND(data.eligible_revenue) + '</div></div>' +
-        '<div class="stat-card"><div class="stat-card__label">Tổng trích Quỹ 2%</div><div class="stat-card__value price" style="font-size:1.55rem;color:var(--accent-secondary);">' + Store.formatVND(data.fund_2pct_total) + '</div></div>' +
+        '<div class="stat-card"><div class="stat-card__label">Đơn đủ điều kiện giải ngân (> 7 ngày)</div><div class="stat-card__value price">' + (data.disbursable_orders_count || 0) + '</div></div>' +
+        '<div class="stat-card"><div class="stat-card__label">Quỹ 2% sẵn sàng giải ngân</div><div class="stat-card__value price" style="font-size:1.55rem;color:var(--accent-secondary);">' + Store.formatVND(disbursableFund) + '</div></div>' +
+        '<div class="stat-card"><div class="stat-card__label">Đang trong hạn đổi trả 7 ngày</div><div class="stat-card__value price">' + pending7dCount + ' đơn</div></div>' +
         '<div class="stat-card"><div class="stat-card__label">Đơn loại trừ (hủy / hoàn)</div><div class="stat-card__value price">' + data.excluded_orders_count + '</div></div>';
 
       const list = data.eligible_orders || [];
@@ -30,11 +32,14 @@
       tbodyEl.innerHTML = list.map(function (row) {
         let dt = row.recorded_at || '';
         try { dt = new Date(dt).toLocaleDateString('vi-VN'); } catch (_e) {}
+        const stageBadge = row.fund_stage === 'disbursable'
+          ? '<span class="status-pill status-pill--completed">Đủ điều kiện giải ngân</span>'
+          : '<span class="status-pill status-pill--crafting">Chờ qua hạn đổi trả 7 ngày</span>';
         return (
           '<tr>' +
             '<td><strong>' + Store.escapeHTML(row.order_code) + '</strong></td>' +
             '<td>' + Store.escapeHTML(dt) + '</td>' +
-            '<td><span class="status-pill status-pill--completed">Đã thanh toán</span></td>' +
+            '<td>' + stageBadge + '</td>' +
             '<td class="price">' + Store.formatVND(row.total) + '</td>' +
             '<td class="price" style="font-weight:600;color:var(--accent-secondary);">' + Store.formatVND(row.fund_contribution) + '</td>' +
           '</tr>'

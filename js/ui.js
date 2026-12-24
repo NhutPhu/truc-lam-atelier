@@ -156,7 +156,6 @@
                 '<li><a href="policy.html#privacy-policy">Bảo vệ dữ liệu cá nhân & pháp lý</a></li>' +
                 '<li><a href="account.html">Tài khoản và lịch sử đơn hàng</a></li>' +
                 '<li><a href="track.html">Tra cứu trạng thái đơn hàng</a></li>' +
-                '<li><a href="admin.html">Trang quản trị (Admin)</a></li>' +
                 '<li><a href="/docs" target="_blank" rel="noopener">Tài liệu API (Swagger)</a></li>' +
               '</ul>' +
             '</div>' +
@@ -206,7 +205,6 @@
             '<a href="account.html" class="mobile-nav-link">Tài khoản / Đăng nhập</a>' +
             '<a href="track.html" class="mobile-nav-link">Tra cứu đơn hàng</a>' +
             '<a href="checkout.html" class="mobile-nav-link">Thanh toán</a>' +
-            '<a href="admin.html" class="mobile-nav-link">Quản trị viên</a>' +
           '</nav>' +
         '</div>' +
       '</aside>' +

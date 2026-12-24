@@ -1,6 +1,7 @@
 """Public storefront catalog and product filtering routes."""
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 import time
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -36,6 +37,9 @@ def get_catalog(db: Session = Depends(get_db)):
     cached = _catalog_cache.get(bind_key)
     if cached and (now - cached[0]) < _CATALOG_CACHE_TTL_SECONDS:
         return cached[1]
+
+    from backend.routers.orders import release_expired_vnpay_orders
+    release_expired_vnpay_orders(db)
 
     static_meta = load_frontend_catalog()
     cats = db.query(Category).order_by(Category.sort_order.asc()).all()
@@ -133,8 +137,15 @@ def get_product(product_id: str, db: Session = Depends(get_db)):
 
 @router.get("/fund-summary")
 def get_public_fund_summary(db: Session = Depends(get_db)):
-    """Public anonymized 2% Quỹ Đồng Hành Nếp Tre ledger (no customer PII)."""
+    """Public anonymized 2% Quỹ Đồng Hành Nếp Tre ledger (no customer PII), separating >7-day disbursable orders."""
     orders = db.query(Order).order_by(Order.created_at.desc()).all()
+    now_utc = datetime.now(timezone.utc)
+    cutoff_7d = now_utc - timedelta(days=7)
+
+    def _order_ref_utc(o: Order) -> datetime:
+        dt = o.completed_at or o.updated_at or o.created_at
+        return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+
     eligible = [
         o
         for o in orders
@@ -142,6 +153,8 @@ def get_public_fund_summary(db: Session = Depends(get_db)):
         and o.payment_status == "paid"
         and o.refund_status not in ("pending", "requested", "refunded")
     ]
+    disbursable = [o for o in eligible if _order_ref_utc(o) <= cutoff_7d]
+    pending_7d = [o for o in eligible if _order_ref_utc(o) > cutoff_7d]
     excluded = [
         o
         for o in orders
@@ -150,19 +163,28 @@ def get_public_fund_summary(db: Session = Depends(get_db)):
         or o.refund_status in ("pending", "requested", "refunded")
     ]
     eligible_revenue = sum(int(o.total) for o in eligible)
+    disbursable_revenue = sum(int(o.total) for o in disbursable)
+    pending_7d_revenue = sum(int(o.total) for o in pending_7d)
     return {
         "recipient": "Hội Bảo trợ Người khuyết tật và Trẻ mồ côi TP. Hồ Chí Minh",
         "rate_percent": 2,
         "eligible_orders_count": len(eligible),
         "eligible_revenue": eligible_revenue,
         "fund_2pct_total": int(round(eligible_revenue * 0.02)),
+        "disbursable_orders_count": len(disbursable),
+        "disbursable_revenue": disbursable_revenue,
+        "fund_2pct_disbursable": int(round(disbursable_revenue * 0.02)),
+        "pending_7d_orders_count": len(pending_7d),
+        "pending_7d_revenue": pending_7d_revenue,
+        "fund_2pct_pending_7d": int(round(pending_7d_revenue * 0.02)),
         "excluded_orders_count": len(excluded),
         "eligible_orders": [
             {
                 "order_code": o.order_code,
-                "recorded_at": (o.completed_at or o.updated_at or o.created_at).isoformat(),
+                "recorded_at": _order_ref_utc(o).isoformat(),
                 "total": int(o.total),
                 "fund_contribution": int(round(int(o.total) * 0.02)),
+                "fund_stage": "disbursable" if _order_ref_utc(o) <= cutoff_7d else "pending_7d",
             }
             for o in eligible[:30]
         ],
