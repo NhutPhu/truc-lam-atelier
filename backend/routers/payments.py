@@ -15,6 +15,7 @@ from backend.models import Order
 from backend.rate_limit import RateLimiter, client_ip
 from backend.schemas import SimulatorCompleteRequest
 from backend.services.mailer import dispatch_order_email_task, is_email_configured
+from backend.services.vietqr import get_runtime_vietqr_settings
 from backend.services.vnpay import (
     build_signed_return_callback_url,
     build_simulator_url,
@@ -132,15 +133,16 @@ def _process_vnpay_callback(
 
 
 @router.get("/config")
-def get_payment_config():
-    s = get_settings()
+def get_payment_config(db: Session = Depends(get_db)):
     live = is_vnpay_live_configured()
+    vq = get_runtime_vietqr_settings(db)
     return {
         "vnpay_configured": live,
         "vnpay_mode": "sandbox" if live else "simulator",
-        "vietqr_bank_id": s.VIETQR_BANK_ID,
-        "vietqr_account_no": s.VIETQR_ACCOUNT_NO,
-        "vietqr_account_name": s.VIETQR_ACCOUNT_NAME,
+        "vietqr_bank_id": vq["vietqr_bank_id"],
+        "vietqr_account_no": vq["vietqr_account_no"],
+        "vietqr_account_name": vq["vietqr_account_name"],
+        "vietqr_template": vq["vietqr_template"],
         "email_configured": is_email_configured(),
     }
 

@@ -68,6 +68,7 @@ def render_order_email_html(
     order: dict[str, Any],
     public_base_url: str,
     event_type: str = "order_created",
+    db=None,
 ) -> tuple[str, str, str]:
     """Build XSS-safe (subject, text_body, html_body) matching TRÚC LÂM Atelier gallery identity."""
     code = str(order["order_code"])
@@ -112,7 +113,7 @@ def render_order_email_html(
     # Embed dynamic VietQR block ONLY for unpaid bank transfer orders
     vietqr_html = ""
     if pay_method == "bank" and pay_status != "paid":
-        qr = build_vietqr_info(code, int(order["total"]))
+        qr = build_vietqr_info(code, int(order["total"]), db=db)
         vietqr_html = (
             f"<div style='margin:22px 0;padding:18px;background:#EFE9DE;border-radius:4px;text-align:center;'>"
             f"<div style='font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#8C5A32;font-weight:600;margin-bottom:8px;'>Chuyển khoản nhanh VietQR (NAPAS)</div>"
@@ -223,6 +224,7 @@ def send_order_email(
     order: dict[str, Any],
     public_base_url: str,
     event_type: str = "order_created",
+    db=None,
 ) -> dict[str, Any]:
     """Send customer confirmation email via Brevo HTTPS API or Gmail SMTP SSL; never raises."""
     s = get_settings()
@@ -230,7 +232,7 @@ def send_order_email(
     if not to_email:
         return {"status": "skipped", "provider": "none", "error": "Thiếu email người nhận."}
 
-    subject, text_body, html_body = render_order_email_html(order, public_base_url, event_type=event_type)
+    subject, text_body, html_body = render_order_email_html(order, public_base_url, event_type=event_type, db=db)
 
     # 1. Brevo Transactional HTTPS API (0 VND, 300 emails/day, never blocked by Render SMTP ports)
     if s.BREVO_API_KEY and s.MAIL_FROM_EMAIL:
@@ -291,7 +293,7 @@ def dispatch_order_email_task(
             order = db.get(Order, order_code)
             if not order:
                 return {"status": "failed", "provider": "none", "error": "Order not found"}
-            result = send_order_email(order_to_email_dict(order), public_base_url, event_type=event_type)
+            result = send_order_email(order_to_email_dict(order), public_base_url, event_type=event_type, db=db)
             order.email_status = result["status"]
             order.email_error = result["error"]
             if result["status"] == "sent":

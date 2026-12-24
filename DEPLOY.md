@@ -51,10 +51,10 @@ Hệ thống hỗ trợ 3 phương thức thanh toán chuẩn thương mại đi
    - Mật khẩu OTP: `123456`
 
 ### 2.2. Tùy Chỉnh Chuyển Khoản VietQR Động (0₫)
-Khi khách chọn **Chuyển khoản VietQR**, hệ thống tự tạo ảnh mã QR động (`img.vietqr.io`) chứa sẵn **đúng số tiền tổng đơn** và **nội dung chuyển khoản `TL-2026-XXXX`** (không cần khách nhập tay). Bạn có thể đổi thông tin nhận mẫu trong `.env` / Render:
-- `VIETQR_BANK_ID` (mã ngân hàng NAPAS, VD: `VCB`, `MB`, `TCB`, `BIDV`, `ACB`, `VPB`)
-- `VIETQR_ACCOUNT_NO` (số tài khoản)
-- `VIETQR_ACCOUNT_NAME` (tên chủ tài khoản viết hoa không dấu)
+Khi khách chọn **Chuyển khoản VietQR**, hệ thống tự tạo ảnh mã QR động (`img.vietqr.io`) chứa sẵn **đúng số tiền tổng đơn** và **nội dung chuyển khoản `TL-2026-XXXX`** (không cần khách nhập tay).
+
+- **Cách nhanh nhất (không cần sửa code hay redeploy):** Vào `/admin.html` → đăng nhập → tab **Cài đặt Thanh toán & AI** → chọn ngân hàng, nhập số tài khoản & tên chủ tài khoản của bạn, **quét thử khung xem trước QR 10.000₫** ngay trên màn hình rồi bấm **Lưu tài khoản VietQR**.
+- Hoặc đặt giá trị mặc định ban đầu qua `.env` / Render: `VIETQR_BANK_ID`, `VIETQR_ACCOUNT_NO`, `VIETQR_ACCOUNT_NAME`.
 
 Sau khi kiểm tra nhận tiền, vào `/admin.html` → tab **Đơn hàng** → bấm nút **"Xác nhận thu tiền"** (hệ thống tự động gửi email biên nhận đã thanh toán cho khách).
 

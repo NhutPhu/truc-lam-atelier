@@ -135,7 +135,7 @@ def create_order(
     db.refresh(order)
 
     payment_url = create_payment_url_for_order(order, request) if is_vnpay else None
-    vietqr = build_vietqr_info(order.order_code, order.total) if order.payment_method == "bank" else None
+    vietqr = build_vietqr_info(order.order_code, order.total, db=db) if order.payment_method == "bank" else None
 
     # Send email immediately for COD & VietQR; VNPay sends email once payment confirms `paid`
     if not is_vnpay:
@@ -197,7 +197,7 @@ def track_order(
         )
 
     vietqr = (
-        build_vietqr_info(order.order_code, order.total)
+        build_vietqr_info(order.order_code, order.total, db=db)
         if order.payment_method == "bank" and order.payment_status != "paid" and order.status != "cancelled"
         else None
     )

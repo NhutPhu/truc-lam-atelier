@@ -176,9 +176,67 @@
       }
     }
 
+    async function loadPaymentSettings() {
+      const cfg = await API.adminRequest('/api/admin/payment-settings', {}, token);
+      const bankSel = document.getElementById('vq-bank-select');
+      const customWrap = document.getElementById('vq-bank-custom-wrap');
+      const customInp = document.getElementById('vq-bank-custom');
+      const accNoInp = document.getElementById('vq-account-no');
+      const accNameInp = document.getElementById('vq-account-name');
+      const tplSel = document.getElementById('vq-template');
+      if (!bankSel) return;
+
+      const bankId = (cfg.vietqr_bank_id || 'VCB').toUpperCase();
+      const hasOption = Array.from(bankSel.options).some(function (o) { return o.value === bankId && o.value !== 'OTHER'; });
+      if (hasOption) {
+        bankSel.value = bankId;
+        if (customWrap) customWrap.style.display = 'none';
+      } else {
+        bankSel.value = 'OTHER';
+        if (customWrap) customWrap.style.display = 'block';
+        if (customInp) customInp.value = bankId;
+      }
+      if (accNoInp) accNoInp.value = cfg.vietqr_account_no || '';
+      if (accNameInp) accNameInp.value = cfg.vietqr_account_name || '';
+      if (tplSel) tplSel.value = cfg.vietqr_template || 'compact2';
+      updateVietqrPreview();
+    }
+
+    function getSelectedBankId() {
+      const bankSel = document.getElementById('vq-bank-select');
+      const customInp = document.getElementById('vq-bank-custom');
+      if (!bankSel) return 'VCB';
+      if (bankSel.value === 'OTHER') {
+        return ((customInp && customInp.value) || '').trim().toUpperCase();
+      }
+      return bankSel.value;
+    }
+
+    function updateVietqrPreview() {
+      const img = document.getElementById('vq-preview-img');
+      const cap = document.getElementById('vq-preview-caption');
+      const accNoInp = document.getElementById('vq-account-no');
+      const accNameInp = document.getElementById('vq-account-name');
+      const tplSel = document.getElementById('vq-template');
+      if (!img) return;
+      const bankId = getSelectedBankId() || 'VCB';
+      const accNo = ((accNoInp && accNoInp.value) || '').replace(/[\s.-]/g, '');
+      const accName = ((accNameInp && accNameInp.value) || '').trim().toUpperCase();
+      const tpl = (tplSel && tplSel.value) || 'compact2';
+      if (accNo.length >= 4 && bankId.length >= 2) {
+        img.src =
+          'https://img.vietqr.io/image/' +
+          encodeURIComponent(bankId) + '-' + encodeURIComponent(accNo) + '-' + encodeURIComponent(tpl) +
+          '.png?amount=10000&addInfo=TEST-TRUCLAM&accountName=' + encodeURIComponent(accName);
+      }
+      if (cap) {
+        cap.textContent = bankId + ' · ' + (accNo || '—') + (accName ? ' · ' + accName : '');
+      }
+    }
+
     async function hydrateAll() {
       try {
-        await Promise.all([loadStats(), loadOrders(), loadProducts(), loadChatLogs(), loadAISettings()]);
+        await Promise.all([loadStats(), loadOrders(), loadProducts(), loadChatLogs(), loadAISettings(), loadPaymentSettings()]);
         showView(true);
       } catch (err) {
         if (err && err.status === 401) {
@@ -415,6 +473,56 @@
 
     const refreshChatsBtn = document.getElementById('refresh-chats-btn');
     if (refreshChatsBtn) refreshChatsBtn.addEventListener('click', loadChatLogs);
+
+    // VietQR Payment Settings Form + Live Preview
+    const vqForm = document.getElementById('admin-vietqr-form');
+    const vqFeedback = document.getElementById('admin-vietqr-feedback');
+    const vqBankSel = document.getElementById('vq-bank-select');
+    const vqCustomWrap = document.getElementById('vq-bank-custom-wrap');
+    if (vqBankSel) {
+      vqBankSel.addEventListener('change', function () {
+        if (vqCustomWrap) vqCustomWrap.style.display = vqBankSel.value === 'OTHER' ? 'block' : 'none';
+        updateVietqrPreview();
+      });
+    }
+    ['vq-bank-custom', 'vq-account-no', 'vq-account-name', 'vq-template'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', updateVietqrPreview);
+        el.addEventListener('change', updateVietqrPreview);
+      }
+    });
+    if (vqForm) {
+      vqForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (vqFeedback) vqFeedback.textContent = '';
+        const btn = document.getElementById('admin-vietqr-save-btn');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Đang lưu...';
+        }
+        try {
+          await API.adminRequest('/api/admin/payment-settings', {
+            method: 'PATCH',
+            body: {
+              bank_id: getSelectedBankId(),
+              account_no: document.getElementById('vq-account-no').value.trim(),
+              account_name: document.getElementById('vq-account-name').value.trim(),
+              template: document.getElementById('vq-template').value
+            }
+          }, token);
+          showToast('Đã lưu tài khoản VietQR nhận tiền mới!', 'success');
+          await loadPaymentSettings();
+        } catch (err) {
+          if (vqFeedback) vqFeedback.textContent = (err && err.message) || 'Thông tin tài khoản VietQR chưa hợp lệ.';
+        } finally {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = 'Lưu tài khoản VietQR';
+          }
+        }
+      });
+    }
 
     // AI / Tunnel Settings Form
     const aiForm = document.getElementById('admin-ai-form');

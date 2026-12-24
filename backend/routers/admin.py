@@ -25,8 +25,10 @@ from backend.schemas import (
     AdminProductCreateRequest,
     AdminProductUpdateRequest,
     OrderStatusUpdateRequest,
+    PaymentSettingsUpdateRequest,
 )
 from backend.services.mailer import PAYMENT_STATUS_LABELS, order_to_email_dict, send_order_email
+from backend.services.vietqr import build_vietqr_info, get_runtime_vietqr_settings
 from backend.services.pricing import normalize_vi, serialize_product
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
@@ -296,6 +298,7 @@ def admin_update_order_payment(
             order_to_email_dict(order),
             resolve_public_base_url(request),
             event_type="payment_confirmed",
+            db=db,
         )
         order.email_status = email_result["status"]
         order.email_error = email_result["error"]
@@ -330,6 +333,7 @@ def admin_resend_order_email(
         order_to_email_dict(order),
         resolve_public_base_url(request),
         event_type=event_type,
+        db=db,
     )
     order.email_status = email_result["status"]
     order.email_error = email_result["error"]
@@ -514,3 +518,34 @@ def admin_update_ai_settings(
     if rag_status is not None:
         result["rag_status"] = rag_status
     return result
+
+
+@router.get("/payment-settings")
+def admin_get_payment_settings(_admin: str = Depends(require_admin), db: Session = Depends(get_db)):
+    cfg = get_runtime_vietqr_settings(db)
+    preview = build_vietqr_info("TEST-TRUCLAM", 10000, db=db)
+    return {**cfg, "preview_qr_url": preview["qr_url"]}
+
+
+@router.patch("/payment-settings")
+def admin_update_payment_settings(
+    payload: PaymentSettingsUpdateRequest,
+    _admin: str = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    updates = {
+        "vietqr_bank_id": payload.bank_id,
+        "vietqr_account_no": payload.account_no,
+        "vietqr_account_name": payload.account_name,
+        "vietqr_template": payload.template,
+    }
+    for k, v in updates.items():
+        existing = db.get(AppSetting, k)
+        if existing:
+            existing.value = v
+        else:
+            db.add(AppSetting(key=k, value=v))
+    db.commit()
+    cfg = get_runtime_vietqr_settings(db)
+    preview = build_vietqr_info("TEST-TRUCLAM", 10000, db=db)
+    return {**cfg, "preview_qr_url": preview["qr_url"]}

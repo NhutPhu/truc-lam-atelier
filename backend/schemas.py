@@ -147,3 +147,36 @@ class SimulatorCompleteRequest(BaseModel):
     amount: int = Field(..., ge=0)
     sig: str = Field(..., min_length=16, max_length=128)
     outcome: Literal["success", "cancel", "insufficient"] = "success"
+
+
+class PaymentSettingsUpdateRequest(BaseModel):
+    bank_id: str = Field(..., min_length=2, max_length=12)
+    account_no: str = Field(..., min_length=4, max_length=36)
+    account_name: str = Field(..., min_length=2, max_length=80)
+    template: Literal["compact2", "compact", "qr_only", "print"] = "compact2"
+
+    @field_validator("bank_id")
+    @classmethod
+    def clean_bank_id(cls, v: str) -> str:
+        cleaned = v.strip().upper()
+        if not re.match(r"^[A-Z0-9]{2,12}$", cleaned):
+            raise ValueError("Mã ngân hàng NAPAS không hợp lệ (VD: VCB, MB, TCB, BIDV, ACB).")
+        return cleaned
+
+    @field_validator("account_no")
+    @classmethod
+    def clean_account_no(cls, v: str) -> str:
+        cleaned = "".join(ch for ch in v.strip() if ch not in " .-")
+        if not re.match(r"^[A-Za-z0-9]{4,30}$", cleaned):
+            raise ValueError("Số tài khoản phải từ 4–30 ký tự số/chữ và không chứa ký tự đặc biệt.")
+        return cleaned
+
+    @field_validator("account_name")
+    @classmethod
+    def clean_account_name(cls, v: str) -> str:
+        if "\r" in v or "\n" in v:
+            raise ValueError("Tên chủ tài khoản không hợp lệ.")
+        cleaned = " ".join(v.strip().split()).upper()
+        if len(cleaned) < 2:
+            raise ValueError("Vui lòng nhập tên chủ tài khoản.")
+        return cleaned

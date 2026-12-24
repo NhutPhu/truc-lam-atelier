@@ -59,7 +59,7 @@
         <button type="button" class="filter-tab is-active" data-tab="orders" role="tab">Đơn hàng</button>
         <button type="button" class="filter-tab" data-tab="products" role="tab">Sản phẩm & Tồn kho</button>
         <button type="button" class="filter-tab" data-tab="chats" role="tab">Nhật ký Chatbot RAG</button>
-        <button type="button" class="filter-tab" data-tab="ai" role="tab">Cài đặt Local AI & Tunnel</button>
+        <button type="button" class="filter-tab" data-tab="ai" role="tab">Cài đặt Thanh toán & AI</button>
       </div>
 
       <!-- Tab 1: Orders -->
@@ -123,9 +123,71 @@
         <div id="admin-chat-logs"></div>
       </div>
 
-      <!-- Tab 4: Runtime AI & Cloudflare Tunnel Settings -->
+      <!-- Tab 4: Runtime Payment (VietQR) & AI/Tunnel Settings -->
       <div class="admin-panel" id="panel-ai">
-        <div class="checkout-card" style="max-width:720px;">
+        <div class="checkout-card" style="max-width:860px;margin-bottom:1.5rem;">
+          <h2 style="font-size:1.6rem;margin-bottom:0.5rem;">Cấu hình Tài khoản VietQR nhận tiền (NAPAS 247)</h2>
+          <p class="muted" style="font-size:var(--text-sm);margin-bottom:1.25rem;">Đổi sang ngân hàng và số tài khoản thật của bạn ngay tại đây (lưu trong database, không cần sửa code hay redeploy). Mọi đơn hàng chọn <strong>Chuyển khoản VietQR</strong> sẽ tự sinh mã QR thật chứa sẵn đúng số tiền và mã đơn <code>TL-2026-XXXX</code>.</p>
+
+          <div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(240px,0.75fr);gap:1.5rem;align-items:start;">
+            <form id="admin-vietqr-form" style="display:flex;flex-direction:column;gap:0.95rem;">
+              <div class="field">
+                <label for="vq-bank-select" class="field__label">Ngân hàng nhận tiền <span>*</span></label>
+                <select id="vq-bank-select" class="select">
+                  <option value="VCB">Vietcombank (VCB)</option>
+                  <option value="MB">MBBank (MB)</option>
+                  <option value="TCB">Techcombank (TCB)</option>
+                  <option value="ICB">VietinBank (ICB)</option>
+                  <option value="BIDV">BIDV</option>
+                  <option value="ACB">ACB</option>
+                  <option value="VPB">VPBank (VPB)</option>
+                  <option value="TPB">TPBank (TPB)</option>
+                  <option value="VBA">Agribank (VBA)</option>
+                  <option value="STB">Sacombank (STB)</option>
+                  <option value="VIB">VIB</option>
+                  <option value="OCB">OCB</option>
+                  <option value="MSB">MSB</option>
+                  <option value="HDB">HDBank (HDB)</option>
+                  <option value="SHB">SHB</option>
+                  <option value="OTHER">Ngân hàng khác (tự nhập mã NAPAS)...</option>
+                </select>
+              </div>
+              <div class="field" id="vq-bank-custom-wrap" style="display:none;">
+                <label for="vq-bank-custom" class="field__label">Mã ngân hàng NAPAS khác <span>*</span></label>
+                <input type="text" id="vq-bank-custom" class="input" placeholder="VD: LPB, EIB, SEAB, NAB...">
+              </div>
+              <div class="field">
+                <label for="vq-account-no" class="field__label">Số tài khoản <span>*</span></label>
+                <input type="text" id="vq-account-no" class="input" placeholder="VD: 0123456789" required>
+              </div>
+              <div class="field">
+                <label for="vq-account-name" class="field__label">Tên chủ tài khoản (viết hoa không dấu) <span>*</span></label>
+                <input type="text" id="vq-account-name" class="input" placeholder="VD: NGUYEN VAN A" required>
+              </div>
+              <div class="field">
+                <label for="vq-template" class="field__label">Kiểu giao diện mã QR</label>
+                <select id="vq-template" class="select">
+                  <option value="compact2">Compact 2 (Kèm khung ngân hàng & số tiền — khuyên dùng)</option>
+                  <option value="compact">Compact (Gọn nhẹ)</option>
+                  <option value="qr_only">Chỉ mã QR</option>
+                  <option value="print">Khổ in ấn</option>
+                </select>
+              </div>
+              <div class="field__error" id="admin-vietqr-feedback"></div>
+              <div>
+                <button type="submit" class="btn btn-accent" id="admin-vietqr-save-btn">Lưu tài khoản VietQR</button>
+              </div>
+            </form>
+
+            <div style="padding:1.1rem;background:var(--bg-surface);border-radius:var(--radius-xs);text-align:center;">
+              <div style="font-size:var(--text-xs);letter-spacing:0.08em;text-transform:uppercase;color:var(--accent-primary);font-weight:600;margin-bottom:0.65rem;">Xem trước QR (Quét thử 10.000₫)</div>
+              <img id="vq-preview-img" src="https://img.vietqr.io/image/VCB-00110068241988-compact2.png?amount=10000&amp;addInfo=TEST-TRUCLAM&amp;accountName=TRUC%20LAM%20ATELIER" alt="Xem trước mã VietQR" style="width:210px;max-width:100%;margin:0 auto 0.65rem;border-radius:4px;background:#fff;padding:6px;">
+              <div id="vq-preview-caption" class="muted" style="font-size:var(--text-xs);line-height:1.5;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="checkout-card" style="max-width:860px;">
           <h2 style="font-size:1.6rem;margin-bottom:0.5rem;">Cấu hình Local AI (Ollama) & Cloudflare Tunnel</h2>
           <p class="muted" style="font-size:var(--text-sm);margin-bottom:1.25rem;">Trước giờ thuyết trình, bật Ollama trên laptop RTX 4060 rồi chạy <code>cloudflared tunnel --url http://localhost:11434</code>, dán URL <code>https://...trycloudflare.com</code> vào đây để kết nối ngay mà không cần redeploy Render.</p>
 
