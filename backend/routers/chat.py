@@ -1,0 +1,109 @@
+"""RAG Chatbot API route with IP rate limiting, dynamic settings, and conversation logging."""
+from __future__ import annotations
+
+import time
+
+from fastapi import APIRouter, Depends, Request
+from sqlalchemy.orm import Session
+
+from backend.config import get_settings
+from backend.database import get_db
+from backend.models import ChatLog
+from backend.rag.generator import generate_rag_reply, is_ollama_circuit_open, reset_circuit_breaker
+from backend.rag.indexer import RAGIndex
+from backend.rag.retriever import retrieve
+from backend.rate_limit import RateLimiter, client_ip
+from backend.routers.admin import get_runtime_ai_settings
+from backend.schemas import ChatRequest
+
+router = APIRouter(prefix="/api", tags=["Chatbot RAG"])
+
+chat_rate_limiter = RateLimiter(max_requests=15, window_seconds=60)
+rag_index = RAGIndex()
+
+
+def rebuild_rag_index(db: Session, ollama_url: str | None = None) -> dict:
+    """Rebuild in-memory RAG index from DB products + decor guides."""
+    reset_circuit_breaker()
+    runtime = get_runtime_ai_settings(db)
+    target_url = runtime["ollama_base_url"] if ollama_url is None else ollama_url
+    embed_model = get_settings().OLLAMA_EMBED_MODEL
+    return rag_index.build_from_db(db, ollama_url=target_url, embed_model=embed_model)
+
+
+def get_rag_status() -> dict:
+    return {
+        "total_chunks": len(rag_index.chunks),
+        "product_chunks": len(rag_index.product_chunks),
+        "guide_chunks": len(rag_index.guide_chunks),
+        "has_vectors": rag_index.has_vectors,
+        "ollama_circuit_open": is_ollama_circuit_open(),
+    }
+
+
+@router.post("/chat")
+def chat_with_rag(
+    payload: ChatRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    chat_rate_limiter.check(client_ip(request))
+    t0 = time.monotonic()
+
+    runtime = get_runtime_ai_settings(db)
+    if not rag_index.chunks:
+        rebuild_rag_index(db, ollama_url=runtime["ollama_base_url"])
+
+    embed_url = "" if is_ollama_circuit_open() else runtime["ollama_base_url"]
+    retrieval = retrieve(
+        query=payload.message,
+        index=rag_index,
+        ollama_url=embed_url,
+        embed_model=get_settings().OLLAMA_EMBED_MODEL,
+    )
+
+    history_dicts = [{"role": t.role, "content": t.content} for t in payload.history[-6:]]
+    gen = generate_rag_reply(
+        message=payload.message,
+        history=history_dicts,
+        retrieval=retrieval,
+        settings_override=runtime,
+    )
+
+    latency_ms = int((time.monotonic() - t0) * 1000)
+    product_cards = [
+        {
+            "id": p["id"],
+            "sku": p["sku"],
+            "name": p["name"],
+            "price": p["price"],
+            "image": p["image"],
+            "dimensions": p["dimensions"],
+            "village": p["village"],
+            "stock": p.get("stock", 0),
+        }
+        for p in retrieval["products"]
+    ]
+
+    # Log to chat_logs table for Admin Dashboard & academic report analytics
+    log_row = ChatLog(
+        session_id=payload.session_id.strip()[:64] or "anonymous",
+        user_message=payload.message,
+        assistant_reply=gen["reply"],
+        recommended_product_ids_json=[p["id"] for p in product_cards],
+        retrieved_sources_json=retrieval["sources"],
+        provider_used=gen["provider_used"],
+        retrieval_mode=retrieval["retrieval_mode"],
+        latency_ms=latency_ms,
+    )
+    db.add(log_row)
+    db.commit()
+
+    return {
+        "reply": gen["reply"],
+        "products": product_cards,
+        "sources": retrieval["sources"],
+        "provider_used": gen["provider_used"],
+        "retrieval_mode": retrieval["retrieval_mode"],
+        "latency_ms": latency_ms,
+    }

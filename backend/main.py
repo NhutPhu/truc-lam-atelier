@@ -1,15 +1,26 @@
-"""TRÚC LÂM Atelier FastAPI application entrypoint."""
+"""TRÚC LÂM Atelier FastAPI application entrypoint (API + RAG Chatbot + Static Storefront)."""
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
-from backend.config import get_settings
+from backend.config import PROJECT_ROOT, get_settings
 from backend.database import SessionLocal, init_db
-from backend.routers import admin, catalog, orders
+from backend.routers import admin, catalog, chat, orders
 from backend.seed import seed_database
+
+ALLOWED_HTML_PAGES = {
+    "index.html",
+    "shop.html",
+    "product.html",
+    "checkout.html",
+    "track.html",
+    "admin.html",
+}
 
 
 def create_app(init_lifespan: bool = True) -> FastAPI:
@@ -19,10 +30,11 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
             init_db()
             with SessionLocal() as db:
                 seed_database(db)
+                chat.rebuild_rag_index(db)
         yield
 
     application = FastAPI(
-        title="TRÚC LÂM Atelier — E-Commerce & RAG Chatbot API",
+        title="TRÚC LÂM Atelier — E-Commerce & Local AI RAG API",
         description="REST API thương mại điện tử decor tre nứa thủ công cao cấp & Chatbot tư vấn decor dùng Local AI (Ollama) + Hybrid RAG.",
         version="1.0.0",
         lifespan=lifespan,
@@ -36,19 +48,43 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
         allow_headers=["*"],
     )
 
+    # Wire Admin product/AI-settings updates -> automatic RAG index refresh
+    admin.set_reindex_callback(lambda db: chat.rebuild_rag_index(db))
+
     @application.get("/api/health", tags=["System"])
     def health_check():
         settings = get_settings()
+        rag = chat.get_rag_status()
         return {
             "status": "ok",
             "service": "truc-lam-atelier",
             "llm_provider": settings.LLM_PROVIDER,
             "db_scheme": settings.DATABASE_URL.split(":", 1)[0],
+            "rag": rag,
         }
 
     application.include_router(catalog.router)
     application.include_router(orders.router)
     application.include_router(admin.router)
+    application.include_router(chat.router)
+
+    # Mount static storefront folders (zero CORS, single URL deploy on Render Free)
+    for folder in ("assets", "css", "js"):
+        dir_path = PROJECT_ROOT / folder
+        if dir_path.is_dir():
+            application.mount(f"/{folder}", StaticFiles(directory=str(dir_path)), name=folder)
+
+    @application.get("/", include_in_schema=False)
+    def serve_root():
+        return FileResponse(PROJECT_ROOT / "index.html")
+
+    @application.get("/{page_name}", include_in_schema=False)
+    def serve_html_page(page_name: str):
+        if page_name in ALLOWED_HTML_PAGES:
+            target = PROJECT_ROOT / page_name
+            if target.is_file():
+                return FileResponse(target)
+        raise HTTPException(status_code=404, detail="Không tìm thấy trang yêu cầu.")
 
     return application
 
