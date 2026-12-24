@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Cổng Thanh Toán VNPay Sandbox Simulator — TRÚC LÂM Atelier</title>
+  <title>Cổng thanh toán VNPay Sandbox mô phỏng - Nếp Tre</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
@@ -25,9 +25,9 @@
       </div>
 
       <dl class="confirmation-details" style="grid-template-columns:1fr;margin-bottom:1.25rem;">
-        <div><dt>Đơn vị thụ hưởng</dt><dd><strong>TRÚC LÂM Atelier</strong></dd></div>
-        <div><dt>Mã đơn hàng</dt><dd><strong id="sandbox-order-code">—</strong></dd></div>
-        <div><dt>Mã giao dịch (vnp_TxnRef)</dt><dd><code id="sandbox-txn-ref">—</code></dd></div>
+        <div><dt>Đơn vị thụ hưởng</dt><dd><strong>Nếp Tre</strong></dd></div>
+        <div><dt>Mã đơn hàng</dt><dd><strong id="sandbox-order-code">-</strong></dd></div>
+        <div><dt>Mã giao dịch (vnp_TxnRef)</dt><dd><code id="sandbox-txn-ref">-</code></dd></div>
         <div><dt>Số tiền thanh toán</dt><dd class="price" style="font-size:1.35rem;font-weight:600;color:#005BAA;" id="sandbox-amount">0₫</dd></div>
       </dl>
 
@@ -57,8 +57,8 @@
       const amount = parseInt(params.get('amount') || '0', 10);
       const sig = params.get('sig') || '';
 
-      document.getElementById('sandbox-order-code').textContent = code || '—';
-      document.getElementById('sandbox-txn-ref').textContent = txnRef || '—';
+      document.getElementById('sandbox-order-code').textContent = code || '-';
+      document.getElementById('sandbox-txn-ref').textContent = txnRef || '-';
       document.getElementById('sandbox-amount').textContent = window.TrucLam.Store.formatVND(amount);
 
       async function complete(outcome) {

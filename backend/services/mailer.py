@@ -82,12 +82,12 @@ def render_order_email_html(
     pay_method_label = PAYMENT_METHOD_LABELS.get(pay_method, pay_method)
 
     if event_type == "payment_confirmed" or pay_status == "paid":
-        subject = f"[TRÚC LÂM Atelier] Thanh toán thành công đơn hàng {code}"
-        headline = "Cảm ơn bạn — Thanh toán đã được xác nhận"
+        subject = f"[Nếp Tre] Thanh toán thành công đơn hàng {code}"
+        headline = "Thanh toán đã được xác nhận"
         badge_bg, badge_fg = "#E6EFE8", "#3B5242"
     else:
-        subject = f"[TRÚC LÂM Atelier] Xác nhận đơn hàng {code}"
-        headline = "Cảm ơn bạn đã đặt tác phẩm tại TRÚC LÂM Atelier"
+        subject = f"[Nếp Tre] Xác nhận đơn hàng {code}"
+        headline = "Nếp Tre đã tiếp nhận đơn hàng của bạn"
         badge_bg, badge_fg = "#F4E9D8", "#8C5A32"
 
     item_rows_html = []
@@ -137,7 +137,7 @@ def render_order_email_html(
         else ""
     )
     crate_row = (
-        f"<tr><td style='padding:4px 0;color:#5C564D;'>Đóng kiện gỗ bảo vệ</td>"
+        f"<tr><td style='padding:4px 0;color:#5C564D;'>Đóng gói gia cố bảo vệ</td>"
         f"<td style='padding:4px 0;text-align:right;'>{format_vnd(int(order['crate_fee']))}</td></tr>"
         if int(order.get("crate_fee", 0)) > 0
         else ""
@@ -150,8 +150,8 @@ def render_order_email_html(
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:620px;margin:0 auto;background:#FFFDF9;border:1px solid #E2D9CB;border-radius:4px;overflow:hidden;">
     <tr>
       <td style="background:#1D1B18;padding:24px 28px;text-align:center;">
-        <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;letter-spacing:4px;color:#F7F3EC;font-weight:600;">TRÚC LÂM</div>
-        <div style="font-size:10px;letter-spacing:3px;color:#D8B98A;text-transform:uppercase;margin-top:4px;">ATELIER · NGHỆ THUẬT TRE NỨA ĐƯƠNG ĐẠI</div>
+        <div style="font-family:Georgia,'Times New Roman',serif;font-size:24px;letter-spacing:4px;color:#F7F3EC;font-weight:600;">NẾP TRE</div>
+        <div style="font-size:10px;letter-spacing:2.5px;color:#D8B98A;text-transform:uppercase;margin-top:4px;">GIỮ NẾP VIỆT TRONG TỪNG SỢI ĐAN</div>
       </td>
     </tr>
     <tr>
@@ -161,7 +161,7 @@ def render_order_email_html(
         </div>
         <h1 style="margin:0 0 10px;font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:500;color:#1D1B18;">{esc(headline)}</h1>
         <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#5C564D;">
-          Xin chào <strong>{esc(str(order['customer_name']))}</strong>, TRÚC LÂM Atelier đã ghi nhận đơn hàng <strong>{esc(code)}</strong> của bạn.
+          Xin chào {esc(str(order['customer_name']))}, Nếp Tre đã ghi nhận đơn hàng {esc(code)}. Đơn giao thành công và qua hạn đổi trả 7 ngày sẽ được trích 2% doanh thu vào Quỹ Đồng Hành Nếp Tre gửi Hội Bảo trợ Người khuyết tật và Trẻ mồ côi TP. Hồ Chí Minh.
         </p>
 
         <div style="background:#F7F3EC;padding:14px 16px;border-radius:4px;font-size:13px;line-height:1.65;margin-bottom:18px;">
@@ -198,8 +198,8 @@ def render_order_email_html(
     </tr>
     <tr>
       <td style="background:#EFE9DE;padding:16px 28px;text-align:center;font-size:12px;color:#5C564D;">
-        Xưởng chế tác Phú Vinh, Hà Nội · Gallery 48 Xuân Thủy, Thảo Điền, TP.HCM<br/>
-        Hotline hỗ trợ: 0908 682 419 · Bảo hành mối mọt 24 tháng
+        Nếp Tre - Giữ nếp Việt trong từng sợi đan (TP. Hồ Chí Minh)<br/>
+        Đóng gói 3 lớp chống ẩm và va đập · Đổi mới trong 7 ngày nếu hư hỏng vận chuyển
       </td>
     </tr>
   </table>
@@ -207,7 +207,7 @@ def render_order_email_html(
 </html>"""
 
     text_body = (
-        f"TRUC LAM Atelier - {headline}\n"
+        f"Nep Tre - {headline}\n"
         f"Ma don hang: {code}\n"
         f"Trang thai thanh toan: {pay_status_label} ({pay_method_label})\n"
         f"Nguoi nhan: {order['customer_name']} - {order['customer_phone']}\n"

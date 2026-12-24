@@ -16,7 +16,7 @@
     if (!product) return;
 
     const category = Store.getCategoryBySlug(product.category);
-    document.title = product.name + ' — TRÚC LÂM Atelier';
+    document.title = product.name + ' - Nếp Tre';
 
     let selectedSizeIdx = 0;
     let selectedFinishId = product.finishes[0];
@@ -29,7 +29,7 @@
       bcEl.innerHTML =
         '<a href="index.html">Trang chủ</a>' +
         '<span aria-hidden="true">/</span>' +
-        '<a href="shop.html">Bộ sưu tập</a>' +
+        '<a href="shop.html">Sản phẩm</a>' +
         (category
           ? '<span aria-hidden="true">/</span><a href="shop.html?category=' + encodeURIComponent(category.slug) + '">' + Store.escapeHTML(category.shortName) + '</a>'
           : '') +
@@ -101,8 +101,7 @@
             '<h1 class="product-info__title">' + Store.escapeHTML(product.name) + '</h1>' +
 
             '<div class="product-info__rating">' +
-              '<span class="product-info__stars" aria-label="Đánh giá ' + product.rating + ' trên 5 sao">★★★★★</span>' +
-              '<span>' + product.rating.toFixed(1) + ' (' + product.reviewCount + ' đánh giá từ gia chủ & KTS)</span>' +
+              '<span>Nguồn cung trực tiếp: ' + Store.escapeHTML(product.village) + '</span>' +
             '</div>' +
 
             '<div class="product-info__price price" id="product-live-price">' + Store.formatVND(currentPrice()) + '</div>' +
@@ -128,7 +127,7 @@
               '<button type="button" class="btn btn-secondary js-wishlist-toggle' + (wishActive ? ' is-active' : '') + '" data-product-id="' + Store.escapeHTML(product.id) + '" aria-label="' + (wishActive ? 'Bỏ yêu thích' : 'Lưu vào yêu thích') + '">' + UI.ICONS.heart + '</button>' +
             '</div>' +
 
-            '<button type="button" class="btn btn-accent btn-full" id="buy-now-btn"' + (outOfStock ? ' disabled' : '') + '>' + (outOfStock ? 'Hiện tạm hết hàng trong xưởng' : 'Mua ngay · Thanh toán nhanh') + '</button>' +
+            '<button type="button" class="btn btn-accent btn-full" id="buy-now-btn"' + (outOfStock ? ' disabled' : '') + '>' + (outOfStock ? 'Hiện tạm hết hàng trong kho' : 'Mua ngay · Thanh toán nhanh') + '</button>' +
 
             '<div class="artisan-highlight">' +
               '<div>' +
@@ -136,27 +135,27 @@
                 '<span>' + Store.escapeHTML(product.village) + '</span>' +
               '</div>' +
               '<div style="text-align:right;">' +
-                '<strong>' + product.craftHours + ' giờ</strong>' +
-                '<span>Chế tác thủ công</span>' +
+                '<strong>Trích 2%</strong>' +
+                '<span>Quỹ Đồng Hành Nếp Tre</span>' +
               '</div>' +
             '</div>' +
 
             /* 4 Accordions */
             '<div class="accordions" id="product-accordions">' +
               '<div class="accordion-item is-open">' +
-                '<button type="button" class="accordion-trigger" aria-expanded="true"><span>Thông số kích thước & Chất liệu</span>' + UI.ICONS.chevronDown + '</button>' +
+                '<button type="button" class="accordion-trigger" aria-expanded="true"><span>Thông số kích thước và chất liệu</span>' + UI.ICONS.chevronDown + '</button>' +
                 '<div class="accordion-panel">' +
                   '<table class="specs-table">' +
-                    '<tr><th>Mã tác phẩm</th><td>' + Store.escapeHTML(product.sku) + '</td></tr>' +
+                    '<tr><th>Mã sản phẩm</th><td>' + Store.escapeHTML(product.sku) + '</td></tr>' +
                     '<tr><th>Kích thước đang chọn</th><td id="spec-dims-cell">' + Store.escapeHTML(currentDimensions()) + '</td></tr>' +
                     '<tr><th>Trọng lượng</th><td>' + Store.escapeHTML(product.weight) + '</td></tr>' +
                     '<tr><th>Chất liệu</th><td>' + Store.escapeHTML(product.material) + '</td></tr>' +
-                    '<tr><th>Thời gian đan tay</th><td>' + product.craftHours + ' giờ chế tác liên tục</td></tr>' +
+                    '<tr><th>Dung sai thủ công</th><td>Sản phẩm đan tay có thể chênh lệch nhỏ về màu tre và kích thước (+/- 0.5 đến 1 cm)</td></tr>' +
                   '</table>' +
                 '</div>' +
               '</div>' +
               '<div class="accordion-item">' +
-                '<button type="button" class="accordion-trigger" aria-expanded="false"><span>Câu chuyện nghệ nhân & Làng nghề</span>' + UI.ICONS.chevronDown + '</button>' +
+                '<button type="button" class="accordion-trigger" aria-expanded="false"><span>Nguồn gốc làng nghề</span>' + UI.ICONS.chevronDown + '</button>' +
                 '<div class="accordion-panel"><p>' + Store.escapeHTML(product.story) + '</p></div>' +
               '</div>' +
               '<div class="accordion-item">' +
@@ -164,8 +163,8 @@
                 '<div class="accordion-panel"><p>' + Store.escapeHTML(product.care) + '</p></div>' +
               '</div>' +
               '<div class="accordion-item">' +
-                '<button type="button" class="accordion-trigger" aria-expanded="false"><span>Đóng gói kiện gỗ & Giao hàng</span>' + UI.ICONS.chevronDown + '</button>' +
-                '<div class="accordion-panel"><p>Miễn phí vận chuyển tiêu chuẩn toàn quốc cho đơn hàng từ 2.000.000₫. Với các tác phẩm đèn điêu khắc và tượng kích thước lớn, bạn có thể chọn dịch vụ đóng kiện gỗ bảo vệ chống sốc (+120.000₫) ở bước thanh toán. Đổi mới 1–1 trong 7 ngày nếu phát sinh hư hại vận chuyển.</p></div>' +
+                '<button type="button" class="accordion-trigger" aria-expanded="false"><span>Đóng gói 3 lớp và đổi trả 7 ngày</span>' + UI.ICONS.chevronDown + '</button>' +
+                '<div class="accordion-panel"><p>Mọi sản phẩm được kiểm tra chống ẩm mốc trước khi đóng gói 3 lớp gồm giấy thoáng khí kèm gói hút ẩm, giấy tổ ong giảm xóc và thùng bìa cứng 3 đến 5 lớp. Miễn phí giao tiêu chuẩn cho đơn từ 2.000.000₫, hỗ trợ đóng gói gia cố bảo vệ (+120.000₫) cho đơn đi xa và đổi mới 100% trong 7 ngày nếu hư hỏng khi vận chuyển.</p></div>' +
               '</div>' +
             '</div>' +
           '</div>' +

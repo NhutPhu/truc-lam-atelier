@@ -66,8 +66,8 @@
           if (!orders.length) {
             ordersListEl.innerHTML =
               '<div class="empty-state">' +
-                '<p class="muted">Bạn chưa có đơn hàng nào tại TRÚC LÂM Atelier.</p>' +
-                '<a href="shop.html" class="btn btn-primary btn-sm">Khám phá bộ sưu tập</a>' +
+                '<p class="muted">Bạn chưa có đơn hàng nào tại Nếp Tre.</p>' +
+                '<a href="shop.html" class="btn btn-primary btn-sm">Xem danh mục sản phẩm</a>' +
               '</div>';
           } else {
             ordersListEl.innerHTML = orders.map(function (o) {
@@ -136,7 +136,7 @@
             password: document.getElementById('reg-password').value
           });
           API.setUserSession(res.token, res.user);
-          UI.showToast('Chào mừng bạn đến với TRÚC LÂM Atelier!', 'success');
+          UI.showToast('Đăng ký tài khoản Nếp Tre thành công.', 'success');
           await renderMemberDashboard();
         } catch (err) {
           if (regErr) regErr.textContent = (err && err.message) || 'Đăng ký thất bại.';

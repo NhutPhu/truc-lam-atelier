@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quản Trị Hệ Thống — TRÚC LÂM Atelier</title>
-  <meta name="description" content="Trang quản trị đơn hàng, sản phẩm, nhật ký Chatbot RAG và cấu hình Local AI Ollama / Cloudflare Tunnel của TRÚC LÂM Atelier.">
+  <title>Quản trị hệ thống - Nếp Tre</title>
+  <meta name="description" content="Trang quản trị đơn hàng, sản phẩm, nhật ký Chatbot RAG và cấu hình thanh toán, Local AI của Nếp Tre.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
@@ -18,8 +18,8 @@
   <header class="admin-topbar">
     <div class="container admin-topbar__inner">
       <a href="index.html" class="brand-logo" style="align-items:flex-start;text-align:left;">
-        <span class="brand-logo__main" style="font-size:1.3rem;">TRÚC LÂM</span>
-        <span class="brand-logo__sub">ATELIER · ADMIN CONSOLE</span>
+        <span class="brand-logo__main" style="font-size:1.3rem;">NẾP TRE</span>
+        <span class="brand-logo__sub">QUẢN TRỊ HỆ THỐNG</span>
       </a>
       <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
         <a href="index.html" class="btn btn-outline-inverse btn-sm">Xem cửa hàng</a>
@@ -33,9 +33,9 @@
     <!-- Login Gate -->
     <section id="admin-login-section">
       <div class="admin-login-box">
-        <span class="eyebrow">Cổng quản trị Atelier</span>
+        <span class="eyebrow">Cổng quản trị Nếp Tre</span>
         <h1 style="font-size:2rem;margin-top:0.5rem;">Đăng nhập quản trị</h1>
-        <p class="muted" style="font-size:var(--text-xs);margin-top:0.45rem;">Đăng nhập bằng tài khoản <strong>admin</strong> và mật khẩu đã cấu hình qua biến môi trường <code>ADMIN_PASSWORD</code> (xem <code>.env.example</code> khi chạy local).</p>
+        <p class="muted" style="font-size:var(--text-xs);margin-top:0.45rem;">Đăng nhập bằng tài khoản <code>admin</code> và mật khẩu đã cấu hình qua biến môi trường <code>ADMIN_PASSWORD</code>.</p>
         <form id="admin-login-form" style="display:flex;flex-direction:column;gap:1rem;margin-top:1.35rem;">
           <div class="field">
             <label for="admin-username" class="field__label">Tài khoản</label>
@@ -126,8 +126,8 @@
       <!-- Tab 4: Runtime Payment (VietQR) & AI/Tunnel Settings -->
       <div class="admin-panel" id="panel-ai">
         <div class="checkout-card" style="max-width:860px;margin-bottom:1.5rem;">
-          <h2 style="font-size:1.6rem;margin-bottom:0.5rem;">Cấu hình Tài khoản VietQR nhận tiền (NAPAS 247)</h2>
-          <p class="muted" style="font-size:var(--text-sm);margin-bottom:1.25rem;">Đổi sang ngân hàng và số tài khoản thật của bạn ngay tại đây (lưu trong database, không cần sửa code hay redeploy). Mọi đơn hàng chọn <strong>Chuyển khoản VietQR</strong> sẽ tự sinh mã QR thật chứa sẵn đúng số tiền và mã đơn <code>TL-2026-XXXX</code>.</p>
+          <h2 style="font-size:1.6rem;margin-bottom:0.5rem;">Cấu hình tài khoản VietQR nhận tiền (NAPAS 247)</h2>
+          <p class="muted" style="font-size:var(--text-sm);margin-bottom:1.25rem;">Cập nhật ngân hàng và số tài khoản nhận chuyển khoản trực tiếp tại đây, dữ liệu lưu trong cơ sở dữ liệu mà không cần sửa mã nguồn. Các đơn chọn Chuyển khoản VietQR sẽ tự sinh mã QR có sẵn số tiền và mã đơn <code>TL-2026-XXXX</code>.</p>
 
           <div style="display:grid;grid-template-columns:minmax(0,1.25fr) minmax(240px,0.75fr);gap:1.5rem;align-items:start;">
             <form id="admin-vietqr-form" style="display:flex;flex-direction:column;gap:0.95rem;">
@@ -167,7 +167,7 @@
               <div class="field">
                 <label for="vq-template" class="field__label">Kiểu giao diện mã QR</label>
                 <select id="vq-template" class="select">
-                  <option value="compact2">Compact 2 (Kèm khung ngân hàng & số tiền — khuyên dùng)</option>
+                  <option value="compact2">Compact 2 (kèm khung ngân hàng và số tiền)</option>
                   <option value="compact">Compact (Gọn nhẹ)</option>
                   <option value="qr_only">Chỉ mã QR</option>
                   <option value="print">Khổ in ấn</option>

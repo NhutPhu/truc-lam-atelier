@@ -25,7 +25,7 @@ track_rate_limiter = RateLimiter(max_requests=20, window_seconds=60)
 
 STATUS_LABELS = {
     "pending": "Chờ xác nhận",
-    "crafting": "Đang chuẩn bị & đóng kiện",
+    "crafting": "Kiểm hàng và đóng gói 3 lớp",
     "shipping": "Đang vận chuyển",
     "completed": "Hoàn tất",
     "cancelled": "Đã hủy",

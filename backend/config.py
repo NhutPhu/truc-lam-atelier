@@ -65,7 +65,7 @@ def get_settings() -> Settings:
         VIETQR_TEMPLATE=os.getenv("VIETQR_TEMPLATE", "compact2").strip() or "compact2",
         BREVO_API_KEY=os.getenv("BREVO_API_KEY", "").strip(),
         MAIL_FROM_EMAIL=os.getenv("MAIL_FROM_EMAIL", "").strip(),
-        MAIL_FROM_NAME=os.getenv("MAIL_FROM_NAME", "TRÚC LÂM Atelier").strip() or "TRÚC LÂM Atelier",
+        MAIL_FROM_NAME=os.getenv("MAIL_FROM_NAME", "Nếp Tre").strip() or "Nếp Tre",
         SMTP_HOST=os.getenv("SMTP_HOST", "smtp.gmail.com").strip() or "smtp.gmail.com",
         SMTP_PORT=int(os.getenv("SMTP_PORT", "465").strip() or "465"),
         SMTP_USER=os.getenv("SMTP_USER", "").strip(),

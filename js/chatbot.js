@@ -2,10 +2,10 @@
   window.TrucLam = window.TrucLam || {};
 
   const QUICK_PROMPTS = [
-    'Tư vấn đèn phòng khách 25m²',
-    'Quà tân gia dưới 2 triệu',
-    'Cách bảo quản đèn tre chống ẩm',
-    'Phối decor phong cách Japandi'
+    'Tư vấn đèn tre cho phòng 25m2',
+    'Quà tặng xanh dưới 2 triệu',
+    'Cách bảo quản tre chống ẩm mốc',
+    'Quỹ Đồng Hành Nếp Tre 2% là gì?'
   ];
 
   const PROVIDER_LABELS = {
@@ -132,7 +132,7 @@
         session_id: getSessionId()
       });
       hideTyping();
-      appendMessage('bot', res.reply || 'Cảm ơn bạn đã nhắn cho TRÚC LÂM Atelier.', res);
+      appendMessage('bot', res.reply || 'Cảm ơn bạn đã liên hệ Nếp Tre.', res);
       history.push({ role: 'user', content: msg });
       history.push({ role: 'assistant', content: res.reply || '' });
       if (history.length > 12) history = history.slice(-12);
@@ -171,13 +171,13 @@
     host.innerHTML =
       '<button type="button" class="chatbot-launcher" id="chatbot-launcher" aria-expanded="false" aria-controls="chatbot-panel">' +
         '<span class="chatbot-launcher__dot" aria-hidden="true"></span>' +
-        '<span>Tư vấn Decor AI</span>' +
+        '<span>Tư vấn sản phẩm</span>' +
       '</button>' +
-      '<section class="chatbot-panel" id="chatbot-panel" role="dialog" aria-label="Trợ lý tư vấn decor TRÚC LÂM Atelier" aria-hidden="true">' +
+      '<section class="chatbot-panel" id="chatbot-panel" role="dialog" aria-label="Trợ lý tra cứu sản phẩm Nếp Tre" aria-hidden="true">' +
         '<div class="chatbot-header">' +
           '<div>' +
-            '<div class="chatbot-header__title">Trợ lý Decor TRÚC LÂM</div>' +
-            '<div class="chatbot-header__sub">Local AI · RAG Tư vấn & Tra cứu</div>' +
+            '<div class="chatbot-header__title">Trợ lý Nếp Tre</div>' +
+            '<div class="chatbot-header__sub">Tra cứu sản phẩm, đóng gói và Quỹ 2%</div>' +
           '</div>' +
           '<button type="button" class="btn-icon" id="chatbot-close-btn" aria-label="Đóng khung chat">✕</button>' +
         '</div>' +
@@ -189,7 +189,7 @@
         '</div>' +
         '<form class="chatbot-form" id="chatbot-form">' +
           '<label for="chatbot-input" class="sr-only">Nhập câu hỏi tư vấn decor hoặc ngân sách</label>' +
-          '<input type="text" id="chatbot-input" class="input" maxlength="500" placeholder="Hỏi kích thước đèn, quà dưới 2tr, cách bảo quản..." autocomplete="off">' +
+          '<input type="text" id="chatbot-input" class="input" maxlength="500" placeholder="Hỏi kích thước đèn, quà dưới 2 triệu, cách bảo quản..." autocomplete="off">' +
           '<button type="submit" class="btn btn-accent btn-sm" id="chatbot-send-btn">Gửi</button>' +
         '</form>' +
       '</section>';
@@ -200,7 +200,7 @@
 
     appendMessage(
       'bot',
-      'Xin chào bạn đến với TRÚC LÂM Atelier! Mình có thể gợi ý đèn tre, bình hoa hay quà tân gia theo đúng ngân sách & không gian phòng, cũng như giải đáp cách bảo quản và vận chuyển. Bạn đang tìm decor cho góc nào của ngôi nhà?'
+      'Xin chào bạn. Trợ lý Nếp Tre hỗ trợ tra cứu sản phẩm tre nứa theo ngân sách và diện tích phòng, hướng dẫn bảo quản chống ẩm mốc, quy trình đóng gói 3 lớp và thông tin Quỹ Đồng Hành Nếp Tre (trích 2% doanh thu). Bạn đang tìm loại sản phẩm nào?'
     );
 
     const launcher = document.getElementById('chatbot-launcher');

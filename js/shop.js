@@ -11,8 +11,8 @@
 
     const PRICE_LABELS = {
       'under-1.5': 'Dưới 1.500.000₫',
-      '1.5-3.5': '1.500.000₫ – 3.500.000₫',
-      '3.5-6': '3.500.000₫ – 6.000.000₫',
+      '1.5-3.5': '1.500.000₫ đến 3.500.000₫',
+      '3.5-6': '3.500.000₫ đến 6.000.000₫',
       'over-6': 'Trên 6.000.000₫'
     };
 
@@ -57,7 +57,7 @@
       if (catContainer) {
         const allBtn =
           '<button type="button" class="filter-option' + (filters.category === 'all' ? ' is-active' : '') + '" data-category="all">' +
-            '<span>Tất cả tác phẩm</span>' +
+            '<span>Tất cả sản phẩm</span>' +
             '<span class="filter-option__count">' + DATA.PRODUCTS.length + '</span>' +
           '</button>';
         const catBtns = DATA.CATEGORIES.map(function (c) {
@@ -119,12 +119,12 @@
         if (titleEl) titleEl.textContent = cat.name;
         if (descEl) descEl.textContent = cat.tagline;
         if (breadcrumbEl) breadcrumbEl.textContent = cat.shortName;
-        document.title = cat.name + ' — TRÚC LÂM Atelier';
+        document.title = cat.name + ' - Nếp Tre';
       } else {
-        if (titleEl) titleEl.textContent = filters.search ? 'Kết quả tìm kiếm' : 'Tất cả tác phẩm tre nứa';
-        if (descEl) descEl.textContent = 'Chế tác thủ công theo từng lô nhỏ từ tre luồng già hun khói tự nhiên. Mỗi tác phẩm mang dấu vân và sắc độ độc bản.';
-        if (breadcrumbEl) breadcrumbEl.textContent = 'Bộ sưu tập';
-        document.title = 'Bộ Sưu Tập Tác Phẩm — TRÚC LÂM Atelier';
+        if (titleEl) titleEl.textContent = filters.search ? 'Kết quả tìm kiếm' : 'Tất cả sản phẩm tre nứa';
+        if (descEl) descEl.textContent = 'Sản phẩm nhập trực tiếp từ các làng nghề đối tác, công bố rõ kích thước, dung sai thủ công và hướng dẫn bảo quản chống ẩm mốc trước khi đặt mua.';
+        if (breadcrumbEl) breadcrumbEl.textContent = 'Sản phẩm';
+        document.title = 'Danh mục sản phẩm - Nếp Tre';
       }
     }
 
@@ -212,7 +212,7 @@
         });
       }
 
-      if (countEl) countEl.textContent = list.length + ' tác phẩm';
+      if (countEl) countEl.textContent = list.length + ' sản phẩm';
       updateBanner();
       renderActiveChips();
       syncURL();
@@ -221,8 +221,8 @@
       if (list.length === 0) {
         gridEl.innerHTML =
           '<div class="empty-state" style="grid-column:1/-1;">' +
-            '<h3 style="font-size:1.75rem;">Không tìm thấy tác phẩm phù hợp</h3>' +
-            '<p class="muted" style="max-width:42ch;font-size:var(--text-sm);">Hãy thử điều chỉnh khoảng giá, sắc độ tre hoặc xóa bộ lọc để xem trọn bộ 12 tác phẩm thủ công của TRÚC LÂM Atelier.</p>' +
+            '<h3 style="font-size:1.75rem;">Không tìm thấy sản phẩm phù hợp</h3>' +
+            '<p class="muted" style="max-width:44ch;font-size:var(--text-sm);">Hãy thử điều chỉnh khoảng giá, màu hoàn thiện tre hoặc xóa bộ lọc để xem toàn bộ 12 sản phẩm của Nếp Tre.</p>' +
             '<button type="button" class="btn btn-primary btn-sm" id="empty-reset-btn">Xóa tất cả bộ lọc</button>' +
           '</div>';
         return;

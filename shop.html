@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bộ Sưu Tập Tác Phẩm — TRÚC LÂM Atelier</title>
-  <meta name="description" content="Khám phá trọn bộ 12 tác phẩm decor tre nứa thủ công cao cấp của TRÚC LÂM Atelier: đèn điêu khắc, bình uốn tre, khay trà ghép đá, tranh đan 3D và đôn mắt cáo.">
+  <title>Danh mục sản phẩm - Nếp Tre</title>
+  <meta name="description" content="Xem 12 sản phẩm thủ công mỹ nghệ và gia dụng tre nứa của Nếp Tre: đèn tre, bình hoa, khay trà, đĩa treo tường, giỏ đan và đôn tre.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
@@ -24,11 +24,11 @@
         <nav class="breadcrumb" aria-label="Breadcrumb">
           <a href="index.html">Trang chủ</a>
           <span aria-hidden="true">/</span>
-          <span id="shop-breadcrumb-current">Bộ sưu tập</span>
+          <span id="shop-breadcrumb-current">Sản phẩm</span>
         </nav>
-        <span class="eyebrow">Tuyển tập thủ công 2026</span>
-        <h1 id="shop-banner-title" style="margin-top:0.65rem;font-size:var(--text-3xl);">Tất cả tác phẩm tre nứa</h1>
-        <p id="shop-banner-desc" class="muted" style="margin-top:0.65rem;max-width:56ch;font-size:var(--text-sm);">Chế tác thủ công theo từng lô nhỏ từ tre luồng già hun khói tự nhiên. Mỗi tác phẩm mang dấu vân và sắc độ độc bản.</p>
+        <span class="eyebrow">Danh mục tre nứa Nếp Tre</span>
+        <h1 id="shop-banner-title" style="margin-top:0.65rem;font-size:var(--text-3xl);">Tất cả sản phẩm tre nứa</h1>
+        <p id="shop-banner-desc" class="muted" style="margin-top:0.65rem;max-width:58ch;font-size:var(--text-sm);">Sản phẩm nhập trực tiếp từ các làng nghề đối tác, công bố rõ kích thước, dung sai thủ công và hướng dẫn bảo quản chống ẩm mốc trước khi đặt mua.</p>
       </div>
     </section>
 
@@ -37,7 +37,7 @@
       <div class="shop-layout">
         <aside class="shop-sidebar" id="shop-sidebar" aria-label="Bộ lọc sản phẩm">
           <div class="drawer__header mobile-filter-trigger" style="padding:0 0 1rem;margin-bottom:0.25rem;width:100%;">
-            <span class="drawer__title" style="font-size:1.4rem;">Bộ lọc tác phẩm</span>
+            <span class="drawer__title" style="font-size:1.4rem;">Bộ lọc sản phẩm</span>
             <button type="button" class="btn-icon js-close-overlays" aria-label="Đóng bộ lọc">✕</button>
           </div>
 
@@ -51,14 +51,14 @@
             <div class="filter-list" id="filter-prices">
               <button type="button" class="filter-option is-active" data-price="all"><span>Tất cả mức giá</span></button>
               <button type="button" class="filter-option" data-price="under-1.5"><span>Dưới 1.500.000₫</span></button>
-              <button type="button" class="filter-option" data-price="1.5-3.5"><span>1.500.000₫ – 3.500.000₫</span></button>
-              <button type="button" class="filter-option" data-price="3.5-6"><span>3.500.000₫ – 6.000.000₫</span></button>
+              <button type="button" class="filter-option" data-price="1.5-3.5"><span>1.500.000₫ đến 3.500.000₫</span></button>
+              <button type="button" class="filter-option" data-price="3.5-6"><span>3.500.000₫ đến 6.000.000₫</span></button>
               <button type="button" class="filter-option" data-price="over-6"><span>Trên 6.000.000₫</span></button>
             </div>
           </div>
 
           <div class="filter-group">
-            <h2 class="filter-group__title">Hoàn thiện tre</h2>
+            <h2 class="filter-group__title">Màu hoàn thiện tre</h2>
             <div class="finish-filter-list" id="filter-finishes"></div>
           </div>
 
@@ -73,16 +73,16 @@
               </button>
               <div class="shop-search-wrap">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-                <label for="shop-search" class="sr-only">Tìm kiếm tác phẩm</label>
-                <input type="search" id="shop-search" class="input" placeholder="Tìm tên tác phẩm, làng nghề...">
+                <label for="shop-search" class="sr-only">Tìm kiếm sản phẩm</label>
+                <input type="search" id="shop-search" class="input" placeholder="Tìm tên sản phẩm, làng nghề...">
               </div>
             </div>
 
             <div class="shop-toolbar__right">
-              <span class="shop-result-count" id="shop-result-count">12 tác phẩm</span>
+              <span class="shop-result-count" id="shop-result-count">12 sản phẩm</span>
               <label for="shop-sort" class="sr-only">Sắp xếp theo</label>
               <select id="shop-sort" class="select">
-                <option value="featured">Sắp xếp: Nổi bật</option>
+                <option value="featured">Sắp xếp: Tiêu biểu</option>
                 <option value="newest">Sắp xếp: Mới nhất</option>
                 <option value="price-asc">Giá: Thấp đến cao</option>
                 <option value="price-desc">Giá: Cao đến thấp</option>

@@ -40,12 +40,13 @@ def load_frontend_catalog() -> dict:
 
 
 def seed_database(db: Session) -> dict[str, int]:
-    """Idempotently populate categories, 12 products, 2 vouchers, and 3 demo orders."""
+    """Idempotently populate categories, 12 products, vouchers, demo user/orders, and sync canonical copy."""
     data = load_frontend_catalog()
 
-    # 1. Categories
+    # 1. Categories (insert or refresh canonical Nếp Tre copy)
     for idx, cat in enumerate(data["CATEGORIES"]):
-        if not db.get(Category, cat["slug"]):
+        existing_cat = db.get(Category, cat["slug"])
+        if not existing_cat:
             db.add(
                 Category(
                     slug=cat["slug"],
@@ -56,10 +57,16 @@ def seed_database(db: Session) -> dict[str, int]:
                     sort_order=idx,
                 )
             )
+        else:
+            existing_cat.name = cat["name"]
+            existing_cat.short_name = cat["shortName"]
+            existing_cat.tagline = cat["tagline"]
+            existing_cat.sort_order = idx
 
-    # 2. Products
+    # 2. Products (insert or refresh canonical Nếp Tre copy while preserving live stock/price/active flags)
     for prod in data["PRODUCTS"]:
-        if not db.get(Product, prod["id"]):
+        existing_prod = db.get(Product, prod["id"])
+        if not existing_prod:
             db.add(
                 Product(
                     id=prod["id"],
@@ -89,6 +96,16 @@ def seed_database(db: Session) -> dict[str, int]:
                     spaces_json=PRODUCT_SPACES.get(prod["id"], ["phong-khach"]),
                 )
             )
+        else:
+            existing_prod.name = prod["name"]
+            existing_prod.short_desc = prod["shortDesc"]
+            existing_prod.story = prod["story"]
+            existing_prod.artisan = prod["artisan"]
+            existing_prod.village = prod["village"]
+            existing_prod.material = prod["material"]
+            existing_prod.dimensions = prod["dimensions"]
+            existing_prod.care = prod["care"]
+            existing_prod.sizes_json = prod["sizes"]
 
     # 3. Vouchers
     for code, v in data["VOUCHERS"].items():

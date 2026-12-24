@@ -38,8 +38,8 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
         yield
 
     application = FastAPI(
-        title="TRÚC LÂM Atelier — E-Commerce & Local AI RAG API",
-        description="REST API thương mại điện tử decor tre nứa thủ công cao cấp & Chatbot tư vấn decor dùng Local AI (Ollama) + Hybrid RAG.",
+        title="Nếp Tre - Nền tảng thương mại điện tử thủ công tre nứa",
+        description="REST API bán lẻ trực tuyến sản phẩm thủ công mỹ nghệ và gia dụng tre nứa Nếp Tre, tích hợp VNPay, VietQR, gửi email xác nhận và Chatbot RAG.",
         version="1.0.0",
         lifespan=lifespan,
     )

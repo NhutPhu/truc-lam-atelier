@@ -61,7 +61,7 @@
         '<div class="product-card__body">' +
           '<div class="product-card__meta">' +
             '<span>' + Store.escapeHTML(cat ? cat.shortName : '') + '</span>' +
-            '<span>' + Store.escapeHTML(product.craftHours + ' giờ đan tay') + '</span>' +
+            '<span>' + Store.escapeHTML(product.village.split(',')[0]) + '</span>' +
           '</div>' +
           '<h3 class="product-card__title">' +
             '<a href="product.html?id=' + encodeURIComponent(product.id) + '">' + Store.escapeHTML(product.name) + '</a>' +
@@ -83,23 +83,23 @@
 
     mount.innerHTML =
       '<div class="announcement-bar">' +
-        'Miễn phí vận chuyển toàn quốc cho đơn từ <span>&nbsp;2.000.000₫&nbsp;</span> · Chế tác thủ công từ làng nghề Việt' +
+        'Miễn phí vận chuyển cho đơn từ <span>&nbsp;2.000.000₫&nbsp;</span> · Trích 2% doanh thu cho Quỹ Đồng Hành Nếp Tre' +
       '</div>' +
       '<header class="site-header' + (isHome ? ' site-header--overlay' : '') + '" id="main-header">' +
         '<div class="container header-inner">' +
           '<button type="button" class="btn-icon mobile-menu-btn" id="open-mobile-nav" aria-label="Mở menu điều hướng">' + ICONS.menu + '</button>' +
           '<nav class="nav-desktop" aria-label="Điều hướng chính">' +
             '<a href="index.html" class="nav-link' + (activeNav === 'home' ? ' is-active' : '') + '">Trang chủ</a>' +
-            '<a href="shop.html" class="nav-link' + (activeNav === 'shop' ? ' is-active' : '') + '">Bộ sưu tập</a>' +
+            '<a href="shop.html" class="nav-link' + (activeNav === 'shop' ? ' is-active' : '') + '">Sản phẩm</a>' +
+            '<a href="index.html#quy-dong-hanh" class="nav-link">Quỹ 2%</a>' +
             '<a href="track.html" class="nav-link' + (activeNav === 'track' ? ' is-active' : '') + '">Tra cứu đơn</a>' +
-            '<a href="index.html#craft-story" class="nav-link">Làng nghề</a>' +
           '</nav>' +
-          '<a href="index.html" class="brand-logo" aria-label="TRÚC LÂM Atelier — Trang chủ">' +
-            '<span class="brand-logo__main">TRÚC LÂM</span>' +
-            '<span class="brand-logo__sub">ATELIER</span>' +
+          '<a href="index.html" class="brand-logo" aria-label="Nếp Tre - Trang chủ">' +
+            '<span class="brand-logo__main">NẾP TRE</span>' +
+            '<span class="brand-logo__sub">GIỮ NẾP VIỆT</span>' +
           '</a>' +
           '<div class="header-actions">' +
-            '<button type="button" class="btn-icon" id="open-search" aria-label="Tìm kiếm tác phẩm">' + ICONS.search + '</button>' +
+            '<button type="button" class="btn-icon" id="open-search" aria-label="Tìm kiếm sản phẩm">' + ICONS.search + '</button>' +
             '<a href="account.html" class="btn-icon" id="header-account-link" aria-label="' + (loggedIn ? 'Tài khoản của tôi (đã đăng nhập)' : 'Đăng nhập / Đăng ký tài khoản') + '" title="' + (loggedIn ? 'Tài khoản của tôi' : 'Đăng nhập / Đăng ký') + '">' +
               ICONS.user +
               (loggedIn ? '<span class="icon-badge" style="min-width:9px;width:9px;height:9px;padding:0;background:#3B5242;" aria-hidden="true"></span>' : '') +
@@ -129,38 +129,39 @@
           '<div class="footer-grid">' +
             '<div>' +
               '<a href="index.html" class="brand-logo" style="align-items:flex-start;text-align:left;">' +
-                '<span class="brand-logo__main">TRÚC LÂM</span>' +
-                '<span class="brand-logo__sub">ATELIER · EST. 2019</span>' +
+                '<span class="brand-logo__main">NẾP TRE</span>' +
+                '<span class="brand-logo__sub">GIỮ NẾP VIỆT TRONG TỪNG SỢI ĐAN</span>' +
               '</a>' +
-              '<p class="footer-brand__desc">Kiến tạo những tác phẩm decor tre nứa đương đại từ đôi bàn tay nghệ nhân Phú Vinh, Bao La và Xuân Lai — nơi tinh thần thủ công bản địa gặp gỡ kiến trúc tối giản.</p>' +
+              '<p class="footer-brand__desc">Nền tảng bán lẻ trực tuyến sản phẩm thủ công mỹ nghệ và gia dụng tre nứa từ làng nghề Việt Nam, kiểm tra chống ẩm mốc, đóng gói 3 lớp và trích 2% doanh thu cho Quỹ Đồng Hành Nếp Tre.</p>' +
               '<div class="footer-address">' +
-                '<span>Xưởng chế tác: Thôn Phú Vinh, Chương Mỹ, Hà Nội</span>' +
-                '<span>Gallery trưng bày: 48 Xuân Thủy, Thảo Điền, TP.HCM</span>' +
-                '<span>Hotline tư vấn dự án: 0908 682 419 · atelier@truclam.vn</span>' +
+                '<span>Chủ thể dự kiến: Hộ kinh doanh Nếp Tre, TP. Hồ Chí Minh</span>' +
+                '<span>Đơn vị thực hiện: Nhóm sinh viên Viện CNTT và Điện, Điện tử - ĐH GTVT TP.HCM</span>' +
+                '<span>Quyền riêng tư: Dữ liệu cá nhân chỉ dùng xác nhận đơn và giao hàng (Luật BVDLCN 2025)</span>' +
               '</div>' +
             '</div>' +
             '<div>' +
-              '<h3 class="footer-col__title">Bộ sưu tập</h3>' +
+              '<h3 class="footer-col__title">Danh mục sản phẩm</h3>' +
               '<ul class="footer-links">' +
-                '<li><a href="shop.html">Tất cả 12 tác phẩm</a></li>' +
+                '<li><a href="shop.html">Tất cả 12 sản phẩm</a></li>' +
                 cats.map(function (c) {
                   return '<li><a href="shop.html?category=' + encodeURIComponent(c.slug) + '">' + Store.escapeHTML(c.name) + '</a></li>';
                 }).join('') +
               '</ul>' +
             '</div>' +
             '<div>' +
-              '<h3 class="footer-col__title">Dịch vụ Atelier</h3>' +
+              '<h3 class="footer-col__title">Thông tin và chính sách</h3>' +
               '<ul class="footer-links">' +
-                '<li><a href="account.html">Tài khoản & Lịch sử đơn hàng</a></li>' +
+                '<li><a href="index.html#quy-dong-hanh">Quỹ Đồng Hành Nếp Tre (2%)</a></li>' +
+                '<li><a href="index.html#craft-story">Nguồn cung và đóng gói 3 lớp</a></li>' +
+                '<li><a href="account.html">Tài khoản và lịch sử đơn hàng</a></li>' +
                 '<li><a href="track.html">Tra cứu trạng thái đơn hàng</a></li>' +
-                '<li><a href="index.html#lookbook">Không gian Lookbook</a></li>' +
-                '<li><a href="admin.html">Quản trị viên (Admin Demo)</a></li>' +
+                '<li><a href="admin.html">Trang quản trị (Admin)</a></li>' +
                 '<li><a href="/docs" target="_blank" rel="noopener">Tài liệu API (Swagger)</a></li>' +
               '</ul>' +
             '</div>' +
             '<div>' +
-              '<h3 class="footer-col__title">Ấn phẩm Lookbook 2026</h3>' +
-              '<p class="footer-brand__desc" style="margin-top:0;">Nhận sớm bộ sưu tập giới hạn và lời mời triển lãm ánh sáng mây tre hàng quý.</p>' +
+              '<h3 class="footer-col__title">Nhận tin và ưu đãi</h3>' +
+              '<p class="footer-brand__desc" style="margin-top:0;">Nhận thông báo khi có lô hàng làng nghề mới, mã giảm giá khách hàng thân thiết và báo cáo Quỹ Đồng Hành Nếp Tre theo kỳ.</p>' +
               '<form class="footer-newsletter__form" id="newsletter-form" novalidate>' +
                 '<label for="newsletter-email" class="sr-only">Email của bạn</label>' +
                 '<input type="email" id="newsletter-email" class="footer-newsletter__input" placeholder="Email của bạn..." required>' +
@@ -170,8 +171,8 @@
             '</div>' +
           '</div>' +
           '<div class="footer-bottom">' +
-            '<span>© 2026 TRÚC LÂM Atelier. Chế tác thủ công tại Việt Nam.</span>' +
-            '<span>100% Vật liệu tự nhiên · Không hóa chất tẩy trắng</span>' +
+            '<span>© 2026 Nếp Tre - Giữ nếp Việt trong từng sợi đan.</span>' +
+            '<span>Đóng gói 3 lớp hạn chế nhựa · Đổi mới 7 ngày nếu hư hỏng vận chuyển</span>' +
           '</div>' +
         '</div>' +
       '</footer>';
@@ -189,17 +190,18 @@
       /* Mobile Navigation Drawer */
       '<aside class="drawer drawer--left" id="mobile-nav-drawer" aria-label="Menu điều hướng di động" aria-hidden="true">' +
         '<div class="drawer__header">' +
-          '<span class="drawer__title">TRÚC LÂM</span>' +
+          '<span class="drawer__title">NẾP TRE</span>' +
           '<button type="button" class="btn-icon js-close-overlays" aria-label="Đóng menu">' + ICONS.close + '</button>' +
         '</div>' +
         '<div class="drawer__body">' +
           '<nav class="mobile-nav-list">' +
             '<a href="index.html" class="mobile-nav-link">Trang chủ</a>' +
-            '<a href="shop.html" class="mobile-nav-link">Tất cả tác phẩm</a>' +
+            '<a href="shop.html" class="mobile-nav-link">Tất cả sản phẩm</a>' +
             cats.map(function (c) {
               return '<a href="shop.html?category=' + encodeURIComponent(c.slug) + '" class="mobile-nav-link">' + Store.escapeHTML(c.shortName) + '</a>';
             }).join('') +
-            '<a href="index.html#craft-story" class="mobile-nav-link js-close-overlays">Câu chuyện làng nghề</a>' +
+            '<a href="index.html#quy-dong-hanh" class="mobile-nav-link js-close-overlays">Quỹ Đồng Hành Nếp Tre (2%)</a>' +
+            '<a href="index.html#craft-story" class="mobile-nav-link js-close-overlays">Nguồn cung và đóng gói 3 lớp</a>' +
             '<a href="account.html" class="mobile-nav-link">Tài khoản / Đăng nhập</a>' +
             '<a href="track.html" class="mobile-nav-link">Tra cứu đơn hàng</a>' +
             '<a href="checkout.html" class="mobile-nav-link">Thanh toán</a>' +
@@ -343,7 +345,7 @@
       '</div>' +
       '<p class="muted" style="font-size:var(--text-xs);">Phí vận chuyển & mã ưu đãi sẽ được tính ở bước thanh toán.</p>' +
       '<a href="checkout.html" class="btn btn-primary btn-full">Tiến hành thanh toán</a>' +
-      '<a href="shop.html" class="btn btn-secondary btn-full">Tiếp tục thưởng lãm</a>';
+      '<a href="shop.html" class="btn btn-secondary btn-full">Xem thêm sản phẩm</a>';
   }
 
   function renderWishlistContents() {
@@ -359,8 +361,8 @@
       bodyEl.innerHTML =
         '<div class="drawer-empty">' +
           ICONS.heart +
-          '<p>Chưa có tác phẩm nào được lưu.</p>' +
-          '<a href="shop.html" class="btn btn-secondary btn-sm">Xem bộ sưu tập</a>' +
+          '<p>Chưa có sản phẩm nào được lưu.</p>' +
+          '<a href="shop.html" class="btn btn-secondary btn-sm">Xem danh mục sản phẩm</a>' +
         '</div>';
       return;
     }
@@ -406,7 +408,7 @@
       : products.slice(0, 4);
 
     if (matches.length === 0) {
-      resultsEl.innerHTML = '<p class="muted" style="grid-column:1/-1;font-size:var(--text-sm);">Không tìm thấy tác phẩm phù hợp với "' + Store.escapeHTML(query) + '".</p>';
+      resultsEl.innerHTML = '<p class="muted" style="grid-column:1/-1;font-size:var(--text-sm);">Không tìm thấy sản phẩm phù hợp với "' + Store.escapeHTML(query) + '".</p>';
       return;
     }
 
@@ -569,7 +571,7 @@
       const removeBtn = target.closest('.js-cart-remove');
       if (removeBtn) {
         Store.removeFromCart(removeBtn.getAttribute('data-key'));
-        showToast('Đã xóa tác phẩm khỏi giỏ hàng', 'info');
+        showToast('Đã xóa sản phẩm khỏi giỏ hàng', 'info');
         return;
       }
     });
@@ -605,10 +607,10 @@
         }
         if (msgEl) {
           msgEl.style.color = '#9BD0A8';
-          msgEl.textContent = 'Cảm ơn bạn! Ấn phẩm Lookbook 2026 sẽ được gửi tới ' + val + '.';
+          msgEl.textContent = 'Đã ghi nhận email ' + val + ' để gửi thông báo lô hàng mới và báo cáo Quỹ Đồng Hành Nếp Tre.';
         }
         if (emailInput) emailInput.value = '';
-        showToast('Đăng ký nhận ấn phẩm Lookbook thành công!', 'success');
+        showToast('Đăng ký nhận thông báo thành công.', 'success');
       }
     });
 

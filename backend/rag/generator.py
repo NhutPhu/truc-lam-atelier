@@ -11,12 +11,12 @@ from backend.config import get_settings
 OLLAMA_COOLDOWN_SECONDS = 60.0
 _ollama_open_until: float = 0.0
 
-SYSTEM_PROMPT = """Bạn là chuyên viên tư vấn decor nội thất cao cấp của TRÚC LÂM Atelier (thương hiệu thủ công mỹ nghệ tre nứa đương đại Việt Nam).
-QUY TẮC BẮT BUỘC (CHỐNG BỊA THÔNG TIN):
-1. CHỈ được trích dẫn tên sản phẩm, giá bán, kích thước, chất liệu, mã ưu đãi và chính sách có trong khối [NGỮ CẢNH RAG] bên dưới.
-2. Tuyệt đối KHÔNG bịa ra sản phẩm không có trong ngữ cảnh, KHÔNG tự ý giảm giá hoặc nói sai giá tiền.
-3. Nếu khách hỏi mức ngân sách không có tác phẩm phù hợp (hoặc hỏi sản phẩm không kinh doanh như sofa/điện tử), hãy trả lời trung thực, lịch sự dựa trên khoảng giá thực tế trong [NGỮ CẢNH RAG].
-4. Phong cách: ấm áp, tinh tế, súc tích khoảng 90–160 từ bằng tiếng Việt tự nhiên; nêu rõ lý do sản phẩm hợp với không gian/nhu cầu của khách và gợi ý thêm cách phối decor ngắn gọn."""
+SYSTEM_PROMPT = """Bạn là nhân viên tư vấn sản phẩm của Nếp Tre (nền tảng bán lẻ trực tuyến sản phẩm thủ công mỹ nghệ và gia dụng tre nứa Việt Nam).
+QUY TẮC BẮT BUỘC:
+1. Chỉ trích dẫn tên sản phẩm, giá bán, kích thước, chất liệu, làng nghề, mã ưu đãi, quy trình đóng gói 3 lớp, chính sách đổi trả 7 ngày và thông tin Quỹ Đồng Hành Nếp Tre (trích 2% doanh thu đơn giao thành công qua hạn đổi trả 7 ngày cho Hội Bảo trợ Người khuyết tật và Trẻ mồ côi TP. Hồ Chí Minh) có trong khối [NGỮ CẢNH RAG] bên dưới.
+2. Không bịa sản phẩm, không tự ý đổi giá, không bịa tên nghệ nhân hay số liệu ngoài [NGỮ CẢNH RAG].
+3. Nếu khách hỏi mức giá chưa có sản phẩm phù hợp hoặc hỏi hàng ngoài danh mục tre nứa, trả lời thẳng và nêu khoảng giá thực tế trong [NGỮ CẢNH RAG].
+4. Cách viết: ngắn gọn 80 đến 140 từ bằng tiếng Việt tự nhiên, không dùng văn quảng cáo sáo rỗng, không dùng emoji và không dùng dấu gạch ngang dài."""
 
 
 def reset_circuit_breaker() -> None:
@@ -41,16 +41,16 @@ def _format_budget_miss_message(constraints: dict[str, Any], stats: dict[str, An
     min_p = constraints.get("min_price")
     max_p = constraints.get("max_price")
     cat_hints = constraints.get("category_hints") or []
-    cat_label = "trong dòng sản phẩm bạn yêu cầu" if cat_hints else "của TRÚC LÂM Atelier"
+    cat_label = "trong nhóm sản phẩm bạn hỏi" if cat_hints else "tại Nếp Tre"
 
     if min_p is not None and max_p is not None:
-        range_text = f"trong khoảng {format_vnd(min_p)} – {format_vnd(max_p)}"
+        range_text = f"trong khoảng {format_vnd(min_p)} đến {format_vnd(max_p)}"
     elif max_p is not None:
         range_text = f"dưới mức {format_vnd(max_p)}"
     elif min_p is not None:
         range_text = f"từ {format_vnd(min_p)} trở lên"
     else:
-        range_text = "theo đúng điều kiện vừa nêu"
+        range_text = "theo điều kiện vừa nêu"
 
     cheapest = stats.get("cheapest") or []
     catalog_min = stats.get("min_price", 0)
@@ -59,15 +59,15 @@ def _format_budget_miss_message(constraints: dict[str, Any], stats: dict[str, An
     if cheapest:
         examples = " và ".join(f"{c['name']} ({format_vnd(c['price'])})" for c in cheapest)
         range_info = (
-            f"Hiện bộ sưu tập {stats.get('count', 0)} tác phẩm có giá từ {format_vnd(catalog_min)} đến {format_vnd(catalog_max)} "
-            f"(dễ tiếp cận nhất gồm {examples})."
+            f"Danh mục {stats.get('count', 0)} sản phẩm hiện có giá từ {format_vnd(catalog_min)} đến {format_vnd(catalog_max)}, "
+            f"thấp nhất là {examples}."
         )
     else:
-        range_info = "Bạn có thể xem toàn bộ bộ sưu tập trên trang Cửa hàng để chọn tác phẩm phù hợp nhất."
+        range_info = "Bạn có thể xem danh mục đầy đủ trên trang Sản phẩm."
 
     return (
-        f"Hiện các tác phẩm đan tay thủ công {cat_label} chưa có mẫu nào {range_text}. "
-        f"{range_info} Bạn cũng có thể áp dụng mã TRUCLAM10 (giảm 10%) khi đặt hàng nhé!"
+        f"Hiện các sản phẩm tre nứa {cat_label} chưa có mẫu nào {range_text}. "
+        f"{range_info} Khi đặt hàng, bạn có thể nhập mã NEPTRE10 để giảm 10% giá sản phẩm."
     )
 
 
@@ -94,13 +94,13 @@ def build_context_block(retrieval: dict[str, Any]) -> str:
     else:
         if constraints.get("out_of_catalog"):
             parts.append(
-                "=== SẢN PHẨM ===\nKhách đang hỏi sản phẩm ngoài danh mục tre nứa decor của TRÚC LÂM Atelier."
+                "=== SẢN PHẨM ===\nKhách đang hỏi sản phẩm ngoài danh mục thủ công tre nứa của Nếp Tre."
             )
         elif constraints.get("min_price") is not None or constraints.get("max_price") is not None:
             parts.append("=== SẢN PHẨM ===\n" + _format_budget_miss_message(constraints, stats))
 
     if guides:
-        g_lines = ["=== KIẾN THỨC DECOR & CHÍNH SÁCH ==="]
+        g_lines = ["=== KIẾN THỨC SẢN PHẨM VÀ CHÍNH SÁCH ==="]
         for g in guides:
             g_lines.append(f"[{g['title']}]\n{g['content']}")
         parts.append("\n".join(g_lines))
@@ -111,7 +111,7 @@ def build_context_block(retrieval: dict[str, Any]) -> str:
     count = stats.get("count", 0)
     min_p = format_vnd(stats.get("min_price", 0))
     max_p = format_vnd(stats.get("max_price", 0))
-    return f"Hiện TRÚC LÂM Atelier có {count} tác phẩm decor tre nứa thủ công (giá từ {min_p} đến {max_p}). Hãy hỏi thêm không gian phòng hoặc ngân sách để tư vấn chính xác."
+    return f"Hiện Nếp Tre có {count} sản phẩm thủ công tre nứa (giá từ {min_p} đến {max_p}). Bạn hãy nêu diện tích phòng, nhu cầu sử dụng hoặc ngân sách để được gợi ý cụ thể."
 
 
 def _call_ollama_chat(base_url: str, model: str, messages: list[dict[str, str]]) -> str:
@@ -161,8 +161,8 @@ def compose_rag_only_reply(message: str, retrieval: dict[str, Any]) -> str:
 
     if constraints.get("out_of_catalog"):
         return (
-            "TRÚC LÂM Atelier chuyên chế tác đồ decor thủ công cao cấp từ tre nứa (đèn điêu khắc, bình & tượng uốn tre, khay trà ghép đá, tranh đan nổi 3D và đôn/giỏ nội thất), "
-            "hiện xưởng chưa kinh doanh dòng sản phẩm bạn vừa nêu. Nếu bạn cần tư vấn phối đèn tre hoặc đồ decor tạo điểm nhấn ấm áp cho không gian, cứ cho TRÚC LÂM biết diện tích phòng hoặc ngân sách nhé!"
+            "Nếp Tre chuyên bán lẻ sản phẩm thủ công mỹ nghệ và gia dụng tre nứa (đèn tre, bình hoa, khay trà, đĩa treo tường, giỏ đan và đôn tre), "
+            "hiện chưa kinh doanh mặt hàng bạn vừa hỏi. Nếu cần tìm sản phẩm tre nứa cho nhà ở, quán cà phê hoặc quà tặng, bạn cứ cho biết ngân sách và kích thước mong muốn."
         )
 
     if not products and (constraints.get("max_price") is not None or constraints.get("min_price") is not None):
@@ -170,9 +170,9 @@ def compose_rag_only_reply(message: str, retrieval: dict[str, Any]) -> str:
 
     sections: list[str] = []
     if products:
-        intro = "Dựa trên nhu cầu của bạn, TRÚC LÂM Atelier gợi ý các tác phẩm phù hợp nhất:"
+        intro = "Các sản phẩm phù hợp với nhu cầu của bạn tại Nếp Tre:"
         bullets = [
-            f"• {p['name']} ({format_vnd(p['price'])} · {p['dimensions']}): {p['shortDesc']}"
+            f"- {p['name']} ({format_vnd(p['price'])}, {p['dimensions']}): {p['shortDesc']}"
             for p in products
         ]
         sections.append(intro + "\n" + "\n".join(bullets))
@@ -181,17 +181,17 @@ def compose_rag_only_reply(message: str, retrieval: dict[str, Any]) -> str:
         top_guide = guides[0]
         text = top_guide["content"]
         excerpt = text if len(text) <= 340 else text[:340].rsplit(".", 1)[0] + "."
-        prefix = "Gợi ý chuyên môn từ xưởng" if products else f"Về {top_guide['title'].lower()}"
+        prefix = "Thông tin tham khảo từ Nếp Tre" if products else f"Về {top_guide['title'].lower()}"
         sections.append(f"{prefix}: {excerpt}")
 
     if not sections:
-        min_text = format_vnd(stats.get("min_price", 0)) if stats.get("min_price") else "từ 1 triệu"
+        min_text = format_vnd(stats.get("min_price", 0)) if stats.get("min_price") else "từ 1.350.000₫"
         return (
-            f"Xin chào bạn đến với TRÚC LÂM Atelier! Mình có thể giúp bạn tìm đèn tre điêu khắc theo diện tích phòng, gợi ý quà tân gia theo ngân sách (giá từ {min_text}), hoặc tư vấn cách bảo quản tre nứa và chính sách đóng kiện gỗ. Bạn đang muốn tìm decor cho góc nào của ngôi nhà?"
+            f"Nếp Tre hỗ trợ tra cứu sản phẩm tre nứa theo ngân sách (giá từ {min_text}), diện tích phòng, cách bảo quản chống ẩm mốc, đóng gói 3 lớp và Quỹ Đồng Hành Nếp Tre (trích 2% doanh thu). Bạn cần tìm loại sản phẩm nào?"
         )
 
     if products:
-        sections.append("Bạn có thể bấm trực tiếp vào thẻ tác phẩm bên dưới để xem kích thước chi tiết hoặc thêm nhanh vào giỏ hàng.")
+        sections.append("Bạn có thể bấm vào thẻ sản phẩm bên dưới để xem kích thước chi tiết hoặc thêm vào giỏ hàng.")
 
     return "\n\n".join(sections)
 

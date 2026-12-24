@@ -4,37 +4,37 @@ window.TrucLam.DATA = {
   "CATEGORIES": [
     {
       "slug": "den-dieu-khac",
-      "name": "Đèn Điêu Khắc Mây Tre",
-      "shortName": "Đèn điêu khắc",
-      "tagline": "Ánh sáng xuyên qua từng nan tre uốn tay, tạo nên vũ điệu bóng đổ dịu dàng cho không gian.",
+      "name": "Đèn tre trang trí",
+      "shortName": "Đèn tre",
+      "tagline": "Chụp đèn và đèn bàn đan từ nan tre phơi sấy kỹ, dùng bóng LED ánh sáng vàng cho phòng khách, bàn ăn và quán cà phê.",
       "image": "assets/images/prod-den-van-may.jpg"
     },
     {
       "slug": "binh-tuong-tre",
-      "name": "Bình & Tác Phẩm Uốn Tre",
-      "shortName": "Bình & Tượng",
-      "tagline": "Đường cong mềm mại từ tre già 5 năm tuổi uốn nhiệt tự nhiên, tôn vinh nghệ thuật sắp đặt.",
+      "name": "Bình hoa và đồ trưng bày tre",
+      "shortName": "Bình và đồ trưng bày",
+      "tagline": "Bình cắm hoa kèm lõi thủy tinh và vật phẩm uốn tre đặt bàn, gọn nhẹ, dễ đóng gói khi giao xa.",
       "image": "assets/images/prod-tuong-dong-chay.jpg"
     },
     {
       "slug": "khay-tra-ban-an",
-      "name": "Khay Trà & Đồ Bàn Ăn",
-      "shortName": "Trà & Bàn ăn",
-      "tagline": "Giao thoa giữa tre hun khói, đá bazan tự nhiên và kỹ nghệ sơn mài truyền thống.",
+      "name": "Khay trà và đồ bàn ăn",
+      "shortName": "Bàn ăn và nhà bếp",
+      "tagline": "Khay trà, bát đĩa tre xử lý nhiệt, không dùng hóa chất tẩy trắng, phù hợp đựng thực phẩm khô và tiếp khách.",
       "image": "assets/images/prod-khay-tinh-tam.jpg"
     },
     {
       "slug": "tranh-decor-tuong",
-      "name": "Tranh Đan Nổi & Decor Tường",
-      "shortName": "Decor tường",
-      "tagline": "Những bức phù điêu nan tre 3D giàu nhịp điệu, biến mảng tường tĩnh thành điểm nhấn nghệ thuật.",
+      "name": "Đĩa đan và tranh treo tường",
+      "shortName": "Trang trí tường",
+      "tagline": "Đĩa tre đan họa tiết và khung nan xếp lớp kèm móc treo sẵn cho mảng tường căn hộ, quán cà phê và homestay.",
       "image": "assets/images/prod-tranh-song-lua.jpg"
     },
     {
       "slug": "gio-don-noi-that",
-      "name": "Giỏ & Đôn Nội Thất",
-      "shortName": "Giỏ & Đôn",
-      "tagline": "Kết cấu đan mắt cáo vững chãi và tinh tế, đồng hành bền bỉ trong đời sống đương đại.",
+      "name": "Giỏ đan và đôn tre",
+      "shortName": "Giỏ và đôn tre",
+      "tagline": "Giỏ đựng đồ xếp lồng gọn và đôn tre kết cấu chắc chắn, xử lý nhẵn dăm để dùng hằng ngày trong nhà.",
       "image": "assets/images/prod-don-phu-vinh.jpg"
     }
   ],
@@ -64,22 +64,22 @@ window.TrucLam.DATA = {
     {
       "id": "den-van-may",
       "sku": "TL-DEN-01",
-      "name": "Đèn Thả Trần Xoắn Ốc \"Vân Mây\"",
+      "name": "Đèn thả trần xoắn ốc Vân Mây",
       "category": "den-dieu-khac",
       "price": 4200000,
       "badge": "Bán chạy",
       "isFeatured": true,
       "rating": 4.9,
       "reviewCount": 34,
-      "shortDesc": "Phom dáng xoắn ốc lấy cảm hứng từ dải mây vờn núi, đan từ 128 nan tre cật vót mỏng thủ công tạo quầng sáng ấm áp và hiệu ứng bóng đổ kiến trúc.",
-      "story": "Mỗi chiếc đèn Vân Mây bắt đầu từ những ống tre luồng già trên 5 năm tuổi tại Thanh Hóa, được ngâm suối và hun khói rơm nếp suốt 14 ngày để chống mối mọt tự nhiên. Nghệ nhân mất hơn 48 giờ liên tục để uốn nhiệt từng nan cong không mối nối, giữ cho tổng thể vừa nhẹ tênh như mây vừa có độ đàn hồi bền vững hàng chục năm.",
-      "artisan": "Nghệ nhân Nguyễn Văn Tĩnh",
+      "shortDesc": "Chụp đèn thả trần dáng xoắn ốc đan từ nan tre cật vót mỏng, dùng cho bàn ăn 6 đến 8 ghế, phòng khách hoặc không gian quán cà phê phong cách mộc.",
+      "story": "Sản phẩm thuộc nhóm hàng mở rộng phân khúc trung và cao cấp của Nếp Tre, nhập trực tiếp từ xưởng đan tại làng nghề Phú Vinh, Hà Nội. Nan tre được phơi sấy kỹ và hun khói để ổn định độ ẩm trước khi uốn cong. Mỗi sản phẩm được kiểm tra nan gãy và độ khô trước khi đóng thùng bìa cứng 3 lớp giao đến khách.",
+      "artisan": "Xưởng đan hợp tác Phú Vinh",
       "village": "Làng nghề Phú Vinh, Hà Nội",
       "craftHours": 48,
-      "material": "Tre luồng già hun khói tự nhiên, dây thả vải bố dệt tay, đui đồng E27",
-      "dimensions": "Ø 68 × C 42 cm",
+      "material": "Tre già hun khói tự nhiên, dây thả bọc vải bố, đui đèn E27",
+      "dimensions": "Đường kính 68 x cao 42 cm (dung sai thủ công +/- 1 cm)",
       "weight": "2.4 kg",
-      "care": "Dùng chổi lông mềm phủi bụi định kỳ. Tránh đặt nơi ẩm ướt trực tiếp hoặc ánh nắng gắt kéo dài. Khuyên dùng bóng LED ánh sáng vàng 2700K–3000K.",
+      "care": "Phủi bụi bằng chổi lông mềm hoặc khăn khô. Treo nơi khô thoáng, tránh mưa tạt hoặc khu vực ẩm kéo dài. Nên dùng bóng LED ánh sáng vàng 2700K đến 3000K.",
       "image": "assets/images/prod-den-van-may.jpg",
       "gallery": [
         "assets/images/prod-den-van-may.jpg",
@@ -88,29 +88,29 @@ window.TrucLam.DATA = {
       ],
       "finishes": ["hun-mat-ong", "tu-nhien", "hun-nau-tram"],
       "sizes": [
-        { "label": "Tiêu chuẩn (Ø 68cm)", "priceDelta": 0, "dimensions": "Ø 68 × C 42 cm" },
-        { "label": "Cỡ đại (Ø 92cm)", "priceDelta": 1400000, "dimensions": "Ø 92 × C 54 cm" }
+        { "label": "Tiêu chuẩn (Ø 68cm)", "priceDelta": 0, "dimensions": "Ø 68 x C 42 cm" },
+        { "label": "Cỡ đại (Ø 92cm)", "priceDelta": 1400000, "dimensions": "Ø 92 x C 54 cm" }
       ]
     },
     {
       "id": "den-anh-truc",
       "sku": "TL-DEN-02",
-      "name": "Đèn Thả Lồng Nan Đôi \"Ánh Trúc\"",
+      "name": "Đèn thả lồng nan đôi Ánh Trúc",
       "category": "den-dieu-khac",
       "price": 3450000,
       "badge": "Mới",
       "isFeatured": true,
       "rating": 4.9,
       "reviewCount": 19,
-      "shortDesc": "Thiết kế hai lớp lồng đan tương phản: lớp ngoài nan thưa sắc hổ phách, lớp kén bên trong đan khít giúp lọc sáng êm dịu không chói mắt.",
-      "story": "Lấy ý tưởng từ chiếc lồng đèn xưa dưới hiên nhà gỗ Bắc Bộ, Ánh Trúc kết hợp hai kỹ thuật đan hoàn toàn khác biệt trên cùng một khung hình học. Ánh sáng đi qua hai tầng nan tạo nên chiều sâu ấm áp cho bàn ăn hoặc sảnh tiếp khách.",
-      "artisan": "Nghệ nhân Trần Minh Hải",
+      "shortDesc": "Đèn thả hai lớp nan: lớp ngoài đan thưa màu mật ong, lớp lồng trong đan khít giúp giảm chói mắt khi treo trên bàn ăn hoặc quầy pha chế.",
+      "story": "Sản phẩm do cơ sở đan lát tại làng nghề Phú Vinh thực hiện theo đơn đặt hàng của Nếp Tre. Kết cấu hai lồng giúp che bóng đèn trực tiếp và phân tán ánh sáng đều xuống mặt bàn. Toàn bộ mối nan được mài nhẵn để tránh dăm xước khi lắp đặt.",
+      "artisan": "Xưởng đan hợp tác Phú Vinh",
       "village": "Làng nghề Phú Vinh, Hà Nội",
       "craftHours": 36,
-      "material": "Tre già hun mật ong & nan nứa sáng, phụ kiện đồng thau mờ",
-      "dimensions": "Ø 52 × C 48 cm",
+      "material": "Tre hun mật ong, nan nứa sáng, phụ kiện đui đồng",
+      "dimensions": "Đường kính 52 x cao 48 cm (dung sai thủ công +/- 1 cm)",
       "weight": "1.9 kg",
-      "care": "Lau nhẹ bằng khăn khô mềm. Có thể tháo lớp kén trong để vệ sinh định kỳ mỗi 6 tháng.",
+      "care": "Lau bụi định kỳ bằng khăn khô mềm. Có thể tháo lớp lồng trong để vệ sinh sau mỗi 6 tháng sử dụng.",
       "image": "assets/images/prod-den-anh-truc.jpg",
       "gallery": [
         "assets/images/prod-den-anh-truc.jpg",
@@ -119,29 +119,29 @@ window.TrucLam.DATA = {
       ],
       "finishes": ["hun-mat-ong", "hun-nau-tram", "tu-nhien"],
       "sizes": [
-        { "label": "Tiêu chuẩn (Ø 52cm)", "priceDelta": 0, "dimensions": "Ø 52 × C 48 cm" },
-        { "label": "Cỡ lớn (Ø 68cm)", "priceDelta": 950000, "dimensions": "Ø 68 × C 60 cm" }
+        { "label": "Tiêu chuẩn (Ø 52cm)", "priceDelta": 0, "dimensions": "Ø 52 x C 48 cm" },
+        { "label": "Cỡ lớn (Ø 68cm)", "priceDelta": 950000, "dimensions": "Ø 68 x C 60 cm" }
       ]
     },
     {
       "id": "den-ken-sang",
       "sku": "TL-DEN-03",
-      "name": "Đèn Bàn Điêu Khắc \"Kén Sáng\"",
+      "name": "Đèn bàn mini đan nan Kén Sáng",
       "category": "den-dieu-khac",
       "price": 2150000,
       "badge": null,
       "isFeatured": true,
       "rating": 4.8,
       "reviewCount": 27,
-      "shortDesc": "Dáng kén tằm thanh thoát đan từ nan tre vót mảnh như lụa, đặt trên vòng đế tre hun trầm tối giản cho góc đọc sách hoặc tab đầu giường.",
-      "story": "Để tạo ra độ xuyên sáng mịn màng như giấy dó, nghệ nhân phải chẻ nan tre mỏng chỉ 0.8mm rồi đan chéo theo đường xoắn đồng tâm. Khi bật đèn vào buổi tối, Kén Sáng tỏa ra vầng sáng dịu nhẹ giúp thư giãn thị giác.",
-      "artisan": "Nghệ nhân Lê Thị Thuận",
-      "village": "Làng nghề Bao La, Thừa Thiên Huế",
+      "shortDesc": "Đèn bàn kích thước gọn đặt góc đọc sách, đầu giường hoặc bàn lễ tân homestay, có công tắc chỉnh độ sáng và trọng lượng nhẹ dễ vận chuyển.",
+      "story": "Thuộc nhóm đồ trang trí gọn nhẹ mà Nếp Tre khảo sát từ hợp tác xã mây tre đan Bao La, Huế. Chụp đèn đan chéo từ nan tre vót mỏng, gắn cố định trên đế tre ép chắc chắn, kèm sẵn bóng LED công suất thấp để khách dùng ngay khi mở hộp.",
+      "artisan": "Hợp tác xã đan lát Bao La",
+      "village": "Làng nghề Bao La, Huế",
       "craftHours": 28,
-      "material": "Tre nứa vót mảnh, đế tre ép hun trầm, công tắc chiết áp chỉnh độ sáng",
-      "dimensions": "Ø 28 × C 38 cm",
+      "material": "Nan tre nứa vót mảnh, đế tre ép xử lý khô, công tắc chỉnh sáng",
+      "dimensions": "Đường kính 28 x cao 38 cm (dung sai thủ công +/- 0.5 cm)",
       "weight": "1.1 kg",
-      "care": "Đặt nơi khô ráo, tránh nước. Dùng bóng LED công suất tối đa 9W đi kèm theo sản phẩm.",
+      "care": "Đặt ở bề mặt khô ráo, tránh gần nguồn nước. Dùng bóng LED công suất tối đa 9W.",
       "image": "assets/images/prod-den-ken-sang.jpg",
       "gallery": [
         "assets/images/prod-den-ken-sang.jpg",
@@ -150,29 +150,29 @@ window.TrucLam.DATA = {
       ],
       "finishes": ["tu-nhien", "hun-mat-ong"],
       "sizes": [
-        { "label": "Bàn ngủ (C 38cm)", "priceDelta": 0, "dimensions": "Ø 28 × C 38 cm" },
-        { "label": "Sàn thấp (C 56cm)", "priceDelta": 850000, "dimensions": "Ø 36 × C 56 cm" }
+        { "label": "Bàn ngủ (C 38cm)", "priceDelta": 0, "dimensions": "Ø 28 x C 38 cm" },
+        { "label": "Sàn thấp (C 56cm)", "priceDelta": 850000, "dimensions": "Ø 36 x C 56 cm" }
       ]
     },
     {
       "id": "binh-luc-binh",
       "sku": "TL-BIN-01",
-      "name": "Bình Hoa Uốn Sóng \"Lục Bình Tre\"",
+      "name": "Bình hoa tre uốn Lục Bình",
       "category": "binh-tuong-tre",
       "price": 1680000,
       "badge": "Mới",
       "isFeatured": true,
       "rating": 4.9,
       "reviewCount": 16,
-      "shortDesc": "Phom bình uốn lượn mềm mại bằng kỹ thuật ép uốn tre thanh mảnh, tích hợp lõi thủy tinh tháo rời để cắm cả hoa tươi lẫn cành khô nghệ thuật.",
-      "story": "Lục Bình Tre là cuộc đối thoại giữa tính kỷ luật của tre ghép thanh và vẻ tự do của dòng nước. Lõi ống thủy tinh borosilicate giấu kín bên trong cho phép thay nước dễ dàng mà không làm ẩm thân tre.",
-      "artisan": "Nghệ nhân Phạm Quốc Bảo",
-      "village": "Làng nghề Xuân Lai, Bắc Ninh",
+      "shortDesc": "Bình hoa tre ghép uốn cong có lõi ống thủy tinh tháo rời, dùng cắm hoa tươi hoặc cành khô mà không làm ẩm thân tre.",
+      "story": "Sản phẩm nhập từ xưởng tre gần TP. Hồ Chí Minh để rút ngắn cước vận chuyển đầu vào và dễ kiểm mẫu trực tiếp. Lõi thủy tinh đặt gọn bên trong giúp khách thay nước nhanh, giữ cho vỏ tre luôn khô và hạn chế nấm mốc trong điều kiện khí hậu ẩm.",
+      "artisan": "Cơ sở thủ công Dĩ An",
+      "village": "Xưởng thủ công Dĩ An, Bình Dương",
       "craftHours": 22,
-      "material": "Tre ghép uốn nhiệt hoàn thiện dầu lanh hữu cơ, lõi thủy tinh tháo rời",
-      "dimensions": "Ø 19 × C 36 cm",
+      "material": "Tre ghép uốn nhiệt xử lý khô, lõi ống thủy tinh tháo rời",
+      "dimensions": "Đường kính 19 x cao 36 cm (dung sai thủ công +/- 0.5 cm)",
       "weight": "0.95 kg",
-      "care": "Tháo lõi thủy tinh riêng khi rửa nước. Thân tre chỉ lau bằng khăn khô hoặc dưỡng lại bằng sáp ong mỗi năm một lần.",
+      "care": "Nhấc lõi thủy tinh ra riêng khi rửa và thay nước. Lau thân tre bằng khăn khô, bảo quản nơi thoáng khí.",
       "image": "assets/images/prod-binh-luc-binh.jpg",
       "gallery": [
         "assets/images/prod-binh-luc-binh.jpg",
@@ -181,29 +181,29 @@ window.TrucLam.DATA = {
       ],
       "finishes": ["hun-mat-ong", "tu-nhien", "hun-nau-tram"],
       "sizes": [
-        { "label": "Cỡ vừa (C 36cm)", "priceDelta": 0, "dimensions": "Ø 19 × C 36 cm" },
-        { "label": "Cỡ cao (C 50cm)", "priceDelta": 520000, "dimensions": "Ø 23 × C 50 cm" }
+        { "label": "Cỡ vừa (C 36cm)", "priceDelta": 0, "dimensions": "Ø 19 x C 36 cm" },
+        { "label": "Cỡ cao (C 50cm)", "priceDelta": 520000, "dimensions": "Ø 23 x C 50 cm" }
       ]
     },
     {
       "id": "tuong-dong-chay",
       "sku": "TL-BIN-02",
-      "name": "Tác Phẩm Điêu Khắc Tre Xoắn \"Dòng Chảy\"",
+      "name": "Vật phẩm trưng bày tre uốn Dòng Chảy",
       "category": "binh-tuong-tre",
       "price": 5400000,
       "badge": "Giới hạn",
       "isFeatured": true,
       "rating": 5.0,
       "reviewCount": 11,
-      "shortDesc": "Tác phẩm điêu khắc để bàn mang hình khối dải Mobius uốn xoắn liên hoàn từ hai sắc tre hun tương phản, gắn trên đế đá phiến tự nhiên.",
-      "story": "Thuộc bộ sưu tập giới hạn 30 bản đánh số riêng của TRÚC LÂM Atelier. Nghệ nhân bậc thầy phải cân bằng lực căng của hơn 200 sợi nan tre mảnh để dải sóng tự đứng vững như đang chuyển động trong không trung — một điểm nhấn bảo tàng cho bàn console hoặc phòng làm việc.",
-      "artisan": "Nghệ nhân Ưu tú Nguyễn Văn Tĩnh",
+      "shortDesc": "Vật phẩm uốn xoắn từ hai sắc tre hun đặt trên đế đá phiến, dùng trưng bày trên kệ tủ, bàn làm việc hoặc làm quà tặng đối tác.",
+      "story": "Mẫu thuộc dòng quà tặng và trưng bày phân khúc cao cấp từ làng nghề Phú Vinh, Hà Nội. Các nan tre cật được uốn nhiệt đối xứng và cố định chặt vào đế đá phiến để đứng vững. Khi giao hàng, Nếp Tre chèn kín bốn góc bằng giấy tổ ong và quay video 15 đến 20 giây đối soát trước khi bàn giao đơn vị vận chuyển.",
+      "artisan": "Xưởng đan hợp tác Phú Vinh",
       "village": "Làng nghề Phú Vinh, Hà Nội",
       "craftHours": 72,
-      "material": "Nan tre cật hun hai sắc độ, đế đá phiến slate tự nhiên đánh mờ",
-      "dimensions": "D 46 × R 22 × C 44 cm",
+      "material": "Nan tre cật hun hai sắc độ, đế đá phiến tự nhiên",
+      "dimensions": "Dài 46 x rộng 22 x cao 44 cm (dung sai thủ công +/- 1 cm)",
       "weight": "3.6 kg",
-      "care": "Trưng bày trong nhà, tránh va đập mạnh. Dùng chổi lông mịn vệ sinh bụi theo chiều nan đan.",
+      "care": "Đặt trong nhà, tránh va đập mạnh và tránh tiếp xúc trực tiếp với nước. Phủi bụi theo chiều nan bằng chổi lông mềm.",
       "image": "assets/images/prod-tuong-dong-chay.jpg",
       "gallery": [
         "assets/images/prod-tuong-dong-chay.jpg",
@@ -212,29 +212,29 @@ window.TrucLam.DATA = {
       ],
       "finishes": ["hun-nau-tram", "hun-mat-ong"],
       "sizes": [
-        { "label": "Bản Gallery (C 44cm)", "priceDelta": 0, "dimensions": "D 46 × R 22 × C 44 cm" },
-        { "label": "Bản Đại sảnh (C 68cm)", "priceDelta": 2600000, "dimensions": "D 68 × R 30 × C 68 cm" }
+        { "label": "Cỡ để bàn (Cao 44 cm)", "priceDelta": 0, "dimensions": "Dài 46 x rộng 22 x cao 44 cm" },
+        { "label": "Cỡ trưng bày lớn (Cao 68 cm)", "priceDelta": 2600000, "dimensions": "Dài 68 x rộng 30 x cao 68 cm" }
       ]
     },
     {
       "id": "binh-dong-giao",
       "sku": "TL-BIN-03",
-      "name": "Cặp Bình Cao Nan Thưa \"Đông Giao\"",
+      "name": "Bộ hai bình tre nan dọc Đông Giao",
       "category": "binh-tuong-tre",
       "price": 2650000,
       "badge": null,
       "isFeatured": false,
       "rating": 4.8,
       "reviewCount": 14,
-      "shortDesc": "Bộ đôi bình đứng sàn tỉ lệ cao thanh nhã với kết cấu nan dọc thoáng khí, cổ bình thắt đai tre hun tạo điểm nhấn tối giản.",
-      "story": "Thiết kế theo cặp lệch chiều cao giúp người chơi decor dễ dàng bài trí nơi góc phòng khách, chiếu nghỉ cầu thang hay cạnh sofa mà không cần thêm phụ kiện cầu kỳ.",
-      "artisan": "Nghệ nhân Đỗ Văn Hùng",
-      "village": "Làng nghề Tăng Tiến, Bắc Giang",
+      "shortDesc": "Bộ hai bình nan dọc dáng cao dùng cắm cành khô hoặc đặt góc phòng khách, có thể xếp lồng khi đóng thùng để giảm cước thể tích.",
+      "story": "Sản phẩm khảo sát từ làng nghề Tăng Tiến, Bắc Ninh với kiểu đan nan dọc thoáng khí, cổ bình quấn mây chắc tay. Thiết kế hai kích cỡ khác nhau cho phép đặt gọn bình nhỏ trong bình lớn khi vận chuyển, giúp giảm rủi ro móp méo.",
+      "artisan": "Cơ sở mây tre Tăng Tiến",
+      "village": "Làng nghề Tăng Tiến, Bắc Ninh",
       "craftHours": 32,
-      "material": "Tre cật uốn dọc, dây mây buộc cổ bình thủ công",
-      "dimensions": "Bình lớn C 62cm · Bình nhỏ C 46cm",
+      "material": "Tre cật uốn dọc, dây mây quấn cổ bình",
+      "dimensions": "Bình lớn cao 62 cm, bình nhỏ cao 46 cm (dung sai +/- 1 cm)",
       "weight": "2.1 kg",
-      "care": "Phù hợp cắm cành khô, cỏ lau hoặc trưng bày độc lập. Lau bụi bằng khăn khô mềm.",
+      "care": "Chỉ dùng cắm cành khô, cỏ lau hoặc đặt trang trí. Không đổ nước trực tiếp vào bình. Lau bụi bằng khăn khô.",
       "image": "assets/images/prod-binh-dong-giao.jpg",
       "gallery": [
         "assets/images/prod-binh-dong-giao.jpg",
@@ -243,29 +243,29 @@ window.TrucLam.DATA = {
       ],
       "finishes": ["tu-nhien", "hun-mat-ong"],
       "sizes": [
-        { "label": "Bộ 2 bình (46 & 62cm)", "priceDelta": 0, "dimensions": "Ø 22×C 46cm & Ø 25×C 62cm" },
-        { "label": "Bộ 3 bình (46, 62 & 78cm)", "priceDelta": 1150000, "dimensions": "3 cỡ đồng bộ 46 / 62 / 78 cm" }
+        { "label": "Bộ 2 bình (46 và 62 cm)", "priceDelta": 0, "dimensions": "Đường kính 22 x cao 46 cm và 25 x 62 cm" },
+        { "label": "Bộ 3 bình (46, 62 và 78 cm)", "priceDelta": 1150000, "dimensions": "3 cỡ đồng bộ 46, 62 và 78 cm" }
       ]
     },
     {
       "id": "khay-tinh-tam",
       "sku": "TL-TRA-01",
-      "name": "Khay Trà Tre Hun Ghép Đá \"Tĩnh Tâm\"",
+      "name": "Khay trà tre hun ghép đá Tĩnh Tâm",
       "category": "khay-tra-ban-an",
       "price": 1450000,
       "badge": "Bán chạy",
       "isFeatured": true,
       "rating": 4.9,
       "reviewCount": 42,
-      "shortDesc": "Khung tre hun nâu trầm ghép mộng tinh chuẩn ôm lấy phiến đá bazan thoát nước ẩn, điểm xuyết tay cầm quấn mây thủ công chắc chắn.",
-      "story": "Được tạo ra cho những buổi thưởng trà chậm rãi, Tĩnh Tâm kết hợp sự ấm áp của tre hun khói với nét tĩnh tại của đá bazan đen mờ. Khay chứa nước âm bên dưới dễ dàng tháo rửa sau mỗi tuần trà.",
-      "artisan": "Nghệ nhân Hoàng Đình Nam",
-      "village": "Làng nghề Xuân Lai, Bắc Ninh",
+      "shortDesc": "Khay trà khung tre hun khói ghép mộng có phiến đá bazan thoát nước và khay hứng tháo rời, phù hợp bàn trà gia đình, quán trà và quà tặng.",
+      "story": "Thuộc nhóm đồ gia dụng bàn ăn và tiếp khách chủ lực của Nếp Tre, thu mua trực tiếp từ cơ sở đan lát tại Thái Mỹ, Củ Chi. Khung tre được xử lý nhiệt và phơi khô kỹ, không dùng hóa chất độc hại. Quai cầm quấn mây chặt giúp bưng bê chắc tay.",
+      "artisan": "Cơ sở đan lát Thái Mỹ",
+      "village": "Làng nghề Thái Mỹ, Củ Chi, TP. Hồ Chí Minh",
       "craftHours": 18,
-      "material": "Tre già hun khói ghép mộng, đá bazan tự nhiên, quai mây quấn tay",
-      "dimensions": "D 44 × R 26 × C 5.5 cm",
+      "material": "Tre hun khói ghép mộng, mặt đá bazan, quai mây quấn tay",
+      "dimensions": "Dài 44 x rộng 26 x cao 5.5 cm (dung sai thủ công +/- 0.5 cm)",
       "weight": "2.8 kg",
-      "care": "Rửa sạch mặt đá và lau khô khung tre sau khi dùng. Không ngâm cả khung tre trong nước.",
+      "care": "Rửa sạch phiến đá và khay hứng sau khi pha trà, lau khô ngay khung tre bằng khăn mềm. Không ngâm cả khay trong nước.",
       "image": "assets/images/prod-khay-tinh-tam.jpg",
       "gallery": [
         "assets/images/prod-khay-tinh-tam.jpg",
@@ -274,29 +274,29 @@ window.TrucLam.DATA = {
       ],
       "finishes": ["hun-nau-tram", "hun-mat-ong"],
       "sizes": [
-        { "label": "Tiêu chuẩn (44 × 26cm)", "priceDelta": 0, "dimensions": "D 44 × R 26 × C 5.5 cm" },
-        { "label": "Bàn trà lớn (58 × 32cm)", "priceDelta": 480000, "dimensions": "D 58 × R 32 × C 6 cm" }
+        { "label": "Tiêu chuẩn (44 × 26cm)", "priceDelta": 0, "dimensions": "D 44 x R 26 x C 5.5 cm" },
+        { "label": "Bàn trà lớn (58 × 32cm)", "priceDelta": 480000, "dimensions": "D 58 x R 32 x C 6 cm" }
       ]
     },
     {
       "id": "bat-hoang-hon",
       "sku": "TL-TRA-02",
-      "name": "Bộ Đĩa & Bát Tre Sơn Mài \"Hoàng Hôn\"",
+      "name": "Bộ đĩa và bát tre sơn mài Hoàng Hôn",
       "category": "khay-tra-ban-an",
       "price": 1890000,
       "badge": null,
       "isFeatured": false,
       "rating": 4.9,
       "reviewCount": 23,
-      "shortDesc": "Bộ 3 món (1 đĩa lớn & 2 bát nghệ thuật) cuốn từ sợi tre mảnh và phủ 12 lớp sơn mài thủ công sắc đất nung ánh đồng sang trọng.",
-      "story": "Kết hợp tinh hoa hai làng nghề: cốt tre cuốn chặt tại Phú Vinh và kỹ thuật mài son, thếp ánh đồng tại Hạ Thái. Bề mặt sơn mài đạt chuẩn an toàn thực phẩm khô, vừa làm bát đựng trái cây vừa là điểm nhấn trung tâm bàn ăn.",
-      "artisan": "Nghệ nhân Vũ Thị Lan",
-      "village": "Làng nghề Hạ Thái & Phú Vinh, Hà Nội",
+      "shortDesc": "Bộ 3 món gồm 1 đĩa lớn và 2 bát cốt tre cuốn phủ sơn mài mờ, dùng đựng trái cây, bánh kẹo khô trên bàn ăn hoặc làm bộ quà tặng xanh.",
+      "story": "Nếp Tre kiểm tra hồ sơ vật liệu và lớp phủ bề mặt từ xưởng sản xuất trước khi nhập lô nhằm đáp ứng yêu cầu an toàn cho vật dụng đựng thực phẩm khô. Các món xếp lồng gọn trong một thùng bìa cứng 3 lớp kèm giấy hút ẩm và thiệp hướng dẫn bảo quản.",
+      "artisan": "Xưởng đan hợp tác Phú Vinh",
+      "village": "Làng nghề Phú Vinh, Hà Nội",
       "craftHours": 30,
-      "material": "Cốt tre cuốn thủ công, sơn ta tự nhiên phủ mờ an toàn thực phẩm khô",
-      "dimensions": "Đĩa Ø 32cm · Bát Ø 22cm & Ø 16cm",
+      "material": "Cốt tre cuốn thủ công, lớp sơn mài mờ dùng cho thực phẩm khô",
+      "dimensions": "Đĩa đường kính 32 cm, 2 bát 22 cm và 16 cm",
       "weight": "1.3 kg",
-      "care": "Lau bằng khăn ẩm mềm, lau khô ngay. Không dùng trong máy rửa chén hoặc lò vi sóng.",
+      "care": "Lau bằng khăn ẩm vắt kiệt rồi lau khô ngay. Không dùng đựng món nước nóng lâu, không cho vào máy rửa chén hoặc lò vi sóng.",
       "image": "assets/images/prod-bat-hoang-hon.jpg",
       "gallery": [
         "assets/images/prod-bat-hoang-hon.jpg",
@@ -305,29 +305,29 @@ window.TrucLam.DATA = {
       ],
       "finishes": ["phoi-son-mai", "hun-nau-tram"],
       "sizes": [
-        { "label": "Bộ 3 món tiêu chuẩn", "priceDelta": 0, "dimensions": "Ø 32cm, Ø 22cm & Ø 16cm" },
-        { "label": "Bộ 5 món tiệc trà", "priceDelta": 920000, "dimensions": "1 Đĩa Ø 36cm + 4 Bát đồng bộ" }
+        { "label": "Bộ 3 món tiêu chuẩn", "priceDelta": 0, "dimensions": "Đường kính 32 cm, 22 cm và 16 cm" },
+        { "label": "Bộ 5 món tiếp khách", "priceDelta": 920000, "dimensions": "1 đĩa 36 cm và 4 bát đồng bộ" }
       ]
     },
     {
       "id": "dia-nhat-nguyet",
       "sku": "TL-TRH-01",
-      "name": "Bộ 5 Đĩa Tre Đan Tường \"Nhật Nguyệt\"",
+      "name": "Bộ 5 đĩa tre đan treo tường Nhật Nguyệt",
       "category": "tranh-decor-tuong",
       "price": 2950000,
       "badge": "Bán chạy",
       "isFeatured": true,
       "rating": 4.9,
       "reviewCount": 31,
-      "shortDesc": "Tổ hợp 5 đĩa tre đan họa tiết tia mặt trời, xoắn ốc và hoa thị với 3 sắc độ tre tự nhiên, kèm sẵn móc treo ẩn và bản đồ bố cục gợi ý.",
-      "story": "Mỗi chiếc đĩa trong bộ Nhật Nguyệt là một họa tiết đan cổ truyền khác nhau, khi sắp đặt chung trên nền tường vôi hoặc tường sơn trơn tạo nên một tổng thể hài hòa giữa hình học đương đại và hơi thở thủ công bản địa.",
-      "artisan": "Tập thể nghệ nhân Xưởng Phú Vinh",
-      "village": "Làng nghề Phú Vinh, Hà Nội",
+      "shortDesc": "Bộ 5 đĩa tre đan họa tiết hình học với 3 sắc tre tự nhiên và hun khói, gắn sẵn móc treo phía sau, xếp chồng phẳng gọn khi giao hàng.",
+      "story": "Sản phẩm thu mua từ cơ sở mây tre đan Long Thành Trung, Tây Ninh. Vì 5 chiếc đĩa xếp chồng phẳng trong một hộp, chi phí cước thể tích được giảm đáng kể và hạn chế móp méo khi giao liên tỉnh. Bộ sản phẩm phù hợp treo mảng tường phòng khách chung cư, quán cà phê hoặc homestay.",
+      "artisan": "Cơ sở mây tre Long Thành Trung",
+      "village": "Làng nghề Long Thành Trung, Tây Ninh",
       "craftHours": 40,
-      "material": "Tre già & mây rừng tự nhiên, nhuộm màu vỏ cây và hun khói tự nhiên",
-      "dimensions": "5 đĩa đường kính từ Ø 28cm đến Ø 55cm",
+      "material": "Tre già và mây tự nhiên xử lý sấy khô, móc dây đay gắn sẵn",
+      "dimensions": "5 đĩa đường kính từ 28 cm đến 55 cm (dung sai +/- 1 cm)",
       "weight": "2.2 kg",
-      "care": "Treo nơi khô ráo, tránh tường bị thấm ẩm. Đã có sẵn móc dây đay chắc chắn phía sau từng đĩa.",
+      "care": "Treo trên tường khô ráo, tránh tường bị thấm nước. Phủi bụi định kỳ bằng chổi mềm.",
       "image": "assets/images/prod-dia-nhat-nguyet.jpg",
       "gallery": [
         "assets/images/prod-dia-nhat-nguyet.jpg",
@@ -336,29 +336,29 @@ window.TrucLam.DATA = {
       ],
       "finishes": ["hun-mat-ong", "tu-nhien", "hun-nau-tram"],
       "sizes": [
-        { "label": "Bộ 5 đĩa (Phủ mảng 1.5m)", "priceDelta": 0, "dimensions": "Ø 28, 34, 38, 46, 55 cm" },
-        { "label": "Bộ 7 đĩa (Phủ mảng 2.2m)", "priceDelta": 1100000, "dimensions": "7 đĩa Ø 24cm – Ø 62cm" }
+        { "label": "Bộ 5 đĩa (phủ mảng 1.5 m)", "priceDelta": 0, "dimensions": "Đường kính 28, 34, 38, 46, 55 cm" },
+        { "label": "Bộ 7 đĩa (phủ mảng 2.2 m)", "priceDelta": 1100000, "dimensions": "7 đĩa đường kính 24 cm đến 62 cm" }
       ]
     },
     {
       "id": "tranh-song-lua",
       "sku": "TL-TRH-02",
-      "name": "Khung Tranh Đan Nổi 3D \"Sóng Lúa\"",
+      "name": "Khung tranh nan tre xếp lớp Sóng Lúa",
       "category": "tranh-decor-tuong",
       "price": 3800000,
       "badge": "Giới hạn",
       "isFeatured": false,
       "rating": 5.0,
       "reviewCount": 9,
-      "shortDesc": "Tranh phù điêu nan tre xếp tầng tạo gợn sóng 3D sống động theo từng góc ánh sáng, đóng khung hộp gỗ tre ép soi chỉ mảnh sang trọng.",
-      "story": "Lấy cảm hứng từ ruộng bậc thang mùa lúa chín, hơn 450 thanh nan tre được cắt vát, uốn cong và đan cài nổi khối sâu tới 5cm. Ánh sáng đèn rọi tranh chiếu xiên sẽ làm nổi bật chiều sâu điêu khắc đầy mê hoặc.",
-      "artisan": "Nghệ nhân Nguyễn Hữu Thắng",
-      "village": "Làng nghề Bao La, Thừa Thiên Huế",
+      "shortDesc": "Tranh treo tường ghép nhiều lớp nan tre uốn cong trong khung hộp tre ép, độ sâu 6 cm, phù hợp treo sảnh tiếp khách hoặc văn phòng.",
+      "story": "Sản phẩm đặt làm theo lô nhỏ từ hợp tác xã Bao La, Huế. Các thanh nan tre được cắt vát, xử lý chống ẩm và cố định chắc chắn vào khung hộp tre ép. Mỗi đơn tranh được chèn góc xốp giấy tổ ong và kiểm tra kỹ bề mặt trước khi xuất kho.",
+      "artisan": "Hợp tác xã đan lát Bao La",
+      "village": "Làng nghề Bao La, Huế",
       "craftHours": 56,
-      "material": "Nan tre cật xếp tầng 3D, khung shadowbox tre ép màu óc chó trầm",
-      "dimensions": "D 90 × C 65 × Sâu 6 cm",
+      "material": "Nan tre cật xếp lớp, khung hộp tre ép hoàn thiện màu nâu trầm",
+      "dimensions": "Dài 90 x cao 65 x sâu 6 cm (dung sai thủ công +/- 1 cm)",
       "weight": "4.5 kg",
-      "care": "Phủi bụi bằng chổi lông mềm. Khuyên chiếu đèn spotlight ánh sáng ấm góc 30° từ trên xuống.",
+      "care": "Treo nơi thoáng mát, tránh ánh nắng trực tiếp. Phủi bụi bằng cọ mềm hoặc máy hút bụi đầu chổi ở mức nhẹ.",
       "image": "assets/images/prod-tranh-song-lua.jpg",
       "gallery": [
         "assets/images/prod-tranh-song-lua.jpg",
@@ -367,29 +367,29 @@ window.TrucLam.DATA = {
       ],
       "finishes": ["hun-mat-ong", "hun-nau-tram", "tu-nhien"],
       "sizes": [
-        { "label": "Khổ vừa (90 × 65cm)", "priceDelta": 0, "dimensions": "D 90 × C 65 × Sâu 6 cm" },
-        { "label": "Khổ lớn (130 × 90cm)", "priceDelta": 1800000, "dimensions": "D 130 × C 90 × Sâu 7 cm" }
+        { "label": "Khổ vừa (90 x 65 cm)", "priceDelta": 0, "dimensions": "Dài 90 x cao 65 x sâu 6 cm" },
+        { "label": "Khổ lớn (130 x 90 cm)", "priceDelta": 1800000, "dimensions": "Dài 130 x cao 90 x sâu 7 cm" }
       ]
     },
     {
       "id": "don-phu-vinh",
       "sku": "TL-NOI-01",
-      "name": "Đôn Ngồi Đan Mắt Cáo \"Phú Vinh\"",
+      "name": "Đôn tre đan mắt cáo Phú Vinh",
       "category": "gio-don-noi-that",
       "price": 3200000,
       "badge": null,
       "isFeatured": true,
       "rating": 4.9,
       "reviewCount": 22,
-      "shortDesc": "Đôn nội thất dáng đồng hồ cát đan lục giác mắt cáo dày dặn, mặt ngồi tre ép uốn lõm công thái học chịu tải lên tới 120kg.",
-      "story": "Vừa là ghế đôn phụ bên bàn trà, vừa là chiếc bàn cạnh giường hay góc thay giày thanh lịch. Kết cấu lõi tre đặc bên trong lớp đan mắt cáo giúp chiếc đôn nhẹ nhàng dễ di chuyển nhưng vững chãi vượt thời gian.",
-      "artisan": "Nghệ nhân Nguyễn Văn Tĩnh",
+      "shortDesc": "Đôn ngồi cỡ gọn đan lục giác mắt cáo, khung lõi tre chịu tải đến 120 kg, dùng làm ghế phụ bàn trà, kệ cạnh giường hoặc góc mang giày.",
+      "story": "Thuộc nhóm đôn nhỏ gọn có thể vận chuyển bằng xe máy trong nội thành TP. Hồ Chí Minh, sản xuất tại làng nghề Phú Vinh. Khung lõi tre già chịu lực tốt, bề mặt mặt ngồi tre ép được chà nhẵn và xử lý khô trước khi giao.",
+      "artisan": "Xưởng đan hợp tác Phú Vinh",
       "village": "Làng nghề Phú Vinh, Hà Nội",
       "craftHours": 38,
-      "material": "Khung tre già chịu lực, thân đan lục giác mắt cáo, mặt tre ép phủ dầu tự nhiên",
-      "dimensions": "Ø 38 × C 45 cm",
+      "material": "Khung tre chịu lực, thân đan mắt cáo, mặt ngồi tre ép",
+      "dimensions": "Đường kính 38 x cao 45 cm (dung sai thủ công +/- 1 cm)",
       "weight": "4.2 kg",
-      "care": "Lau bằng khăn ẩm vắt kiệt rồi lau khô. Tránh phơi mưa nắng ngoài trời không có mái che.",
+      "care": "Lau bằng khăn ẩm vắt kiệt rồi lau khô. Đặt trong nhà hoặc khu vực có mái che, tránh để ngoài mưa.",
       "image": "assets/images/prod-don-phu-vinh.jpg",
       "gallery": [
         "assets/images/prod-don-phu-vinh.jpg",
@@ -398,29 +398,29 @@ window.TrucLam.DATA = {
       ],
       "finishes": ["hun-mat-ong", "hun-nau-tram", "tu-nhien"],
       "sizes": [
-        { "label": "Đôn tiêu chuẩn (C 45cm)", "priceDelta": 0, "dimensions": "Ø 38 × C 45 cm" },
-        { "label": "Đôn thấp bàn trà (C 36cm)", "priceDelta": 0, "dimensions": "Ø 42 × C 36 cm" }
+        { "label": "Đôn tiêu chuẩn (Cao 45 cm)", "priceDelta": 0, "dimensions": "Đường kính 38 x cao 45 cm" },
+        { "label": "Đôn thấp bàn trà (Cao 36 cm)", "priceDelta": 0, "dimensions": "Đường kính 42 x cao 36 cm" }
       ]
     },
     {
       "id": "gio-an-nhien",
       "sku": "TL-NOI-02",
-      "name": "Giỏ Đựng Chăn Gối Nan Dày \"An Nhiên\"",
+      "name": "Giỏ tre đan xếp lồng An Nhiên",
       "category": "gio-don-noi-that",
       "price": 1350000,
       "badge": null,
       "isFeatured": false,
       "rating": 4.8,
       "reviewCount": 29,
-      "shortDesc": "Giỏ tròn phom bầu mềm mại đan nan dày dặn, miệng giỏ bện thừng đôi chắc tay, lý tưởng để đựng chăn linen, tạp chí hoặc chậu cây nội thất.",
-      "story": "An Nhiên mang vẻ đẹp mộc mạc nhưng được hoàn thiện tỉ mỉ ở từng đầu nan giấu kín để không làm xước vải linen hay len mỏng. Một món đồ hữu dụng giúp không gian phòng khách luôn gọn gàng và ấm cúng.",
-      "artisan": "Nghệ nhân Lê Thị Thuận",
-      "village": "Làng nghề Tăng Tiến, Bắc Giang",
+      "shortDesc": "Giỏ đan nan dày miệng bện đôi, đầu nan giấu kín không gây xước vải, dùng đựng chăn mỏng, tạp chí hoặc bọc chậu cây trong căn hộ.",
+      "story": "Sản phẩm chủ lực trong danh mục thử nghiệm gần TP. Hồ Chí Minh của Nếp Tre, nhập trực tiếp từ cơ sở đan lát Thái Mỹ, Củ Chi. Giỏ có trọng lượng nhẹ, xếp lồng nhiều cỡ vào nhau khi lưu kho và đóng gói kèm gói hút ẩm chống mốc.",
+      "artisan": "Cơ sở đan lát Thái Mỹ",
+      "village": "Làng nghề Thái Mỹ, Củ Chi, TP. Hồ Chí Minh",
       "craftHours": 16,
-      "material": "Nan tre dày tuyển chọn & viền mây bện đôi, xử lý nhẵn bề mặt",
-      "dimensions": "Ø 42 × C 38 cm",
+      "material": "Nan tre dày tuyển chọn, viền mây bện đôi, xử lý nhẵn dăm",
+      "dimensions": "Đường kính 42 x cao 38 cm (dung sai thủ công +/- 1 cm)",
       "weight": "1.6 kg",
-      "care": "Giữ khô thoáng, dùng khăn khô lau bụi. Nếu đặt chậu cây, vui lòng lót đĩa hứng nước bên trong.",
+      "care": "Đặt nơi khô thoáng, lau bụi bằng khăn khô. Nếu dùng bọc chậu cây, cần đặt thêm đĩa hứng nước bên dưới chậu.",
       "image": "assets/images/prod-gio-an-nhien.jpg",
       "gallery": [
         "assets/images/prod-gio-an-nhien.jpg",
@@ -429,8 +429,8 @@ window.TrucLam.DATA = {
       ],
       "finishes": ["tu-nhien", "hun-mat-ong"],
       "sizes": [
-        { "label": "Cỡ vừa (Ø 42cm)", "priceDelta": 0, "dimensions": "Ø 42 × C 38 cm" },
-        { "label": "Cỡ đại (Ø 52cm)", "priceDelta": 350000, "dimensions": "Ø 52 × C 45 cm" }
+        { "label": "Cỡ vừa (Đường kính 42 cm)", "priceDelta": 0, "dimensions": "Đường kính 42 x cao 38 cm" },
+        { "label": "Cỡ lớn (Đường kính 52 cm)", "priceDelta": 350000, "dimensions": "Đường kính 52 x cao 45 cm" }
       ]
     }
   ],
@@ -465,10 +465,15 @@ window.TrucLam.DATA = {
     }
   ],
   "VOUCHERS": {
+    "NEPTRE10": {
+      "type": "percent",
+      "value": 10,
+      "label": "Giảm 10% giá trị sản phẩm"
+    },
     "TRUCLAM10": {
       "type": "percent",
       "value": 10,
-      "label": "Giảm 10% giá trị tác phẩm"
+      "label": "Giảm 10% giá trị sản phẩm"
     },
     "FREESHIP": {
       "type": "freeship",
@@ -477,22 +482,22 @@ window.TrucLam.DATA = {
   },
   "TESTIMONIALS": [
     {
-      "quote": "Chiếc đèn Vân Mây khi bật lên vào buổi tối tạo ra những đường bóng nan tre đẹp đến lặng người. Khách hàng của tôi đã hủy phương án đèn Ý nhập khẩu ngay khi thấy mẫu thật từ TRÚC LÂM.",
-      "author": "KTS. Trần Bảo Minh",
-      "role": "Giám đốc sáng tạo, Mộc & Ánh Studio",
+      "quote": "Cần đồ tre nứa gọn nhẹ để thay đồ nhựa trong căn hộ, ghi rõ kích thước thực tế, đã kiểm tra chống ẩm mốc và giao hàng còn nguyên vẹn.",
+      "author": "Người trẻ sống xanh và thích trang trí tối giản",
+      "role": "Nhóm khách hàng 01",
       "location": "TP. Hồ Chí Minh"
     },
     {
-      "quote": "Chúng tôi đặt trọn bộ đĩa tường Nhật Nguyệt và 12 đôn Phú Vinh cho khu villa hướng biển. Độ hoàn thiện từng mối nối nan tre cực kỳ chỉn chu, đóng kiện gỗ giao vào Hội An nguyên vẹn tuyệt đối.",
-      "author": "Nguyễn Thảo Vy",
-      "role": "Chủ đầu tư An Nhiên Boutique Resort",
-      "location": "Hội An, Quảng Nam"
+      "quote": "Cần khay trà, rổ đan, đèn tre đồng bộ mẫu mã cho không gian phục vụ khách, có báo giá rõ, hóa đơn chứng từ hợp lệ và tiến độ giao đúng hẹn.",
+      "author": "Chủ quán cà phê, homestay và nhà hàng phong cách mộc",
+      "role": "Nhóm khách hàng 02",
+      "location": "TP. Hồ Chí Minh và các tỉnh"
     },
     {
-      "quote": "Bình Lục Bình Tre và khay trà Tĩnh Tâm mang lại cảm giác rất tĩnh tại cho phòng khách nhà mình. Càng ngắm gần càng thấy rõ tâm huyết của nghệ nhân trong từng sợi tre hun.",
-      "author": "Lê Hoàng Anh",
-      "role": "Sưu tầm đồ thủ công & Gia chủ",
-      "location": "Tây Hồ, Hà Nội"
+      "quote": "Cần bộ quà tặng xanh đóng gói chỉn chu, ghi rõ xuất xứ làng nghề Việt Nam và kèm thiệp giới thiệu quy trình đan lát thủ công.",
+      "author": "Khách mua quà tặng doanh nghiệp và cá nhân",
+      "role": "Nhóm khách hàng 03",
+      "location": "Toàn quốc"
     }
   ]
 };

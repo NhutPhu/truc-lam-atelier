@@ -230,7 +230,7 @@
           '.png?amount=10000&addInfo=TEST-TRUCLAM&accountName=' + encodeURIComponent(accName);
       }
       if (cap) {
-        cap.textContent = bankId + ' · ' + (accNo || '—') + (accName ? ' · ' + accName : '');
+        cap.textContent = bankId + ' · ' + (accNo || '-') + (accName ? ' · ' + accName : '');
       }
     }
 

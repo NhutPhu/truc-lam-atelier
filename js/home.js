@@ -146,19 +146,19 @@
       });
     }
 
-    // 4. Render Testimonials
+    // 4. Render 3 target customer segments from Table 3.1 (no fabricated quotes or stars)
     const testEl = document.getElementById('testimonials-grid');
     if (testEl) {
       testEl.innerHTML = DATA.TESTIMONIALS.map(function (t) {
         return (
           '<article class="testimonial-card">' +
             '<div>' +
-              '<div class="testimonial-card__stars" aria-label="Đánh giá 5 trên 5 sao">★★★★★</div>' +
-              '<p class="testimonial-card__quote" style="margin-top:0.85rem;">“' + Store.escapeHTML(t.quote) + '”</p>' +
+              '<div class="eyebrow" style="margin-bottom:0.65rem;">' + Store.escapeHTML(t.role) + '</div>' +
+              '<p class="testimonial-card__quote" style="font-style:normal;font-size:var(--text-base);">' + Store.escapeHTML(t.quote) + '</p>' +
             '</div>' +
             '<div>' +
               '<div class="testimonial-card__author">' + Store.escapeHTML(t.author) + '</div>' +
-              '<div class="testimonial-card__role">' + Store.escapeHTML(t.role) + ' · ' + Store.escapeHTML(t.location) + '</div>' +
+              '<div class="testimonial-card__role">' + Store.escapeHTML(t.location) + '</div>' +
             '</div>' +
           '</article>'
         );

@@ -28,7 +28,7 @@ def test_schema_creates_all_six_tables_and_seed_is_idempotent(tmp_path):
         first = seed_database(db)
         assert db.query(Category).count() == 5
         assert db.query(Product).count() == 12
-        assert db.query(Voucher).count() == 2
+        assert db.query(Voucher).count() == 3
         assert db.query(Order).count() == 3
         assert first["products"] == 12
 
@@ -42,5 +42,5 @@ def test_schema_creates_all_six_tables_and_seed_is_idempotent(tmp_path):
         seed_database(db)
         assert db.query(Category).count() == 5
         assert db.query(Product).count() == 12
-        assert db.query(Voucher).count() == 2
+        assert db.query(Voucher).count() == 3
         assert db.query(Order).count() == 3

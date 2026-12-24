@@ -97,4 +97,4 @@ def test_static_frontend_root_serves_index_html(chat_env):
     client, _ = chat_env
     res = client.get("/")
     assert res.status_code == 200
-    assert "TRÚC LÂM" in res.text
+    assert "Nếp Tre" in res.text

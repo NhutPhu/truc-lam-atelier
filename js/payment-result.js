@@ -54,9 +54,9 @@
         '<div class="confirmation-card">' +
           '<div class="confirmation-card__icon">' + UI.ICONS.check + '</div>' +
           '<span class="eyebrow" style="justify-content:center;">Thanh toán VNPay thành công</span>' +
-          '<h1 style="font-size:2.1rem;margin-top:0.65rem;">Đơn hàng đã được xác nhận & thanh toán</h1>' +
+          '<h1 style="font-size:2.1rem;margin-top:0.65rem;">Đơn hàng đã được xác nhận thanh toán</h1>' +
           '<div class="confirmation-card__code">Mã đơn hàng: ' + Store.escapeHTML(code) + '</div>' +
-          '<p class="muted" style="max-width:54ch;margin:0 auto 1.5rem;font-size:var(--text-sm);">Email xác nhận thanh toán và hóa đơn chi tiết đã được gửi tự động tới hộp thư của bạn. Xưởng Phú Vinh đã chuyển đơn sang bước chuẩn bị & đóng kiện.</p>' +
+          '<p class="muted" style="max-width:56ch;margin:0 auto 1.5rem;font-size:var(--text-sm);">Email xác nhận thanh toán và chi tiết đơn hàng đã được gửi tới hộp thư của bạn. Nếp Tre đã chuyển đơn sang bước kiểm tra chống ẩm mốc và đóng gói 3 lớp. Đơn giao thành công qua hạn đổi trả 7 ngày sẽ được trích 2% doanh thu vào Quỹ Đồng Hành Nếp Tre.</p>' +
           '<dl class="confirmation-details">' +
             '<div><dt>Mã giao dịch VNPay</dt><dd><strong>' + Store.escapeHTML(order.payment_ref || 'Đã xác thực HMAC-SHA512') + '</strong></dd></div>' +
             '<div><dt>Trạng thái đơn</dt><dd>' + Store.escapeHTML(order.status_label) + '</dd></div>' +

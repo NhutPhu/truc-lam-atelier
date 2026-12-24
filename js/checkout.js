@@ -284,8 +284,8 @@
         card: 'Thẻ quốc tế'
       };
       const shippingLabels = {
-        standard: 'Giao hàng tiêu chuẩn toàn quốc',
-        crate: 'Đóng kiện gỗ bảo vệ chuyên dụng'
+        standard: 'Giao tiêu chuẩn, đóng gói 3 lớp',
+        crate: 'Đóng gói gia cố bảo vệ'
       };
 
       const vietqrBlock = order.vietqr
@@ -302,23 +302,23 @@
 
       confirmEl.innerHTML =
         '<div class="confirmation-card__icon">' + UI.ICONS.check + '</div>' +
-        '<span class="eyebrow" style="justify-content:center;">Đặt tác phẩm thành công</span>' +
-        '<h2 style="margin-top:0.65rem;">Cảm ơn ' + Store.escapeHTML(order.customer.name) + ' đã đồng hành cùng TRÚC LÂM</h2>' +
+        '<span class="eyebrow" style="justify-content:center;">Đặt hàng thành công</span>' +
+        '<h2 style="margin-top:0.65rem;">Cảm ơn ' + Store.escapeHTML(order.customer.name) + ' đã đặt hàng tại Nếp Tre</h2>' +
         '<div class="confirmation-card__code">Mã đơn hàng: ' + Store.escapeHTML(order.orderCode) + '</div>' +
-        '<p class="muted" style="max-width:54ch;margin:0 auto 1.5rem;font-size:var(--text-sm);">Thông tin chi tiết đơn hàng đang được gửi tới email <strong>' + Store.escapeHTML(order.customer.email) + '</strong>.</p>' +
+        '<p class="muted" style="max-width:56ch;margin:0 auto 1.5rem;font-size:var(--text-sm);">Thông tin chi tiết đơn hàng đang được gửi tới email ' + Store.escapeHTML(order.customer.email) + '. Đơn giao thành công qua hạn đổi trả 7 ngày sẽ được trích 2% doanh thu vào Quỹ Đồng Hành Nếp Tre.</p>' +
         vietqrBlock +
         '<dl class="confirmation-details">' +
           '<div><dt>Người nhận</dt><dd>' + Store.escapeHTML(order.customer.name) + ' · ' + Store.escapeHTML(order.customer.phone) + '</dd></div>' +
           '<div><dt>Địa chỉ giao hàng</dt><dd>' + Store.escapeHTML(order.customer.address + ', ' + order.customer.city) + '</dd></div>' +
           '<div><dt>Vận chuyển</dt><dd>' + Store.escapeHTML(shippingLabels[order.shipping] || '') + '</dd></div>' +
           '<div><dt>Thanh toán</dt><dd>' + Store.escapeHTML(paymentLabels[order.payment] || '') + '</dd></div>' +
-          '<div><dt>Số lượng tác phẩm</dt><dd>' + order.items.reduce(function (s, i) { return s + i.qty; }, 0) + ' tác phẩm</dd></div>' +
+          '<div><dt>Số lượng sản phẩm</dt><dd>' + order.items.reduce(function (s, i) { return s + i.qty; }, 0) + ' sản phẩm</dd></div>' +
           '<div><dt>Tổng thanh toán</dt><dd class="price" style="font-weight:600;color:var(--accent-primary);">' + Store.formatVND(order.totals.total) + '</dd></div>' +
         '</dl>' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.85rem;">' +
           '<a href="track.html?code=' + encodeURIComponent(order.orderCode) + '" class="btn btn-accent">Tra cứu trạng thái đơn</a>' +
           '<a href="index.html" class="btn btn-primary">Quay về Trang chủ</a>' +
-          '<a href="shop.html" class="btn btn-secondary">Tiếp tục thưởng lãm</a>' +
+          '<a href="shop.html" class="btn btn-secondary">Xem thêm sản phẩm</a>' +
         '</div>';
 
       if (mainEl) mainEl.style.display = 'none';

@@ -11,14 +11,14 @@
 
     const STEPS = [
       { key: 'pending', label: 'Chờ xác nhận' },
-      { key: 'crafting', label: 'Chuẩn bị & đóng kiện' },
-      { key: 'shipping', label: 'Đang vận chuyển' },
+      { key: 'crafting', label: 'Kiểm hàng và đóng gói 3 lớp' },
+      { key: 'shipping', label: 'Đang giao hàng' },
       { key: 'completed', label: 'Hoàn tất' }
     ];
 
     const SHIPPING_LABELS = {
-      standard: 'Giao hàng tiêu chuẩn toàn quốc',
-      crate: 'Đóng kiện gỗ bảo vệ chuyên dụng'
+      standard: 'Giao tiêu chuẩn, đóng gói 3 lớp',
+      crate: 'Đóng gói gia cố bảo vệ'
     };
 
     const PAYMENT_LABELS = {
@@ -46,7 +46,7 @@
       const currentIdx = STEPS.findIndex(function (s) { return s.key === order.status; });
 
       const timelineHTML = isCancelled
-        ? '<div class="track-cancelled-banner">Đơn hàng này đã bị hủy. Tồn kho tác phẩm đã được hoàn trả về xưởng.</div>'
+        ? '<div class="track-cancelled-banner">Đơn hàng này đã bị hủy. Số lượng tồn kho đã được hoàn lại vào kho Nếp Tre.</div>'
         : '<div class="track-timeline" aria-label="Tiến độ xử lý đơn hàng">' +
             STEPS.map(function (step, idx) {
               const cls = idx < currentIdx ? ' is-done' : (idx === currentIdx ? ' is-current' : '');
@@ -110,7 +110,7 @@
             '<div><dt>Vận chuyển</dt><dd>' + Store.escapeHTML(SHIPPING_LABELS[order.shipping_method] || order.shipping_method) + '</dd></div>' +
             '<div><dt>Thanh toán</dt><dd>' + Store.escapeHTML(PAYMENT_LABELS[order.payment_method] || order.payment_method) + '</dd></div>' +
           '</dl>' +
-          '<h3 style="font-size:1.35rem;margin-bottom:0.85rem;">Danh sách tác phẩm</h3>' +
+          '<h3 style="font-size:1.35rem;margin-bottom:0.85rem;">Danh sách sản phẩm</h3>' +
           '<div class="summary-items" style="max-height:none;">' + itemsHTML + '</div>' +
           '<div class="summary-totals">' +
             '<div class="summary-row"><span>Tạm tính</span><span class="price">' + Store.formatVND(order.totals.subtotal) + '</span></div>' +
@@ -119,7 +119,7 @@
               : '') +
             '<div class="summary-row"><span>Vận chuyển tiêu chuẩn</span><span class="price">' + (order.totals.standard_fee === 0 ? 'Miễn phí' : Store.formatVND(order.totals.standard_fee)) + '</span></div>' +
             (order.totals.crate_fee > 0
-              ? '<div class="summary-row"><span>Đóng kiện gỗ bảo vệ</span><span class="price">' + Store.formatVND(order.totals.crate_fee) + '</span></div>'
+              ? '<div class="summary-row"><span>Đóng gói gia cố bảo vệ</span><span class="price">' + Store.formatVND(order.totals.crate_fee) + '</span></div>'
               : '') +
             '<div class="summary-row summary-row--total"><span>Tổng thanh toán</span><span class="price">' + Store.formatVND(order.totals.total) + '</span></div>' +
           '</div>' +

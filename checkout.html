@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Thanh Toán Đơn Hàng — TRÚC LÂM Atelier</title>
-  <meta name="description" content="Hoàn tất đơn đặt tác phẩm decor tre nứa thủ công tại TRÚC LÂM Atelier — hỗ trợ đóng kiện gỗ bảo vệ toàn quốc và nhiều phương thức thanh toán.">
+  <title>Thanh toán đơn hàng - Nếp Tre</title>
+  <meta name="description" content="Rà soát đơn hàng, chọn phương thức giao nhận đóng gói 3 lớp và thanh toán VNPay, VietQR hoặc COD tại Nếp Tre.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
@@ -23,12 +23,12 @@
         <nav class="breadcrumb" aria-label="Breadcrumb">
           <a href="index.html">Trang chủ</a>
           <span aria-hidden="true">/</span>
-          <a href="shop.html">Bộ sưu tập</a>
+          <a href="shop.html">Sản phẩm</a>
           <span aria-hidden="true">/</span>
           <span>Thanh toán</span>
         </nav>
-        <span class="eyebrow">Hoàn tất đơn đặt tác phẩm</span>
-        <h1 style="margin-top:0.65rem;font-size:var(--text-3xl);">Thanh toán & Vận chuyển</h1>
+        <span class="eyebrow">Rà soát và đặt hàng</span>
+        <h1 style="margin-top:0.65rem;font-size:var(--text-3xl);">Thanh toán và giao hàng</h1>
       </div>
     </section>
 
@@ -37,8 +37,8 @@
         <!-- Empty Cart State -->
         <div class="empty-state" id="checkout-empty" style="display:none;">
           <h2 style="font-size:2rem;">Giỏ hàng của bạn đang trống</h2>
-          <p class="muted" style="max-width:44ch;font-size:var(--text-sm);">Hãy chọn ít nhất một tác phẩm decor tre nứa thủ công trước khi tiến hành thanh toán.</p>
-          <a href="shop.html" class="btn btn-primary">Khám phá bộ sưu tập</a>
+          <p class="muted" style="max-width:44ch;font-size:var(--text-sm);">Hãy chọn ít nhất một sản phẩm tre nứa trước khi tiến hành thanh toán.</p>
+          <a href="shop.html" class="btn btn-primary">Xem danh mục sản phẩm</a>
         </div>
 
         <!-- 2-Column Checkout Form + Order Summary -->
@@ -69,7 +69,7 @@
                 <div class="field">
                   <label class="field__label" for="co-city">Tỉnh / Thành phố <span>*</span></label>
                   <select id="co-city" name="city" class="select" required>
-                    <option value="">— Chọn Tỉnh / Thành phố —</option>
+                    <option value="">Chọn Tỉnh / Thành phố</option>
                     <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
                     <option value="Hà Nội">Hà Nội</option>
                     <option value="Đà Nẵng">Đà Nẵng</option>
@@ -92,21 +92,21 @@
               </div>
 
               <div class="field" style="margin-top:0.75rem;">
-                <label class="field__label" for="co-note">Ghi chú giao hàng / lắp đặt (tùy chọn)</label>
-                <textarea id="co-note" name="note" class="textarea" rows="3" placeholder="VD: Giao giờ hành chính, cần tư vấn treo đèn trần thạch cao..."></textarea>
+                <label class="field__label" for="co-note">Ghi chú giao hàng (tùy chọn)</label>
+                <textarea id="co-note" name="note" class="textarea" rows="3" placeholder="Ví dụ: giao giờ hành chính, gọi trước khi đến..."></textarea>
               </div>
             </div>
 
             <!-- Block 2: Shipping Options -->
             <div class="checkout-block">
-              <h2 class="checkout-block__title">2. Phương thức vận chuyển</h2>
+              <h2 class="checkout-block__title">2. Phương thức vận chuyển và đóng gói</h2>
               <div class="radio-cards">
                 <label class="radio-card">
                   <input type="radio" name="shipping" value="standard" checked>
                   <div class="radio-card__body">
                     <div>
-                      <div class="radio-card__title">Giao hàng tiêu chuẩn toàn quốc</div>
-                      <div class="radio-card__desc">Bọc xốp chống sốc 3 lớp · Dự kiến 2–4 ngày làm việc. Miễn phí cho đơn từ 2.000.000₫.</div>
+                      <div class="radio-card__title">Giao tiêu chuẩn, đóng gói 3 lớp chống ẩm và va đập</div>
+                      <div class="radio-card__desc">Giấy thoáng khí kèm gói hút ẩm, giấy tổ ong giảm xóc và thùng bìa cứng 3 đến 5 lớp. Dự kiến 2 đến 4 ngày làm việc, miễn phí cho đơn từ 2.000.000₫.</div>
                     </div>
                     <strong class="price" id="ship-standard-label">45.000₫</strong>
                   </div>
@@ -116,8 +116,8 @@
                   <input type="radio" name="shipping" value="crate">
                   <div class="radio-card__body">
                     <div>
-                      <div class="radio-card__title">Đóng kiện gỗ bảo vệ chuyên dụng (Khuyên dùng)</div>
-                      <div class="radio-card__desc">Gia cố khung gỗ kín chuyên chở đèn điêu khắc & tượng tre cỡ lớn, bảo hiểm 100% hư hại.</div>
+                      <div class="radio-card__title">Đóng gói gia cố bảo vệ cho đơn dễ móp hoặc giao xa</div>
+                      <div class="radio-card__desc">Gia cố thêm khung bảo vệ góc cho đèn cỡ lớn, tranh treo tường và vật phẩm trưng bày, kèm quay video 15 đến 20 giây đối soát trước khi bàn giao.</div>
                     </div>
                     <strong class="price">+120.000₫</strong>
                   </div>
@@ -133,8 +133,8 @@
                   <input type="radio" name="payment" value="vnpay" checked>
                   <div class="radio-card__body">
                     <div>
-                      <div class="radio-card__title">Thanh toán trực tuyến VNPay (ATM / QR / Thẻ)</div>
-                      <div class="radio-card__desc">Chuyển hướng sang cổng VNPay Sandbox chuẩn HMAC-SHA512 · Tự động xác nhận & gửi Email ngay khi thành công.</div>
+                      <div class="radio-card__title">Thanh toán trực tuyến VNPay (ATM, QR, thẻ)</div>
+                      <div class="radio-card__desc">Chuyển hướng sang cổng VNPay Sandbox chuẩn HMAC-SHA512, tự xác nhận giao dịch và gửi email hóa đơn khi thanh toán thành công.</div>
                     </div>
                   </div>
                 </label>
@@ -143,8 +143,8 @@
                   <input type="radio" name="payment" value="bank">
                   <div class="radio-card__body">
                     <div>
-                      <div class="radio-card__title">Chuyển khoản ngân hàng (VietQR động chuẩn NAPAS)</div>
-                      <div class="radio-card__desc">Tự sinh mã QR ngân hàng thật chứa đúng số tiền & mã đơn, đồng thời gửi kèm mã QR về email của bạn.</div>
+                      <div class="radio-card__title">Chuyển khoản ngân hàng qua VietQR (NAPAS 247)</div>
+                      <div class="radio-card__desc">Tự tạo mã VietQR có sẵn đúng số tiền và mã đơn hàng, đồng thời gửi kèm mã QR về email của bạn để đối soát.</div>
                     </div>
                   </div>
                 </label>
@@ -154,7 +154,7 @@
                   <div class="radio-card__body">
                     <div>
                       <div class="radio-card__title">Thanh toán khi nhận hàng (COD)</div>
-                      <div class="radio-card__desc">Kiểm tra nguyên vẹn từng nan tre trước khi thanh toán cho nhân viên giao nhận.</div>
+                      <div class="radio-card__desc">Kiểm tra tình trạng thùng hàng và sản phẩm trước khi thanh toán cho nhân viên giao vận.</div>
                     </div>
                   </div>
                 </label>
@@ -162,19 +162,19 @@
 
               <!-- VNPay Info Panel -->
               <div class="payment-panel" id="panel-vnpay">
-                <p><strong>Thanh toán trực tuyến qua cổng VNPay 2.1.0:</strong> Sau khi bấm đặt hàng, hệ thống tự chuyển hướng tới cổng VNPay để bạn hoàn tất giao dịch.</p>
-                <p style="margin-top:0.35rem;" id="vnpay-mode-hint">Thẻ ATM test VNPay Sandbox: Ngân hàng <strong>NCB</strong> · Số thẻ <code>9704198526191432198</code> · Tên <code>NGUYEN VAN A</code> · Phát hành <code>07/15</code> · OTP <code>123456</code>.</p>
+                <p>Sau khi bấm xác nhận đặt hàng, trình duyệt sẽ chuyển sang cổng VNPay 2.1.0 để hoàn tất giao dịch.</p>
+                <p style="margin-top:0.35rem;" id="vnpay-mode-hint">Thẻ ATM thử nghiệm VNPay Sandbox: Ngân hàng NCB, số thẻ <code>9704198526191432198</code>, chủ thẻ <code>NGUYEN VAN A</code>, phát hành <code>07/15</code>, OTP <code>123456</code>.</p>
               </div>
 
               <!-- Bank Transfer VietQR Info Panel -->
               <div class="payment-panel is-hidden" id="panel-bank">
-                <p><strong style="color:var(--ink-primary);">Chuyển khoản VietQR động chuẩn NAPAS:</strong> Ngay sau khi bấm xác nhận đơn, hệ thống sẽ tạo ảnh mã <strong>VietQR thật</strong> điền sẵn đúng số tiền & mã đơn hàng <code>TL-2026-XXXX</code> và gửi về email của bạn.</p>
+                <p>Ngay sau khi bấm xác nhận đặt hàng, hệ thống tạo ảnh mã VietQR điền sẵn đúng số tiền và nội dung chuyển khoản theo mã đơn hàng <code>TL-2026-XXXX</code>, đồng thời gửi bản sao qua email.</p>
               </div>
             </div>
 
             <div style="margin-top:2rem;">
-              <button type="submit" class="btn btn-primary btn-full" id="submit-order-btn">Hoàn tất đặt hàng</button>
-              <p class="muted" style="font-size:var(--text-xs);text-align:center;margin-top:0.75rem;">Đơn hàng được bảo hành mối mọt 24 tháng và đổi mới 1–1 nếu hư hại trong quá trình vận chuyển.</p>
+              <button type="submit" class="btn btn-primary btn-full" id="submit-order-btn">Xác nhận đặt hàng</button>
+              <p class="muted" style="font-size:var(--text-xs);text-align:center;margin-top:0.75rem;">Đổi mới 100% trong 7 ngày nếu sản phẩm hư hỏng khi vận chuyển. Mỗi đơn giao thành công qua hạn đổi trả 7 ngày được trích 2% doanh thu vào Quỹ Đồng Hành Nếp Tre. Thông tin cá nhân của bạn chỉ dùng để xác nhận đơn, giao hàng và hỗ trợ đổi trả theo Luật Bảo vệ dữ liệu cá nhân 2025.</p>
             </div>
           </form>
 
@@ -184,13 +184,13 @@
             <div class="summary-items" id="summary-items"></div>
 
             <div class="voucher-box">
-              <label class="field__label" for="voucher-input" style="display:block;margin-bottom:0.45rem;">Mã ưu đãi Atelier</label>
+              <label class="field__label" for="voucher-input" style="display:block;margin-bottom:0.45rem;">Mã ưu đãi Nếp Tre</label>
               <div class="voucher-row">
                 <input type="text" id="voucher-input" class="input" placeholder="Nhập mã ưu đãi...">
                 <button type="button" class="btn btn-secondary btn-sm" id="apply-voucher-btn">Áp dụng</button>
               </div>
               <div class="voucher-hint">
-                Mã thử nghiệm: <code class="js-fill-voucher" data-code="TRUCLAM10">TRUCLAM10</code> (giảm 10%) · <code class="js-fill-voucher" data-code="FREESHIP">FREESHIP</code> (miễn ship tiêu chuẩn)
+                Mã đang mở: <code class="js-fill-voucher" data-code="NEPTRE10">NEPTRE10</code> (giảm 10%) · <code class="js-fill-voucher" data-code="FREESHIP">FREESHIP</code> (miễn phí giao tiêu chuẩn)
               </div>
               <div class="voucher-feedback" id="voucher-feedback" role="status" aria-live="polite"></div>
             </div>
