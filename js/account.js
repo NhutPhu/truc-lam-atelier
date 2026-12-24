@@ -40,6 +40,14 @@
       try {
         const [me, myOrdersRes] = await Promise.all([API.getMe(), API.getMyOrders()]);
         API.setUserSession(API.getUserToken(), me);
+        const accLink = document.getElementById('header-account-link');
+        if (accLink) {
+          accLink.setAttribute('aria-label', 'Tài khoản của tôi (đã đăng nhập)');
+          accLink.setAttribute('title', 'Tài khoản của tôi');
+          if (!accLink.querySelector('.icon-badge')) {
+            accLink.insertAdjacentHTML('beforeend', '<span class="icon-badge" style="min-width:9px;width:9px;height:9px;padding:0;background:#3B5242;" aria-hidden="true"></span>');
+          }
+        }
 
         if (guestEl) guestEl.style.display = 'none';
         if (memberEl) memberEl.style.display = 'block';
