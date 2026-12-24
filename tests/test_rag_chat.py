@@ -75,11 +75,11 @@ def test_ollama_circuit_breaker_fast_fails_subsequent_requests(chat_env):
 def test_chat_honest_out_of_budget_and_validation_and_rate_limit(chat_env):
     client, _ = chat_env
     with patch("backend.rag.generator._call_ollama_chat", side_effect=httpx.ConnectError("offline")):
-        r_low = client.post("/api/chat", json={"message": "Tìm quà tặng dưới 300k"})
+        r_low = client.post("/api/chat", json={"message": "Tìm quà tặng dưới 15k"})
     assert r_low.status_code == 200
     low_body = r_low.json()
     assert low_body["products"] == []
-    assert "300" in low_body["reply"] or "1.350.000" in low_body["reply"]
+    assert "15" in low_body["reply"] or "25.000" in low_body["reply"]
 
     # Empty or > 500 char rejected with 422
     assert client.post("/api/chat", json={"message": "   "}).status_code == 422

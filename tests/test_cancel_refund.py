@@ -318,3 +318,46 @@ def test_completed_order_7day_refund_request_reject_and_expired_window(refund_en
         },
     )
     assert expired.status_code == 400
+
+
+def test_public_fund_summary_and_policy_page_and_low_price_test_product(refund_env):
+    client, _ = refund_env
+
+    # Policy page serves cleanly
+    pol = client.get("/policy.html")
+    assert pol.status_code == 200
+    assert "Quỹ Đồng Hành Nếp Tre" in pol.text
+
+    # Public fund summary computes 2% on eligible completed paid orders with no PII
+    fund = client.get("/api/fund-summary")
+    assert fund.status_code == 200
+    fdata = fund.json()
+    assert fdata["rate_percent"] == 2
+    assert fdata["eligible_orders_count"] >= 1
+    assert fdata["fund_2pct_total"] == int(round(fdata["eligible_revenue"] * 0.02))
+    for row in fdata["eligible_orders"]:
+        assert "customer_phone" not in row
+        assert "customer_email" not in row
+
+    # Cheap test product (25.000 VND) exists and can be ordered under 100.000 VND
+    prod = client.get("/api/products/lot-ly-thai-my")
+    assert prod.status_code == 200
+    assert prod.json()["price"] == 25000
+
+    order = client.post(
+        "/api/orders",
+        json={
+            "customer_name": "Khách Test QR",
+            "customer_phone": "0912345678",
+            "customer_email": "testqr@example.com",
+            "city": "TP. Hồ Chí Minh",
+            "address": "12 Võ Văn Ngân",
+            "shipping_method": "standard",
+            "payment_method": "bank",
+            "voucher_code": "FREESHIP",
+            "items": [{"product_id": "lot-ly-thai-my", "qty": 1}],
+        },
+    )
+    assert order.status_code == 201
+    assert order.json()["totals"]["total"] == 25000
+    assert "amount=25000" in order.json()["vietqr"]["qr_url"]

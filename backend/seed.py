@@ -21,6 +21,7 @@ PRODUCT_SPACES: dict[str, list[str]] = {
     "binh-dong-giao": ["phong-khach", "hanh-lang", "resort", "tan-gia"],
     "khay-tinh-tam": ["phong-khach", "phong-tra", "qua-tang", "tan-gia", "van-phong"],
     "bat-hoang-hon": ["ban-an", "phong-khach", "qua-tang", "tan-gia"],
+    "lot-ly-thai-my": ["ban-an", "phong-khach", "qua-tang", "quan-ca-phe"],
     "dia-nhat-nguyet": ["phong-khach", "phong-ngu", "tuong-trong", "resort", "tan-gia"],
     "tranh-song-lua": ["phong-khach", "van-phong", "tuong-trong", "dai-sanh", "khai-truong"],
     "don-phu-vinh": ["phong-khach", "phong-ngu", "ban-tra", "resort"],

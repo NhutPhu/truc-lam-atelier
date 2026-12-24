@@ -310,6 +310,37 @@ window.TrucLam.DATA = {
       ]
     },
     {
+      "id": "lot-ly-thai-my",
+      "sku": "TL-TRA-03",
+      "name": "Bộ 4 lót ly tre đan Thái Mỹ",
+      "category": "khay-tra-ban-an",
+      "price": 25000,
+      "badge": "Mới",
+      "isFeatured": false,
+      "rating": 4.9,
+      "reviewCount": 18,
+      "shortDesc": "Bộ 4 miếng lót ly tròn đường kính 10 cm đan nan tre cật xử lý khô, gọn nhẹ, dùng hằng ngày trên bàn trà, bàn làm việc hoặc quán cà phê.",
+      "story": "Thuộc nhóm sản phẩm gia dụng nhỏ gọn trong danh mục thử nghiệm của Nếp Tre, nhập trực tiếp từ cơ sở đan lát tại làng nghề Thái Mỹ, Củ Chi. Sản phẩm không dùng hóa chất tẩy trắng, xếp chồng phẳng trong hộp giấy gọn nhẹ và dễ kiểm chứng chất lượng đặt hàng trực tuyến.",
+      "artisan": "Cơ sở đan lát Thái Mỹ",
+      "village": "Làng nghề Thái Mỹ, Củ Chi, TP. Hồ Chí Minh",
+      "craftHours": 3,
+      "material": "Nan tre cật phơi sấy kỹ, viền quấn mây cố định",
+      "dimensions": "Đường kính 10 x dày 0.5 cm (dung sai thủ công +/- 0.3 cm)",
+      "weight": "0.18 kg",
+      "care": "Lau khô ngay sau khi dính nước trà hoặc cà phê, dựng nơi thoáng khí để tránh ẩm mốc.",
+      "image": "assets/images/prod-lot-ly-tre.jpg",
+      "gallery": [
+        "assets/images/prod-lot-ly-tre.jpg",
+        "assets/images/lookbook-living.jpg",
+        "assets/images/craft-artisan.jpg"
+      ],
+      "finishes": ["hun-mat-ong", "tu-nhien"],
+      "sizes": [
+        { "label": "Bộ 4 chiếc (Ø 10cm)", "priceDelta": 0, "dimensions": "4 lót ly Ø 10 x dày 0.5 cm" },
+        { "label": "Bộ 6 chiếc (Ø 10cm)", "priceDelta": 12000, "dimensions": "6 lót ly Ø 10 x dày 0.5 cm" }
+      ]
+    },
+    {
       "id": "dia-nhat-nguyet",
       "sku": "TL-TRH-01",
       "name": "Bộ 5 đĩa tre đan treo tường Nhật Nguyệt",

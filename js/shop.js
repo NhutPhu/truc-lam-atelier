@@ -222,7 +222,7 @@
         gridEl.innerHTML =
           '<div class="empty-state" style="grid-column:1/-1;">' +
             '<h3 style="font-size:1.75rem;">Không tìm thấy sản phẩm phù hợp</h3>' +
-            '<p class="muted" style="max-width:44ch;font-size:var(--text-sm);">Hãy thử điều chỉnh khoảng giá, màu hoàn thiện tre hoặc xóa bộ lọc để xem toàn bộ 12 sản phẩm của Nếp Tre.</p>' +
+            '<p class="muted" style="max-width:44ch;font-size:var(--text-sm);">Hãy thử điều chỉnh khoảng giá, màu hoàn thiện tre hoặc xóa bộ lọc để xem toàn bộ 13 sản phẩm của Nếp Tre.</p>' +
             '<button type="button" class="btn btn-primary btn-sm" id="empty-reset-btn">Xóa tất cả bộ lọc</button>' +
           '</div>';
         return;

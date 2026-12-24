@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from backend.database import get_db
-from backend.models import Category, Product, Voucher
+from backend.models import Category, Order, Product, Voucher
 from backend.seed import load_frontend_catalog
 from backend.services.pricing import normalize_vi, serialize_product
 
@@ -129,3 +129,41 @@ def get_product(product_id: str, db: Session = Depends(get_db)):
     if not prod or not prod.is_active:
         raise HTTPException(status_code=404, detail="Không tìm thấy tác phẩm này.")
     return serialize_product(prod)
+
+
+@router.get("/fund-summary")
+def get_public_fund_summary(db: Session = Depends(get_db)):
+    """Public anonymized 2% Quỹ Đồng Hành Nếp Tre ledger (no customer PII)."""
+    orders = db.query(Order).order_by(Order.created_at.desc()).all()
+    eligible = [
+        o
+        for o in orders
+        if o.status == "completed"
+        and o.payment_status == "paid"
+        and o.refund_status not in ("pending", "requested", "refunded")
+    ]
+    excluded = [
+        o
+        for o in orders
+        if o.status == "cancelled"
+        or o.payment_status in ("refund_pending", "refunded")
+        or o.refund_status in ("pending", "requested", "refunded")
+    ]
+    eligible_revenue = sum(int(o.total) for o in eligible)
+    return {
+        "recipient": "Hội Bảo trợ Người khuyết tật và Trẻ mồ côi TP. Hồ Chí Minh",
+        "rate_percent": 2,
+        "eligible_orders_count": len(eligible),
+        "eligible_revenue": eligible_revenue,
+        "fund_2pct_total": int(round(eligible_revenue * 0.02)),
+        "excluded_orders_count": len(excluded),
+        "eligible_orders": [
+            {
+                "order_code": o.order_code,
+                "recorded_at": (o.completed_at or o.updated_at or o.created_at).isoformat(),
+                "total": int(o.total),
+                "fund_contribution": int(round(int(o.total) * 0.02)),
+            }
+            for o in eligible[:30]
+        ],
+    }

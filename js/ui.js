@@ -91,7 +91,7 @@
           '<nav class="nav-desktop" aria-label="Điều hướng chính">' +
             '<a href="index.html" class="nav-link' + (activeNav === 'home' ? ' is-active' : '') + '">Trang chủ</a>' +
             '<a href="shop.html" class="nav-link' + (activeNav === 'shop' ? ' is-active' : '') + '">Sản phẩm</a>' +
-            '<a href="index.html#quy-dong-hanh" class="nav-link">Quỹ 2%</a>' +
+            '<a href="policy.html" class="nav-link' + (activeNav === 'policy' ? ' is-active' : '') + '">Chính sách & Quỹ 2%</a>' +
             '<a href="track.html" class="nav-link' + (activeNav === 'track' ? ' is-active' : '') + '">Tra cứu đơn</a>' +
           '</nav>' +
           '<a href="index.html" class="brand-logo" aria-label="Nếp Tre - Trang chủ">' +
@@ -142,7 +142,7 @@
             '<div>' +
               '<h3 class="footer-col__title">Danh mục sản phẩm</h3>' +
               '<ul class="footer-links">' +
-                '<li><a href="shop.html">Tất cả 12 sản phẩm</a></li>' +
+                '<li><a href="shop.html">Tất cả 13 sản phẩm</a></li>' +
                 cats.map(function (c) {
                   return '<li><a href="shop.html?category=' + encodeURIComponent(c.slug) + '">' + Store.escapeHTML(c.name) + '</a></li>';
                 }).join('') +
@@ -151,8 +151,9 @@
             '<div>' +
               '<h3 class="footer-col__title">Thông tin và chính sách</h3>' +
               '<ul class="footer-links">' +
-                '<li><a href="index.html#quy-dong-hanh">Quỹ Đồng Hành Nếp Tre (2%)</a></li>' +
-                '<li><a href="index.html#craft-story">Nguồn cung và đóng gói 3 lớp</a></li>' +
+                '<li><a href="policy.html#fund-ledger">Sao kê Quỹ Đồng Hành Nếp Tre (2%)</a></li>' +
+                '<li><a href="policy.html#return-policy">Chính sách đổi trả 7 ngày & đóng gói 3 lớp</a></li>' +
+                '<li><a href="policy.html#privacy-policy">Bảo vệ dữ liệu cá nhân & pháp lý</a></li>' +
                 '<li><a href="account.html">Tài khoản và lịch sử đơn hàng</a></li>' +
                 '<li><a href="track.html">Tra cứu trạng thái đơn hàng</a></li>' +
                 '<li><a href="admin.html">Trang quản trị (Admin)</a></li>' +
@@ -200,7 +201,7 @@
             cats.map(function (c) {
               return '<a href="shop.html?category=' + encodeURIComponent(c.slug) + '" class="mobile-nav-link">' + Store.escapeHTML(c.shortName) + '</a>';
             }).join('') +
-            '<a href="index.html#quy-dong-hanh" class="mobile-nav-link js-close-overlays">Quỹ Đồng Hành Nếp Tre (2%)</a>' +
+            '<a href="policy.html" class="mobile-nav-link">Chính sách & Quỹ Đồng Hành 2%</a>' +
             '<a href="index.html#craft-story" class="mobile-nav-link js-close-overlays">Nguồn cung và đóng gói 3 lớp</a>' +
             '<a href="account.html" class="mobile-nav-link">Tài khoản / Đăng nhập</a>' +
             '<a href="track.html" class="mobile-nav-link">Tra cứu đơn hàng</a>' +

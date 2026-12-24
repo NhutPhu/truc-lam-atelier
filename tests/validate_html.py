@@ -112,6 +112,10 @@ def main():
             ["sandbox-order-code", "sandbox-amount", "sandbox-pay-btn", "sandbox-cancel-btn"],
             ["css/chatbot.css", "js/api.js"],
         ),
+        "policy.html": (
+            ["site-header", "site-footer", "site-overlays", "policy-fund-stats", "policy-fund-tbody", "legal-entity", "return-policy", "privacy-policy"],
+            ["css/chatbot.css", "js/api.js", "js/chatbot.js", "js/policy.js"],
+        ),
     }
     for t in targets:
         if t not in specs:

@@ -53,10 +53,10 @@ def test_retrieve_respects_budget_and_finds_relevant_guides(seeded_index):
 
 
 def test_retrieve_honesty_for_impossible_low_budget_and_out_of_catalog(seeded_index):
-    # Review Focus #5: never return 4M lamps as "under 300k"
-    res = retrieve("Quà tặng dưới 300k", seeded_index)
+    # Review Focus #5: never return products above impossible 15k budget
+    res = retrieve("Quà tặng dưới 15k", seeded_index)
     assert res["products"] == []
-    assert res["constraints"]["max_price"] == 300000
+    assert res["constraints"]["max_price"] == 15000
 
     # Care policy query surfaces care guide
     care_res = retrieve("Cách bảo quản đèn tre chống ẩm mốc", seeded_index)

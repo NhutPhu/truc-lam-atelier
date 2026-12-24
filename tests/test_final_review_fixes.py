@@ -177,15 +177,15 @@ def test_i2_rate_limiter_evicts_and_track_endpoint_throttled(full_env):
 def test_i5_dynamic_catalog_stats_and_variant_prices_in_rag_context(full_env):
     _, Session = full_env
     with Session() as db:
-        # Lower cheapest product price dynamically to 990_000 and rebuild index
-        db.get(Product, "gio-an-nhien").base_price = 990000
+        # Lower cheapest product price dynamically to 19_000 and rebuild index
+        db.get(Product, "lot-ly-thai-my").base_price = 19000
         db.commit()
         idx = RAGIndex()
         idx.build_from_db(db, ollama_url="")
 
-    low_res = retrieve("quà dưới 300k", idx)
-    reply = rag_gen.compose_rag_only_reply("quà dưới 300k", low_res)
-    assert "990.000₫" in reply
+    low_res = retrieve("quà dưới 10k", idx)
+    reply = rag_gen.compose_rag_only_reply("quà dưới 10k", low_res)
+    assert "19.000₫" in reply
 
     # Variant prices included in context block for lamps matching high budget
     lamp_res = retrieve("đèn thả từ 5 đến 6 triệu", idx)

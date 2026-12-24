@@ -162,6 +162,11 @@
     });
   }
 
+  function getFundSummary() {
+    if (!isHTTP()) return Promise.reject(new Error('offline'));
+    return requestJSON('/api/fund-summary');
+  }
+
   function getPaymentConfig() {
     if (!isHTTP()) return Promise.resolve({ vnpay_configured: false, vnpay_mode: 'offline', email_configured: false });
     return requestJSON('/api/payments/config');
@@ -230,6 +235,7 @@
     trackOrder: trackOrder,
     cancelOrder: cancelOrder,
     requestRefund: requestRefund,
+    getFundSummary: getFundSummary,
     getPaymentConfig: getPaymentConfig,
     retryVnpay: retryVnpay,
     completeSimulator: completeSimulator,

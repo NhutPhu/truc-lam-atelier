@@ -24,6 +24,7 @@ ALLOWED_HTML_PAGES = {
     "account.html",
     "payment-result.html",
     "payment-sandbox.html",
+    "policy.html",
 }
 
 

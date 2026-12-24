@@ -27,10 +27,10 @@ def test_schema_creates_all_six_tables_and_seed_is_idempotent(tmp_path):
     with Session() as db:
         first = seed_database(db)
         assert db.query(Category).count() == 5
-        assert db.query(Product).count() == 12
+        assert db.query(Product).count() == 13
         assert db.query(Voucher).count() == 3
         assert db.query(Order).count() == 3
-        assert first["products"] == 12
+        assert first["products"] == 13
 
         # Verify every product has non-empty spaces_json and valid positive stock
         for prod in db.query(Product).all():
@@ -41,6 +41,6 @@ def test_schema_creates_all_six_tables_and_seed_is_idempotent(tmp_path):
         # Idempotent second run must not duplicate rows
         seed_database(db)
         assert db.query(Category).count() == 5
-        assert db.query(Product).count() == 12
+        assert db.query(Product).count() == 13
         assert db.query(Voucher).count() == 3
         assert db.query(Order).count() == 3

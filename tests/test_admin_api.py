@@ -47,7 +47,7 @@ def test_admin_auth_guards(admin_env):
     assert stats.status_code == 200
     body = stats.json()
     assert body["total_orders"] == 3
-    assert body["active_products"] == 12
+    assert body["active_products"] == 13
 
 
 def test_admin_order_cancel_restores_and_reactivate_rededucts_stock(admin_env):

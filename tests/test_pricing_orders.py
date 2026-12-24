@@ -37,7 +37,7 @@ def test_catalog_and_product_filters(client_and_session):
     body = res.json()
     assert len(body["CATEGORIES"]) == 5
     assert len(body["FINISHES"]) == 4
-    assert len(body["PRODUCTS"]) == 12
+    assert len(body["PRODUCTS"]) == 13
 
     lamps = client.get("/api/products", params={"category": "den-dieu-khac", "max_price": 3500000})
     assert lamps.status_code == 200

@@ -25,6 +25,7 @@ EXPECTED_IMAGES = [
     "prod-tranh-song-lua.jpg",
     "prod-don-phu-vinh.jpg",
     "prod-gio-an-nhien.jpg",
+    "prod-lot-ly-tre.jpg",
 ]
 
 EXPECTED_CATEGORIES = {
@@ -95,10 +96,10 @@ def main():
     if finish_ids != EXPECTED_FINISHES:
         fail(f"Finishes mismatch: expected {EXPECTED_FINISHES}, got {finish_ids}")
 
-    # 5. Validate 12 products
+    # 5. Validate 13 products
     products = data.get("PRODUCTS", [])
-    if len(products) != 12:
-        fail(f"Expected 12 products, got {len(products)}")
+    if len(products) != 13:
+        fail(f"Expected 13 products, got {len(products)}")
 
     seen_ids = set()
     seen_skus = set()
@@ -155,7 +156,7 @@ def main():
     if len(testimonials) < 3:
         fail(f"Expected at least 3 testimonials, got {len(testimonials)}")
 
-    print("PASS: All 15 images and 12 catalog products validated.")
+    print("PASS: All 16 images and 13 catalog products validated.")
 
 
 if __name__ == "__main__":
