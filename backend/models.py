@@ -66,10 +66,23 @@ class Voucher(Base):
     used_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
 
 
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    full_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    email: Mapped[str] = mapped_column(String(160), unique=True, nullable=False, index=True)
+    phone: Mapped[str] = mapped_column(String(32), nullable=False, default="")
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    role: Mapped[str] = mapped_column(String(24), nullable=False, default="customer")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utcnow)
+
+
 class Order(Base):
     __tablename__ = "orders"
 
     order_code: Mapped[str] = mapped_column(String(32), primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("users.id"), nullable=True, index=True)
     customer_name: Mapped[str] = mapped_column(String(160), nullable=False)
     customer_phone: Mapped[str] = mapped_column(String(32), nullable=False)
     customer_email: Mapped[str] = mapped_column(String(160), nullable=False)
@@ -78,6 +91,13 @@ class Order(Base):
     note: Mapped[str] = mapped_column(Text, nullable=False, default="")
     shipping_method: Mapped[str] = mapped_column(String(20), nullable=False, default="standard")
     payment_method: Mapped[str] = mapped_column(String(20), nullable=False, default="cod")
+    payment_status: Mapped[str] = mapped_column(String(24), nullable=False, default="unpaid", index=True)
+    payment_ref: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    vnp_txn_ref: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    email_status: Mapped[str] = mapped_column(String(24), nullable=False, default="pending")
+    email_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    email_sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     voucher_code: Mapped[str | None] = mapped_column(String(40), nullable=True)
     subtotal: Mapped[int] = mapped_column(Integer, nullable=False)
     discount: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

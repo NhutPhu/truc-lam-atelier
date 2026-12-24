@@ -8,8 +8,9 @@ from functools import lru_cache
 
 from sqlalchemy.orm import Session
 
+from backend.auth import hash_password
 from backend.config import PROJECT_ROOT
-from backend.models import Category, Order, Product, Voucher
+from backend.models import Category, Order, Product, User, Voucher
 
 PRODUCT_SPACES: dict[str, list[str]] = {
     "den-van-may": ["phong-khach", "ban-an", "nha-hang", "resort"],
@@ -104,7 +105,20 @@ def seed_database(db: Session) -> dict[str, int]:
                 )
             )
 
-    # 4. Demo orders (only seed if orders table is completely empty)
+    # 4. Demo customer account (idempotent)
+    demo_user = db.query(User).filter(User.email == "khachhang@truclam.vn").first()
+    if not demo_user:
+        demo_user = User(
+            full_name="Lê Hoàng Anh",
+            email="khachhang@truclam.vn",
+            phone="0987321654",
+            password_hash=hash_password("truclam123"),
+            role="customer",
+        )
+        db.add(demo_user)
+        db.flush()
+
+    # 5. Demo orders (only seed if orders table is completely empty)
     if db.query(Order).count() == 0:
         now = datetime.now(timezone.utc)
         demo_orders = [
@@ -117,7 +131,12 @@ def seed_database(db: Session) -> dict[str, int]:
                 address="48 Xuân Thủy, Phường Thảo Điền, TP. Thủ Đức",
                 note="Giao giờ hành chính, gọi trước 30 phút",
                 shipping_method="crate",
-                payment_method="bank",
+                payment_method="vnpay",
+                payment_status="paid",
+                payment_ref="VNP14289011",
+                paid_at=now - timedelta(days=5),
+                email_status="sent",
+                email_sent_at=now - timedelta(days=5),
                 voucher_code="TRUCLAM10",
                 subtotal=4200000,
                 discount=420000,
@@ -151,6 +170,11 @@ def seed_database(db: Session) -> dict[str, int]:
                 note="Đóng kiện gỗ kỹ cho đĩa tường",
                 shipping_method="crate",
                 payment_method="bank",
+                payment_status="paid",
+                payment_ref="VIETQR-CONFIRMED",
+                paid_at=now - timedelta(days=2),
+                email_status="sent",
+                email_sent_at=now - timedelta(days=2),
                 voucher_code=None,
                 subtotal=6150000,
                 discount=0,
@@ -187,14 +211,18 @@ def seed_database(db: Session) -> dict[str, int]:
             ),
             Order(
                 order_code="TL-2026-1003",
+                user_id=demo_user.id,
                 customer_name="Lê Hoàng Anh",
                 customer_phone="0987321654",
-                customer_email="hoanganh.le@example.com",
+                customer_email="khachhang@truclam.vn",
                 city="Hà Nội",
                 address="24 Quảng An, Quận Tây Hồ",
                 note="Quà tặng tân gia, nhờ kèm thiệp chúc mừng",
                 shipping_method="standard",
                 payment_method="cod",
+                payment_status="unpaid",
+                email_status="sent",
+                email_sent_at=now - timedelta(hours=6),
                 voucher_code="FREESHIP",
                 subtotal=1450000,
                 discount=0,
