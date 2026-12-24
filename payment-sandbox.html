@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cổng Thanh Toán VNPay Sandbox Simulator — TRÚC LÂM Atelier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/chatbot.css">
+</head>
+<body style="background:#F2F4F8;">
+  <main class="container" style="padding-block:3.5rem;">
+    <div class="checkout-card" style="max-width:540px;margin-inline:auto;border-top:4px solid #005BAA;box-shadow:var(--shadow-card);">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:1rem;border-bottom:1px solid var(--border-subtle);margin-bottom:1.25rem;">
+        <div>
+          <div style="font-weight:700;font-size:1.25rem;color:#005BAA;letter-spacing:0.04em;">VNPAY <span style="color:#ED1C24;">SANDBOX</span></div>
+          <div class="muted" style="font-size:var(--text-xs);">Chế độ giả lập HMAC-SHA512 (chưa gắn VNP_TMN_CODE thật)</div>
+        </div>
+        <span class="status-pill status-pill--crafting">API 2.1.0</span>
+      </div>
+
+      <dl class="confirmation-details" style="grid-template-columns:1fr;margin-bottom:1.25rem;">
+        <div><dt>Đơn vị thụ hưởng</dt><dd><strong>TRÚC LÂM Atelier</strong></dd></div>
+        <div><dt>Mã đơn hàng</dt><dd><strong id="sandbox-order-code">—</strong></dd></div>
+        <div><dt>Mã giao dịch (vnp_TxnRef)</dt><dd><code id="sandbox-txn-ref">—</code></dd></div>
+        <div><dt>Số tiền thanh toán</dt><dd class="price" style="font-size:1.35rem;font-weight:600;color:#005BAA;" id="sandbox-amount">0₫</dd></div>
+      </dl>
+
+      <div style="padding:0.9rem 1rem;background:var(--bg-surface);border-radius:var(--radius-xs);font-size:var(--text-xs);margin-bottom:1.35rem;">
+        <strong>Thẻ ATM test chuẩn VNPay Sandbox:</strong><br>
+        Ngân hàng: <strong>NCB</strong> · Số thẻ: <code>9704198526191432198</code> · Chủ thẻ: <code>NGUYEN VAN A</code> · OTP: <code>123456</code>
+      </div>
+
+      <div class="field__error" id="sandbox-error" style="margin-bottom:0.75rem;"></div>
+
+      <div style="display:flex;flex-direction:column;gap:0.65rem;">
+        <button type="button" class="btn btn-primary btn-full" id="sandbox-pay-btn" style="background:#005BAA;border-color:#005BAA;">Xác nhận thanh toán thành công (Mã 00)</button>
+        <button type="button" class="btn btn-secondary btn-full" id="sandbox-insufficient-btn">Mô phỏng không đủ số dư (Mã 51)</button>
+        <button type="button" class="btn btn-secondary btn-full" id="sandbox-cancel-btn" style="color:var(--status-error);border-color:var(--status-error);">Hủy giao dịch (Mã 24)</button>
+      </div>
+    </div>
+  </main>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/store.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code') || '';
+      const txnRef = params.get('txn_ref') || '';
+      const amount = parseInt(params.get('amount') || '0', 10);
+      const sig = params.get('sig') || '';
+
+      document.getElementById('sandbox-order-code').textContent = code || '—';
+      document.getElementById('sandbox-txn-ref').textContent = txnRef || '—';
+      document.getElementById('sandbox-amount').textContent = window.TrucLam.Store.formatVND(amount);
+
+      async function complete(outcome) {
+        const errEl = document.getElementById('sandbox-error');
+        errEl.textContent = '';
+        try {
+          const res = await window.TrucLam.API.completeSimulator({
+            order_code: code,
+            txn_ref: txnRef,
+            amount: amount,
+            sig: sig,
+            outcome: outcome
+          });
+          window.location.href = res.redirect_url;
+        } catch (err) {
+          errEl.textContent = (err && err.message) || 'Không thể hoàn tất giao dịch giả lập.';
+        }
+      }
+
+      document.getElementById('sandbox-pay-btn').addEventListener('click', function () { complete('success'); });
+      document.getElementById('sandbox-insufficient-btn').addEventListener('click', function () { complete('insufficient'); });
+      document.getElementById('sandbox-cancel-btn').addEventListener('click', function () { complete('cancel'); });
+    });
+  </script>
+</body>
+</html>

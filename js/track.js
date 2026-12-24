@@ -24,7 +24,8 @@
     const PAYMENT_LABELS = {
       cod: 'Thanh toán khi nhận hàng (COD)',
       bank: 'Chuyển khoản ngân hàng (VietQR)',
-      card: 'Thẻ quốc tế (Minh họa)'
+      vnpay: 'Thanh toán trực tuyến VNPay',
+      card: 'Thẻ quốc tế'
     };
 
     const form = document.getElementById('track-form');
@@ -71,6 +72,22 @@
         );
       }).join('');
 
+      const payPillCls = order.payment_status === 'paid'
+        ? 'status-pill--completed'
+        : (order.payment_status === 'failed' ? 'status-pill--cancelled' : 'status-pill--pending');
+
+      const vietqrHTML = order.vietqr
+        ? '<div style="margin:0 0 1.5rem;padding:1.15rem;background:var(--bg-surface);border-radius:var(--radius-xs);text-align:center;">' +
+            '<div style="font-size:var(--text-xs);letter-spacing:0.08em;text-transform:uppercase;color:var(--accent-primary);font-weight:600;margin-bottom:0.6rem;">Mã VietQR thanh toán cho đơn này</div>' +
+            '<img src="' + Store.escapeHTML(order.vietqr.qr_url) + '" alt="VietQR ' + Store.escapeHTML(order.order_code) + '" style="width:200px;margin:0 auto 0.65rem;background:#fff;padding:6px;border-radius:4px;">' +
+            '<div style="font-size:var(--text-xs);color:var(--ink-secondary);">' + Store.escapeHTML(order.vietqr.bank_id) + ' · <strong>' + Store.escapeHTML(order.vietqr.account_no) + '</strong> · Nội dung: <strong>' + Store.escapeHTML(order.vietqr.transfer_content) + '</strong></div>' +
+          '</div>'
+        : '';
+
+      const retryHTML = order.can_retry_vnpay
+        ? '<div style="margin-bottom:1.5rem;text-align:center;"><button type="button" class="btn btn-accent btn-sm" id="track-retry-vnpay" data-code="' + Store.escapeHTML(order.order_code) + '">Thanh toán lại qua VNPay</button></div>'
+        : '';
+
       resultEl.innerHTML =
         '<article class="track-result-card">' +
           '<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:1rem;padding-bottom:1.15rem;border-bottom:1px solid var(--border-subtle);">' +
@@ -79,9 +96,14 @@
               '<h2 style="font-size:1.85rem;margin-top:0.15rem;">' + Store.escapeHTML(order.order_code) + '</h2>' +
               '<div class="muted" style="font-size:var(--text-xs);margin-top:0.2rem;">Đặt lúc: ' + Store.escapeHTML(formatDateVN(order.created_at)) + '</div>' +
             '</div>' +
-            '<span class="status-pill status-pill--' + Store.escapeHTML(order.status) + '">' + Store.escapeHTML(order.status_label) + '</span>' +
+            '<div style="display:flex;gap:0.45rem;flex-wrap:wrap;">' +
+              '<span class="status-pill status-pill--' + Store.escapeHTML(order.status) + '">' + Store.escapeHTML(order.status_label) + '</span>' +
+              '<span class="status-pill ' + payPillCls + '">' + Store.escapeHTML(order.payment_status_label || order.payment_status || '') + '</span>' +
+            '</div>' +
           '</div>' +
           timelineHTML +
+          vietqrHTML +
+          retryHTML +
           '<dl class="confirmation-details">' +
             '<div><dt>Người nhận</dt><dd>' + Store.escapeHTML(order.customer_name) + ' · ' + Store.escapeHTML(order.customer_phone_masked) + '</dd></div>' +
             '<div><dt>Khu vực giao hàng</dt><dd>' + Store.escapeHTML(order.address_masked) + '</dd></div>' +
@@ -137,10 +159,22 @@
       });
     }
 
-    document.addEventListener('click', function (e) {
+    document.addEventListener('click', async function (e) {
       const btn = e.target.closest('.js-track-sample');
       if (btn) {
         lookup(btn.getAttribute('data-code'));
+        return;
+      }
+      const retryBtn = e.target.closest('#track-retry-vnpay');
+      if (retryBtn) {
+        retryBtn.disabled = true;
+        try {
+          const res = await API.retryVnpay(retryBtn.getAttribute('data-code'));
+          window.location.href = res.payment_url;
+        } catch (err) {
+          UI.showToast((err && err.message) || 'Không thể thử thanh toán lại.', 'error');
+          retryBtn.disabled = false;
+        }
       }
     });
 

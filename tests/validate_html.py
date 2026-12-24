@@ -5,7 +5,7 @@ import sys
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ALLOWED_FETCH_SCRIPTS = {"js/api.js", "js/chatbot.js", "js/track.js", "js/admin.js"}
+ALLOWED_FETCH_SCRIPTS = {"js/api.js", "js/chatbot.js", "js/track.js", "js/admin.js", "js/account.js", "js/payment-result.js"}
 
 
 class PageChecker(HTMLParser):
@@ -99,6 +99,18 @@ def main():
         "admin.html": (
             ["admin-login-section", "admin-dashboard", "admin-stats-grid", "admin-orders-tbody", "admin-products-tbody", "admin-chat-logs", "admin-ai-form"],
             ["css/chatbot.css", "js/api.js", "js/admin.js"],
+        ),
+        "account.html": (
+            ["site-header", "site-footer", "site-overlays", "auth-guest-section", "auth-member-section", "login-form", "register-form"],
+            ["css/chatbot.css", "js/api.js", "js/chatbot.js", "js/account.js"],
+        ),
+        "payment-result.html": (
+            ["site-header", "site-footer", "site-overlays", "payment-result-root"],
+            ["css/chatbot.css", "js/api.js", "js/chatbot.js", "js/payment-result.js"],
+        ),
+        "payment-sandbox.html": (
+            ["sandbox-order-code", "sandbox-amount", "sandbox-pay-btn", "sandbox-cancel-btn"],
+            ["css/chatbot.css", "js/api.js"],
         ),
     }
     for t in targets:

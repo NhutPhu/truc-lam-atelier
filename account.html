@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tài Khoản Khách Hàng — TRÚC LÂM Atelier</title>
+  <meta name="description" content="Đăng nhập, đăng ký tài khoản khách hàng TRÚC LÂM Atelier để quản lý thông tin nhận hàng và xem lịch sử đơn hàng thủ công mỹ nghệ tre nứa.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/chatbot.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span>Tài khoản</span>
+        </nav>
+        <span class="eyebrow">Khách hàng thân thiết</span>
+        <h1 style="margin-top:0.65rem;font-size:var(--text-3xl);">Tài khoản TRÚC LÂM Atelier</h1>
+      </div>
+    </section>
+
+    <section class="container" style="padding-block:clamp(2.5rem, 5vw, 4.5rem);">
+      <!-- Guest View: Login & Register Tabs -->
+      <div id="auth-guest-section" style="max-width:520px;margin-inline:auto;">
+        <div class="checkout-card">
+          <div class="filter-tabs" style="margin-bottom:1.5rem;" role="tablist">
+            <button type="button" class="filter-tab is-active" data-auth-tab="login" role="tab">Đăng nhập</button>
+            <button type="button" class="filter-tab" data-auth-tab="register" role="tab">Đăng ký tài khoản</button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="login-form" style="display:flex;flex-direction:column;gap:1rem;">
+            <p class="muted" style="font-size:var(--text-xs);">Tài khoản khách mẫu để test nhanh: <strong>khachhang@truclam.vn</strong> / <strong>truclam123</strong></p>
+            <div class="field">
+              <label for="login-email" class="field__label">Email <span>*</span></label>
+              <input type="email" id="login-email" class="input" placeholder="ban@example.com" required autocomplete="email">
+            </div>
+            <div class="field">
+              <label for="login-password" class="field__label">Mật khẩu <span>*</span></label>
+              <input type="password" id="login-password" class="input" placeholder="Nhập mật khẩu..." required autocomplete="current-password">
+            </div>
+            <div class="field__error" id="login-error"></div>
+            <button type="submit" class="btn btn-primary btn-full" id="login-submit-btn">Đăng nhập</button>
+          </form>
+
+          <!-- Register Form -->
+          <form id="register-form" style="display:none;flex-direction:column;gap:1rem;">
+            <div class="field">
+              <label for="reg-name" class="field__label">Họ và tên <span>*</span></label>
+              <input type="text" id="reg-name" class="input" placeholder="Nguyễn Minh An" required autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="reg-email" class="field__label">Email <span>*</span></label>
+              <input type="email" id="reg-email" class="input" placeholder="an.nguyen@example.com" required autocomplete="email">
+            </div>
+            <div class="field">
+              <label for="reg-phone" class="field__label">Số điện thoại</label>
+              <input type="tel" id="reg-phone" class="input" placeholder="0908 123 456" autocomplete="tel">
+            </div>
+            <div class="field">
+              <label for="reg-password" class="field__label">Mật khẩu (tối thiểu 6 ký tự) <span>*</span></label>
+              <input type="password" id="reg-password" class="input" minlength="6" placeholder="Nhập mật khẩu..." required autocomplete="new-password">
+            </div>
+            <div class="field__error" id="register-error"></div>
+            <button type="submit" class="btn btn-accent btn-full" id="register-submit-btn">Tạo tài khoản mới</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Signed-in Member View -->
+      <div id="auth-member-section" style="display:none;">
+        <div class="checkout-grid">
+          <!-- Left: My Orders History -->
+          <div class="checkout-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap;">
+              <h2 style="font-size:1.75rem;">Đơn hàng của tôi</h2>
+              <a href="shop.html" class="btn btn-secondary btn-sm">Mua thêm tác phẩm</a>
+            </div>
+            <div id="my-orders-list"></div>
+          </div>
+
+          <!-- Right: Profile Card -->
+          <aside class="checkout-card summary-sticky">
+            <h2 style="font-size:1.6rem;margin-bottom:0.35rem;" id="member-greeting">Xin chào</h2>
+            <p class="muted" style="font-size:var(--text-xs);margin-bottom:1.25rem;" id="member-email"></p>
+            <form id="profile-form" style="display:flex;flex-direction:column;gap:0.9rem;">
+              <div class="field">
+                <label for="prof-name" class="field__label">Họ và tên</label>
+                <input type="text" id="prof-name" class="input" required>
+              </div>
+              <div class="field">
+                <label for="prof-phone" class="field__label">Số điện thoại mặc định</label>
+                <input type="tel" id="prof-phone" class="input">
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">Lưu thông tin</button>
+            </form>
+            <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border-subtle);">
+              <button type="button" class="btn btn-secondary btn-sm btn-full" id="member-logout-btn">Đăng xuất tài khoản</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <div id="site-overlays"></div>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/chatbot.js"></script>
+  <script defer src="js/account.js"></script>
+</body>
+</html>

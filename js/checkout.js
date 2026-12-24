@@ -14,7 +14,7 @@
     const WOODEN_CRATE_FEE = 120000;
 
     let selectedShipping = 'standard';
-    let selectedPayment = 'cod';
+    let selectedPayment = 'vnpay';
     let appliedVoucherCode = null;
     let orderCompleted = false;
 
@@ -29,7 +29,20 @@
     const voucherApplyBtn = document.getElementById('apply-voucher-btn');
     const voucherFeedback = document.getElementById('voucher-feedback');
     const bankPanel = document.getElementById('panel-bank');
-    const cardPanel = document.getElementById('panel-card');
+    const vnpayPanel = document.getElementById('panel-vnpay');
+
+    // Prefill customer info if signed in
+    if (API && API.getUserToken()) {
+      const cached = API.getCachedUser();
+      if (cached) {
+        const nEl = document.getElementById('co-name');
+        const pEl = document.getElementById('co-phone');
+        const eEl = document.getElementById('co-email');
+        if (nEl && !nEl.value && cached.full_name) nEl.value = cached.full_name;
+        if (pEl && !pEl.value && cached.phone) pEl.value = cached.phone;
+        if (eEl && !eEl.value && cached.email) eEl.value = cached.email;
+      }
+    }
 
     function computeTotals() {
       const subtotal = Store.getCartSubtotal();
@@ -192,10 +205,11 @@
     });
 
     document.querySelectorAll('input[name="payment"]').forEach(function (radio) {
+      if (radio.checked) selectedPayment = radio.value;
       radio.addEventListener('change', function () {
         selectedPayment = radio.value;
         if (bankPanel) bankPanel.classList.toggle('is-hidden', selectedPayment !== 'bank');
-        if (cardPanel) cardPanel.classList.toggle('is-hidden', selectedPayment !== 'card');
+        if (vnpayPanel) vnpayPanel.classList.toggle('is-hidden', selectedPayment !== 'vnpay');
       });
     });
 
@@ -265,20 +279,34 @@
       if (!confirmEl) return;
       const paymentLabels = {
         cod: 'Thanh toán khi nhận hàng (COD)',
-        bank: 'Chuyển khoản ngân hàng (VietQR)',
-        card: 'Thẻ quốc tế (Minh họa)'
+        bank: 'Chuyển khoản ngân hàng (VietQR động)',
+        vnpay: 'Thanh toán trực tuyến VNPay',
+        card: 'Thẻ quốc tế'
       };
       const shippingLabels = {
         standard: 'Giao hàng tiêu chuẩn toàn quốc',
         crate: 'Đóng kiện gỗ bảo vệ chuyên dụng'
       };
 
+      const vietqrBlock = order.vietqr
+        ? '<div style="margin:0 auto 1.5rem;padding:1.25rem;background:var(--bg-surface);border-radius:var(--radius-xs);max-width:420px;">' +
+            '<div style="font-size:var(--text-xs);letter-spacing:0.1em;text-transform:uppercase;color:var(--accent-primary);font-weight:600;margin-bottom:0.65rem;">Quét mã VietQR để chuyển khoản nhanh</div>' +
+            '<img src="' + Store.escapeHTML(order.vietqr.qr_url) + '" alt="Mã VietQR đơn ' + Store.escapeHTML(order.orderCode) + '" style="width:220px;margin:0 auto 0.75rem;border-radius:4px;background:#fff;padding:6px;">' +
+            '<div style="font-size:var(--text-xs);color:var(--ink-secondary);line-height:1.6;">' +
+              'Ngân hàng: <strong>' + Store.escapeHTML(order.vietqr.bank_id) + '</strong> · STK: <strong class="price">' + Store.escapeHTML(order.vietqr.account_no) + '</strong><br>' +
+              'Chủ TK: <strong>' + Store.escapeHTML(order.vietqr.account_name) + '</strong><br>' +
+              'Nội dung: <strong>' + Store.escapeHTML(order.vietqr.transfer_content) + '</strong> · Số tiền: <strong class="price">' + Store.formatVND(order.vietqr.amount) + '</strong>' +
+            '</div>' +
+          '</div>'
+        : '';
+
       confirmEl.innerHTML =
         '<div class="confirmation-card__icon">' + UI.ICONS.check + '</div>' +
         '<span class="eyebrow" style="justify-content:center;">Đặt tác phẩm thành công</span>' +
         '<h2 style="margin-top:0.65rem;">Cảm ơn ' + Store.escapeHTML(order.customer.name) + ' đã đồng hành cùng TRÚC LÂM</h2>' +
         '<div class="confirmation-card__code">Mã đơn hàng: ' + Store.escapeHTML(order.orderCode) + '</div>' +
-        '<p class="muted" style="max-width:52ch;margin:0 auto 1.75rem;font-size:var(--text-sm);">Đơn hàng mô phỏng đã được ghi nhận. Xưởng chế tác sẽ gửi thông tin chi tiết và lịch giao hàng tới email <strong>' + Store.escapeHTML(order.customer.email) + '</strong>.</p>' +
+        '<p class="muted" style="max-width:54ch;margin:0 auto 1.5rem;font-size:var(--text-sm);">Thông tin chi tiết đơn hàng đang được gửi tới email <strong>' + Store.escapeHTML(order.customer.email) + '</strong>.</p>' +
+        vietqrBlock +
         '<dl class="confirmation-details">' +
           '<div><dt>Người nhận</dt><dd>' + Store.escapeHTML(order.customer.name) + ' · ' + Store.escapeHTML(order.customer.phone) + '</dd></div>' +
           '<div><dt>Địa chỉ giao hàng</dt><dd>' + Store.escapeHTML(order.customer.address + ', ' + order.customer.city) + '</dd></div>' +
@@ -344,10 +372,20 @@
               customer: apiRes.customer,
               shipping: apiRes.shipping_method,
               payment: apiRes.payment_method,
+              paymentUrl: apiRes.payment_url,
+              vietqr: apiRes.vietqr,
               voucher: apiRes.voucher_code,
               items: apiRes.items,
               totals: apiRes.totals
             };
+
+            if (apiRes.payment_url) {
+              orderCompleted = true;
+              Store.saveLastOrder(order);
+              Store.clearCart();
+              window.location.href = apiRes.payment_url;
+              return;
+            }
           } catch (err) {
             UI.showToast((err && err.message) || 'Không thể kết nối máy chủ để tạo đơn hàng. Vui lòng thử lại.', 'error');
             if (submitBtn) {

@@ -68,12 +68,26 @@
 
       tbody.innerHTML = data.orders.map(function (o) {
         const count = (o.items || []).reduce(function (s, i) { return s + (i.qty || 0); }, 0);
+        const payCls = o.payment_status === 'paid'
+          ? 'status-pill--completed'
+          : (o.payment_status === 'failed' ? 'status-pill--cancelled' : 'status-pill--pending');
+        const emailLabels = { sent: 'Đã gửi mail', skipped: 'Chưa cấu hình mail', failed: 'Lỗi gửi mail', pending: 'Đang chờ mail' };
+        const canConfirmPay = o.payment_status !== 'paid' && o.status !== 'cancelled';
         return (
           '<tr>' +
-            '<td><strong><a href="track.html?code=' + encodeURIComponent(o.order_code) + '" target="_blank" style="text-decoration:underline;">' + Store.escapeHTML(o.order_code) + '</a></strong><div class="muted" style="font-size:var(--text-xs);">' + Store.escapeHTML(o.payment_method.toUpperCase()) + ' · ' + (o.shipping_method === 'crate' ? 'Kiện gỗ' : 'Tiêu chuẩn') + '</div></td>' +
-            '<td>' + Store.escapeHTML(o.customer_name) + '<div class="muted" style="font-size:var(--text-xs);">' + Store.escapeHTML(o.customer_phone) + ' · ' + Store.escapeHTML(o.city) + '</div></td>' +
-            '<td>' + count + ' tác phẩm</td>' +
+            '<td><strong><a href="track.html?code=' + encodeURIComponent(o.order_code) + '" target="_blank" style="text-decoration:underline;">' + Store.escapeHTML(o.order_code) + '</a></strong><div class="muted" style="font-size:var(--text-xs);">' + count + ' sp · ' + Store.escapeHTML(o.payment_method.toUpperCase()) + ' · ' + (o.shipping_method === 'crate' ? 'Kiện gỗ' : 'Tiêu chuẩn') + '</div></td>' +
+            '<td>' + Store.escapeHTML(o.customer_name) + '<div class="muted" style="font-size:var(--text-xs);">' + Store.escapeHTML(o.customer_phone) + ' · ' + Store.escapeHTML(o.customer_email) + '</div></td>' +
             '<td class="price" style="font-weight:600;">' + Store.formatVND(o.total) + '</td>' +
+            '<td>' +
+              '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-bottom:0.4rem;">' +
+                '<span class="status-pill ' + payCls + '">' + Store.escapeHTML(o.payment_status_label || o.payment_status) + '</span>' +
+                '<span class="status-pill status-pill--crafting" title="' + Store.escapeHTML(o.email_error || '') + '">' + Store.escapeHTML(emailLabels[o.email_status] || o.email_status) + '</span>' +
+              '</div>' +
+              '<div style="display:flex;gap:0.35rem;flex-wrap:wrap;">' +
+                (canConfirmPay ? '<button type="button" class="btn btn-accent btn-sm js-confirm-pay" data-code="' + Store.escapeHTML(o.order_code) + '" style="padding:0.25rem 0.55rem;font-size:0.7rem;">Xác nhận thu tiền</button>' : '') +
+                '<button type="button" class="btn btn-secondary btn-sm js-resend-email" data-code="' + Store.escapeHTML(o.order_code) + '" style="padding:0.25rem 0.55rem;font-size:0.7rem;">Gửi lại mail</button>' +
+              '</div>' +
+            '</td>' +
             '<td>' +
               '<select class="select js-order-status" data-code="' + Store.escapeHTML(o.order_code) + '" style="padding:0.42rem 0.6rem;font-size:var(--text-xs);min-width:170px;">' +
                 '<option value="pending"' + (o.status === 'pending' ? ' selected' : '') + '>Chờ xác nhận</option>' +
@@ -283,6 +297,44 @@
     if (cancelModalBtn) cancelModalBtn.addEventListener('click', closeProductModal);
 
     document.addEventListener('click', async function (e) {
+      const confirmPayBtn = e.target.closest('.js-confirm-pay');
+      if (confirmPayBtn) {
+        const code = confirmPayBtn.getAttribute('data-code');
+        confirmPayBtn.disabled = true;
+        try {
+          const res = await API.adminRequest('/api/admin/orders/' + encodeURIComponent(code) + '/payment', {
+            method: 'PATCH',
+            body: { payment_status: 'paid', send_email: true }
+          }, token);
+          showToast('Đã xác nhận thu tiền đơn ' + code + ' (Email: ' + res.email_status + ')', 'success');
+          await Promise.all([loadOrders(), loadStats()]);
+        } catch (err) {
+          showToast((err && err.message) || 'Không thể xác nhận thanh toán.', 'error');
+          confirmPayBtn.disabled = false;
+        }
+        return;
+      }
+      const resendBtn = e.target.closest('.js-resend-email');
+      if (resendBtn) {
+        const code = resendBtn.getAttribute('data-code');
+        resendBtn.disabled = true;
+        try {
+          const res = await API.adminRequest('/api/admin/orders/' + encodeURIComponent(code) + '/resend-email', {
+            method: 'POST'
+          }, token);
+          showToast(
+            res.email_status === 'sent'
+              ? 'Đã gửi lại email xác nhận cho đơn ' + code + '!'
+              : 'Email trạng thái: ' + res.email_status + (res.email_error ? ' (' + res.email_error + ')' : ''),
+            res.email_status === 'sent' ? 'success' : 'info'
+          );
+          await loadOrders();
+        } catch (err) {
+          showToast((err && err.message) || 'Lỗi gửi lại email.', 'error');
+          resendBtn.disabled = false;
+        }
+        return;
+      }
       const editBtn = e.target.closest('.js-edit-product');
       if (editBtn) {
         const pid = editBtn.getAttribute('data-id');

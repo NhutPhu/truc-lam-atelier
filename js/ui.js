@@ -9,7 +9,8 @@
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>',
     arrowUpRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"></path></svg>',
     chevronDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>',
-    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>'
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.6-3.8 5-5.5 8-5.5s6.4 1.7 8 5.5"></path></svg>'
   };
 
   let initialized = false;
@@ -78,6 +79,7 @@
     const mount = document.getElementById('site-header');
     if (!mount) return;
     const isHome = activeNav === 'home';
+    const loggedIn = window.TrucLam.API && Boolean(window.TrucLam.API.getUserToken());
 
     mount.innerHTML =
       '<div class="announcement-bar">' +
@@ -98,6 +100,10 @@
           '</a>' +
           '<div class="header-actions">' +
             '<button type="button" class="btn-icon" id="open-search" aria-label="Tìm kiếm tác phẩm">' + ICONS.search + '</button>' +
+            '<a href="account.html" class="btn-icon" id="header-account-link" aria-label="' + (loggedIn ? 'Tài khoản của tôi (đã đăng nhập)' : 'Đăng nhập / Đăng ký tài khoản') + '" title="' + (loggedIn ? 'Tài khoản của tôi' : 'Đăng nhập / Đăng ký') + '">' +
+              ICONS.user +
+              (loggedIn ? '<span class="icon-badge" style="min-width:9px;width:9px;height:9px;padding:0;background:#3B5242;" aria-hidden="true"></span>' : '') +
+            '</a>' +
             '<button type="button" class="btn-icon" id="open-wishlist" aria-label="Danh sách yêu thích">' +
               ICONS.heart +
               '<span class="icon-badge is-empty" id="wishlist-badge">0</span>' +
@@ -145,9 +151,9 @@
             '<div>' +
               '<h3 class="footer-col__title">Dịch vụ Atelier</h3>' +
               '<ul class="footer-links">' +
+                '<li><a href="account.html">Tài khoản & Lịch sử đơn hàng</a></li>' +
                 '<li><a href="track.html">Tra cứu trạng thái đơn hàng</a></li>' +
                 '<li><a href="index.html#lookbook">Không gian Lookbook</a></li>' +
-                '<li><a href="index.html#craft-story">Quy trình hun tre 14 ngày</a></li>' +
                 '<li><a href="admin.html">Quản trị viên (Admin Demo)</a></li>' +
                 '<li><a href="/docs" target="_blank" rel="noopener">Tài liệu API (Swagger)</a></li>' +
               '</ul>' +
@@ -194,6 +200,7 @@
               return '<a href="shop.html?category=' + encodeURIComponent(c.slug) + '" class="mobile-nav-link">' + Store.escapeHTML(c.shortName) + '</a>';
             }).join('') +
             '<a href="index.html#craft-story" class="mobile-nav-link js-close-overlays">Câu chuyện làng nghề</a>' +
+            '<a href="account.html" class="mobile-nav-link">Tài khoản / Đăng nhập</a>' +
             '<a href="track.html" class="mobile-nav-link">Tra cứu đơn hàng</a>' +
             '<a href="checkout.html" class="mobile-nav-link">Thanh toán</a>' +
             '<a href="admin.html" class="mobile-nav-link">Quản trị viên</a>' +

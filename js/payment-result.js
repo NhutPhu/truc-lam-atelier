@@ -1,0 +1,95 @@
+(function () {
+  document.addEventListener('DOMContentLoaded', async function () {
+    if (window.TrucLam.API) {
+      await window.TrucLam.API.loadCatalog();
+    }
+    const Store = window.TrucLam.Store;
+    const UI = window.TrucLam.UI;
+    const API = window.TrucLam.API;
+
+    UI.init('checkout');
+
+    const root = document.getElementById('payment-result-root');
+    const params = new URLSearchParams(window.location.search);
+    const code = (params.get('code') || '').trim().toUpperCase();
+    const status = (params.get('status') || '').trim();
+    const msg = (params.get('msg') || '').trim();
+
+    if (!root) return;
+
+    if (!code) {
+      root.innerHTML =
+        '<div class="confirmation-card">' +
+          '<h2>Không tìm thấy thông tin giao dịch</h2>' +
+          '<p class="muted" style="margin:0.75rem 0 1.5rem;">Vui lòng quay lại trang chủ hoặc tra cứu bằng mã đơn hàng.</p>' +
+          '<a href="index.html" class="btn btn-primary">Quay về Trang chủ</a>' +
+        '</div>';
+      return;
+    }
+
+    let order = null;
+    try {
+      order = await API.trackOrder(code);
+    } catch (_e) {
+      order = null;
+    }
+
+    const isPaid = status === 'paid' || (order && order.payment_status === 'paid');
+
+    if (isPaid) {
+      Store.clearCart();
+      root.innerHTML =
+        '<div class="confirmation-card">' +
+          '<div class="confirmation-card__icon">' + UI.ICONS.check + '</div>' +
+          '<span class="eyebrow" style="justify-content:center;">Thanh toán VNPay thành công</span>' +
+          '<h1 style="font-size:2.1rem;margin-top:0.65rem;">Đơn hàng đã được xác nhận & thanh toán</h1>' +
+          '<div class="confirmation-card__code">Mã đơn hàng: ' + Store.escapeHTML(code) + '</div>' +
+          '<p class="muted" style="max-width:54ch;margin:0 auto 1.5rem;font-size:var(--text-sm);">Email xác nhận thanh toán và hóa đơn chi tiết đã được gửi tự động tới hộp thư của bạn. Xưởng Phú Vinh đã chuyển đơn sang bước chuẩn bị & đóng kiện.</p>' +
+          (order
+            ? '<dl class="confirmation-details">' +
+                '<div><dt>Mã giao dịch VNPay</dt><dd><strong>' + Store.escapeHTML(order.payment_ref || 'Đã xác thực HMAC-SHA512') + '</strong></dd></div>' +
+                '<div><dt>Trạng thái đơn</dt><dd>' + Store.escapeHTML(order.status_label) + '</dd></div>' +
+                '<div><dt>Người nhận</dt><dd>' + Store.escapeHTML(order.customer_name) + ' · ' + Store.escapeHTML(order.customer_phone_masked) + '</dd></div>' +
+                '<div><dt>Tổng đã thanh toán</dt><dd class="price" style="font-weight:600;color:var(--accent-secondary);">' + Store.formatVND(order.totals.total) + '</dd></div>' +
+              '</dl>'
+            : '') +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.85rem;">' +
+            '<a href="track.html?code=' + encodeURIComponent(code) + '" class="btn btn-accent">Theo dõi đơn hàng</a>' +
+            '<a href="account.html" class="btn btn-secondary">Tài khoản của tôi</a>' +
+            '<a href="index.html" class="btn btn-primary">Quay về Trang chủ</a>' +
+          '</div>' +
+        '</div>';
+    } else {
+      const canRetry = !order || order.can_retry_vnpay;
+      root.innerHTML =
+        '<div class="confirmation-card" style="border-top-color:var(--status-error);">' +
+          '<div class="confirmation-card__icon" style="background:var(--status-error-soft);color:var(--status-error);">✕</div>' +
+          '<span class="eyebrow" style="justify-content:center;color:var(--status-error);">Thanh toán chưa hoàn tất</span>' +
+          '<h1 style="font-size:2.1rem;margin-top:0.65rem;">Giao dịch VNPay chưa thành công</h1>' +
+          '<div class="confirmation-card__code">Mã đơn hàng: ' + Store.escapeHTML(code) + '</div>' +
+          '<p class="muted" style="max-width:52ch;margin:0 auto 1.5rem;font-size:var(--text-sm);">' + Store.escapeHTML(msg || 'Bạn đã hủy giao dịch hoặc thanh toán chưa được xác nhận. Đơn hàng vẫn được giữ để bạn thử thanh toán lại.') + '</p>' +
+          '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.85rem;">' +
+            (canRetry ? '<button type="button" class="btn btn-accent" id="retry-vnpay-btn">Thử thanh toán lại VNPay</button>' : '') +
+            '<a href="track.html?code=' + encodeURIComponent(code) + '" class="btn btn-secondary">Xem trạng thái đơn</a>' +
+            '<a href="shop.html" class="btn btn-primary">Quay lại cửa hàng</a>' +
+          '</div>' +
+        '</div>';
+
+      const retryBtn = document.getElementById('retry-vnpay-btn');
+      if (retryBtn) {
+        retryBtn.addEventListener('click', async function () {
+          retryBtn.disabled = true;
+          retryBtn.textContent = 'Đang tạo liên kết VNPay mới...';
+          try {
+            const res = await API.retryVnpay(code);
+            window.location.href = res.payment_url;
+          } catch (err) {
+            UI.showToast((err && err.message) || 'Không thể thử lại thanh toán.', 'error');
+            retryBtn.disabled = false;
+            retryBtn.textContent = 'Thử thanh toán lại VNPay';
+          }
+        });
+      }
+    }
+  });
+})();

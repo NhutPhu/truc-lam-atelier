@@ -1,8 +1,40 @@
 (function () {
   window.TrucLam = window.TrucLam || {};
 
+  const USER_TOKEN_KEY = 'truc_lam_user_token_v1';
+  const USER_PROFILE_KEY = 'truc_lam_user_profile_v1';
+
   function isHTTP() {
     return window.location.protocol === 'http:' || window.location.protocol === 'https:';
+  }
+
+  function getUserToken() {
+    try {
+      return window.localStorage.getItem(USER_TOKEN_KEY) || '';
+    } catch (_e) {
+      return '';
+    }
+  }
+
+  function setUserSession(token, user) {
+    try {
+      if (token) {
+        window.localStorage.setItem(USER_TOKEN_KEY, token);
+        if (user) window.localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(user));
+      } else {
+        window.localStorage.removeItem(USER_TOKEN_KEY);
+        window.localStorage.removeItem(USER_PROFILE_KEY);
+      }
+    } catch (_e) {}
+  }
+
+  function getCachedUser() {
+    try {
+      const raw = window.localStorage.getItem(USER_PROFILE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_e) {
+      return null;
+    }
   }
 
   let catalogPromise = null;
@@ -46,7 +78,6 @@
           return window.TrucLam.DATA;
         })
         .catch(function () {
-          // Graceful fallback to static js/data.js if backend is unreachable
           return window.TrucLam.DATA;
         });
     }
@@ -60,12 +91,51 @@
 
   function createOrder(payload) {
     if (!isHTTP()) return Promise.reject(new Error('offline'));
-    return requestJSON('/api/orders', { method: 'POST', body: payload });
+    const headers = {};
+    const tok = getUserToken();
+    if (tok) headers['Authorization'] = 'Bearer ' + tok;
+    return requestJSON('/api/orders', { method: 'POST', headers: headers, body: payload });
   }
 
   function trackOrder(code) {
     if (!isHTTP()) return Promise.reject(new Error('Vui lòng chạy qua máy chủ FastAPI để tra cứu đơn hàng.'));
     return requestJSON('/api/orders/track?code=' + encodeURIComponent(code));
+  }
+
+  function getPaymentConfig() {
+    if (!isHTTP()) return Promise.resolve({ vnpay_configured: false, vnpay_mode: 'offline', email_configured: false });
+    return requestJSON('/api/payments/config');
+  }
+
+  function retryVnpay(orderCode) {
+    return requestJSON('/api/payments/vnpay/retry/' + encodeURIComponent(orderCode), { method: 'POST' });
+  }
+
+  function completeSimulator(payload) {
+    return requestJSON('/api/payments/simulator/complete', { method: 'POST', body: payload });
+  }
+
+  function registerUser(payload) {
+    return requestJSON('/api/auth/register', { method: 'POST', body: payload });
+  }
+
+  function loginUser(payload) {
+    return requestJSON('/api/auth/login', { method: 'POST', body: payload });
+  }
+
+  function getMe() {
+    const tok = getUserToken();
+    return requestJSON('/api/auth/me', { headers: { Authorization: 'Bearer ' + tok } });
+  }
+
+  function updateMe(payload) {
+    const tok = getUserToken();
+    return requestJSON('/api/auth/me', { method: 'PATCH', headers: { Authorization: 'Bearer ' + tok }, body: payload });
+  }
+
+  function getMyOrders() {
+    const tok = getUserToken();
+    return requestJSON('/api/auth/my-orders', { headers: { Authorization: 'Bearer ' + tok } });
   }
 
   function sendChat(payload) {
@@ -91,10 +161,21 @@
 
   window.TrucLam.API = {
     isHTTP: isHTTP,
+    getUserToken: getUserToken,
+    setUserSession: setUserSession,
+    getCachedUser: getCachedUser,
     loadCatalog: loadCatalog,
     validateVoucher: validateVoucher,
     createOrder: createOrder,
     trackOrder: trackOrder,
+    getPaymentConfig: getPaymentConfig,
+    retryVnpay: retryVnpay,
+    completeSimulator: completeSimulator,
+    registerUser: registerUser,
+    loginUser: loginUser,
+    getMe: getMe,
+    updateMe: updateMe,
+    getMyOrders: getMyOrders,
     sendChat: sendChat,
     adminRequest: adminRequest
   };
