@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from datetime import datetime, timezone
 from typing import Callable
 from urllib.parse import urlparse
 
@@ -16,13 +17,16 @@ from backend.database import get_db
 from backend.models import AppSetting, Category, ChatLog, Order, Product
 from backend.rate_limit import RateLimiter, client_ip
 from backend.routers.orders import STATUS_LABELS
+from backend.routers.payments import resolve_public_base_url
 from backend.schemas import (
     AISettingsUpdateRequest,
     AdminLoginRequest,
+    AdminOrderPaymentUpdateRequest,
     AdminProductCreateRequest,
     AdminProductUpdateRequest,
     OrderStatusUpdateRequest,
 )
+from backend.services.mailer import PAYMENT_STATUS_LABELS, order_to_email_dict, send_order_email
 from backend.services.pricing import normalize_vi, serialize_product
 
 router = APIRouter(prefix="/api/admin", tags=["Admin"])
@@ -119,7 +123,11 @@ def admin_stats(_admin: str = Depends(require_admin), db: Session = Depends(get_
     products = db.query(Product).all()
     chats = db.query(ChatLog).all()
 
-    revenue = sum(o.total for o in orders if o.status != "cancelled")
+    revenue = sum(
+        o.total
+        for o in orders
+        if o.status != "cancelled" and o.payment_status not in ("pending_online", "failed")
+    )
     status_counts = Counter(o.status for o in orders)
     provider_counts = Counter(c.provider_used for c in chats)
 
@@ -169,6 +177,11 @@ def admin_list_orders(
                 "note": o.note,
                 "shipping_method": o.shipping_method,
                 "payment_method": o.payment_method,
+                "payment_status": o.payment_status,
+                "payment_status_label": PAYMENT_STATUS_LABELS.get(o.payment_status, o.payment_status),
+                "payment_ref": o.payment_ref,
+                "email_status": o.email_status,
+                "email_error": o.email_error,
                 "voucher_code": o.voucher_code,
                 "subtotal": o.subtotal,
                 "discount": o.discount,
@@ -251,6 +264,84 @@ def admin_update_order_status(
         "status": order.status,
         "status_label": STATUS_LABELS.get(order.status, order.status),
         "updated_at": order.updated_at.isoformat(),
+    }
+
+
+@router.patch("/orders/{order_code}/payment")
+def admin_update_order_payment(
+    order_code: str,
+    payload: AdminOrderPaymentUpdateRequest,
+    request: Request,
+    _admin: str = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    order = db.get(Order, order_code.strip().upper())
+    if not order:
+        raise HTTPException(status_code=404, detail="Không tìm thấy đơn hàng.")
+    if order.status == "cancelled" and payload.payment_status == "paid":
+        raise HTTPException(status_code=400, detail="Không thể xác nhận đã thu tiền cho đơn hàng đã hủy.")
+
+    order.payment_status = payload.payment_status
+    if payload.payment_status == "paid":
+        order.paid_at = datetime.now(timezone.utc)
+        order.payment_ref = (payload.payment_ref or order.payment_ref or "ADMIN-CONFIRMED")[:80]
+    elif payload.payment_ref is not None:
+        order.payment_ref = payload.payment_ref[:80]
+    db.commit()
+    db.refresh(order)
+
+    email_result = None
+    if payload.send_email and payload.payment_status == "paid":
+        email_result = send_order_email(
+            order_to_email_dict(order),
+            resolve_public_base_url(request),
+            event_type="payment_confirmed",
+        )
+        order.email_status = email_result["status"]
+        order.email_error = email_result["error"]
+        if email_result["status"] == "sent":
+            order.email_sent_at = datetime.now(timezone.utc)
+        db.commit()
+        db.refresh(order)
+
+    return {
+        "order_code": order.order_code,
+        "payment_status": order.payment_status,
+        "payment_status_label": PAYMENT_STATUS_LABELS.get(order.payment_status, order.payment_status),
+        "payment_ref": order.payment_ref,
+        "email_status": order.email_status,
+        "email_error": order.email_error,
+    }
+
+
+@router.post("/orders/{order_code}/resend-email")
+def admin_resend_order_email(
+    order_code: str,
+    request: Request,
+    _admin: str = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    order = db.get(Order, order_code.strip().upper())
+    if not order:
+        raise HTTPException(status_code=404, detail="Không tìm thấy đơn hàng.")
+
+    event_type = "payment_confirmed" if order.payment_status == "paid" else "order_created"
+    email_result = send_order_email(
+        order_to_email_dict(order),
+        resolve_public_base_url(request),
+        event_type=event_type,
+    )
+    order.email_status = email_result["status"]
+    order.email_error = email_result["error"]
+    if email_result["status"] == "sent":
+        order.email_sent_at = datetime.now(timezone.utc)
+    db.commit()
+
+    return {
+        "order_code": order.order_code,
+        "email_status": order.email_status,
+        "email_provider": email_result["provider"],
+        "email_error": order.email_error,
     }
 
 

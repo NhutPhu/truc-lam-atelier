@@ -284,14 +284,17 @@ def dispatch_order_email_task(
 ) -> dict[str, Any]:
     """Background task: load order, send email safely, and persist email_status in DB."""
     factory = session_factory or SessionLocal
-    with factory() as db:
-        order = db.get(Order, order_code)
-        if not order:
-            return {"status": "failed", "provider": "none", "error": "Order not found"}
-        result = send_order_email(order_to_email_dict(order), public_base_url, event_type=event_type)
-        order.email_status = result["status"]
-        order.email_error = result["error"]
-        if result["status"] == "sent":
-            order.email_sent_at = datetime.now(timezone.utc)
-        db.commit()
-        return result
+    try:
+        with factory() as db:
+            order = db.get(Order, order_code)
+            if not order:
+                return {"status": "failed", "provider": "none", "error": "Order not found"}
+            result = send_order_email(order_to_email_dict(order), public_base_url, event_type=event_type)
+            order.email_status = result["status"]
+            order.email_error = result["error"]
+            if result["status"] == "sent":
+                order.email_sent_at = datetime.now(timezone.utc)
+            db.commit()
+            return result
+    except Exception as exc:
+        return {"status": "failed", "provider": "none", "error": str(exc)[:300]}

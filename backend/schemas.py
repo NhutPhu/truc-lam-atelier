@@ -31,7 +31,7 @@ class OrderCreateRequest(BaseModel):
     address: str = Field(..., min_length=5, max_length=400)
     note: str = Field(default="", max_length=500)
     shipping_method: Literal["standard", "crate"] = "standard"
-    payment_method: Literal["cod", "bank", "card"] = "cod"
+    payment_method: Literal["cod", "bank", "vnpay", "card"] = "cod"
     voucher_code: str | None = Field(default=None, max_length=40)
     items: list[OrderItemInput] = Field(..., min_length=1, max_length=50)
 
@@ -103,3 +103,34 @@ class AdminProductUpdateRequest(BaseModel):
 class AISettingsUpdateRequest(BaseModel):
     ollama_base_url: str = Field(default="", max_length=300)
     llm_provider: Literal["auto", "ollama", "groq", "rag_only"] = "auto"
+
+
+class UserRegisterRequest(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=160)
+    email: str = Field(..., min_length=5, max_length=160)
+    phone: str = Field(default="", max_length=32)
+    password: str = Field(..., min_length=6, max_length=128)
+
+
+class UserLoginRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=160)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class UserProfileUpdateRequest(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=160)
+    phone: str = Field(default="", max_length=32)
+
+
+class AdminOrderPaymentUpdateRequest(BaseModel):
+    payment_status: Literal["paid", "unpaid", "failed"]
+    payment_ref: str | None = Field(default=None, max_length=80)
+    send_email: bool = True
+
+
+class SimulatorCompleteRequest(BaseModel):
+    order_code: str = Field(..., min_length=4, max_length=32)
+    txn_ref: str = Field(..., min_length=4, max_length=64)
+    amount: int = Field(..., ge=0)
+    sig: str = Field(..., min_length=16, max_length=128)
+    outcome: Literal["success", "cancel", "insufficient"] = "success"

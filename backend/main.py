@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.config import PROJECT_ROOT, get_settings
 from backend.database import SessionLocal, init_db
-from backend.routers import admin, catalog, chat, orders
+from backend.routers import admin, catalog, chat, customer_auth, orders, payments
 from backend.seed import seed_database
 
 ALLOWED_HTML_PAGES = {
@@ -20,6 +20,9 @@ ALLOWED_HTML_PAGES = {
     "checkout.html",
     "track.html",
     "admin.html",
+    "account.html",
+    "payment-result.html",
+    "payment-sandbox.html",
 }
 
 
@@ -64,7 +67,9 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
         }
 
     application.include_router(catalog.router)
+    application.include_router(customer_auth.router)
     application.include_router(orders.router)
+    application.include_router(payments.router)
     application.include_router(admin.router)
     application.include_router(chat.router)
 
