@@ -3,8 +3,9 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -43,6 +44,7 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
         lifespan=lifespan,
     )
 
+    application.add_middleware(GZipMiddleware, minimum_size=500)
     application.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],
@@ -50,6 +52,19 @@ def create_app(init_lifespan: bool = True) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    @application.middleware("http")
+    async def add_cache_headers(request: Request, call_next):
+        response = await call_next(request)
+        if request.method == "GET" and response.status_code == 200:
+            path = request.url.path
+            if path.startswith("/assets/"):
+                response.headers.setdefault("Cache-Control", "public, max-age=604800, stale-while-revalidate=86400")
+            elif path.startswith("/css/") or path.startswith("/js/"):
+                response.headers.setdefault("Cache-Control", "public, max-age=3600, stale-while-revalidate=86400")
+            elif path == "/api/catalog":
+                response.headers.setdefault("Cache-Control", "public, max-age=30")
+        return response
 
     # Wire Admin product/AI-settings updates -> automatic RAG index refresh
     admin.set_reindex_callback(lambda db, reset_breaker=False: chat.rebuild_rag_index(db, reset_breaker=reset_breaker))

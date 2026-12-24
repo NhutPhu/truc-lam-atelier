@@ -1,6 +1,8 @@
 """Public storefront catalog and product filtering routes."""
 from __future__ import annotations
 
+import time
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
@@ -11,6 +13,14 @@ from backend.services.pricing import normalize_vi, serialize_product
 
 router = APIRouter(prefix="/api", tags=["Catalog"])
 
+_CATALOG_CACHE_TTL_SECONDS = 60.0
+_catalog_cache: dict[int, tuple[float, dict]] = {}
+
+
+def invalidate_catalog_cache() -> None:
+    """Clear in-memory catalog cache whenever products, vouchers, or stock change."""
+    _catalog_cache.clear()
+
 TAG_BADGE_MAP = {
     "moi": "Mới",
     "ban-chay": "Bán chạy",
@@ -20,7 +30,13 @@ TAG_BADGE_MAP = {
 
 @router.get("/catalog")
 def get_catalog(db: Session = Depends(get_db)):
-    """Return full storefront catalog matching window.TrucLam.DATA shape."""
+    """Return full storefront catalog matching window.TrucLam.DATA shape (60s in-memory cache)."""
+    bind_key = id(db.get_bind())
+    now = time.monotonic()
+    cached = _catalog_cache.get(bind_key)
+    if cached and (now - cached[0]) < _CATALOG_CACHE_TTL_SECONDS:
+        return cached[1]
+
     static_meta = load_frontend_catalog()
     cats = db.query(Category).order_by(Category.sort_order.asc()).all()
     prods = (
@@ -31,7 +47,7 @@ def get_catalog(db: Session = Depends(get_db)):
     )
     vouchers = db.query(Voucher).filter(Voucher.is_active.is_(True)).all()
 
-    return {
+    payload = {
         "CATEGORIES": [
             {
                 "slug": c.slug,
@@ -51,6 +67,8 @@ def get_catalog(db: Session = Depends(get_db)):
         },
         "TESTIMONIALS": static_meta["TESTIMONIALS"],
     }
+    _catalog_cache[bind_key] = (now, payload)
+    return payload
 
 
 @router.get("/products")

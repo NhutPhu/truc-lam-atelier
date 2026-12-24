@@ -16,6 +16,7 @@ from backend.config import get_settings
 from backend.database import get_db
 from backend.models import AppSetting, Category, ChatLog, Order, Product
 from backend.rate_limit import RateLimiter, client_ip
+from backend.routers.catalog import invalidate_catalog_cache
 from backend.routers.orders import STATUS_LABELS
 from backend.routers.payments import resolve_public_base_url
 from backend.schemas import (
@@ -260,6 +261,7 @@ def admin_update_order_status(
 
     db.commit()
     db.refresh(order)
+    invalidate_catalog_cache()
 
     return {
         "order_code": order.order_code,
@@ -291,6 +293,7 @@ def admin_update_order_payment(
         order.payment_ref = payload.payment_ref[:80]
     db.commit()
     db.refresh(order)
+    invalidate_catalog_cache()
 
     email_result = None
     if payload.send_email and payload.payment_status == "paid":
@@ -408,6 +411,7 @@ def admin_create_product(
     db.add(prod)
     db.commit()
     db.refresh(prod)
+    invalidate_catalog_cache()
     _trigger_reindex(db)
     return serialize_product(prod)
 
@@ -447,6 +451,7 @@ def admin_update_product(
 
     db.commit()
     db.refresh(prod)
+    invalidate_catalog_cache()
     _trigger_reindex(db)
     return serialize_product(prod)
 
@@ -462,6 +467,7 @@ def admin_soft_delete_product(
         raise HTTPException(status_code=404, detail="Không tìm thấy tác phẩm.")
     prod.is_active = False
     db.commit()
+    invalidate_catalog_cache()
     _trigger_reindex(db)
     return {"status": "deleted", "product_id": product_id}
 

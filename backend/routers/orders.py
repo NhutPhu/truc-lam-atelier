@@ -11,6 +11,7 @@ from backend.auth import optional_customer
 from backend.database import get_db
 from backend.models import Order, Product, Voucher
 from backend.rate_limit import RateLimiter, client_ip
+from backend.routers.catalog import invalidate_catalog_cache
 from backend.routers.payments import create_payment_url_for_order, resolve_public_base_url
 from backend.schemas import OrderCreateRequest, VoucherValidateRequest
 from backend.services.mailer import PAYMENT_STATUS_LABELS, dispatch_order_email_task
@@ -133,6 +134,7 @@ def create_order(
     db.add(order)
     db.commit()
     db.refresh(order)
+    invalidate_catalog_cache()
 
     payment_url = create_payment_url_for_order(order, request) if is_vnpay else None
     vietqr = build_vietqr_info(order.order_code, order.total, db=db) if order.payment_method == "bank" else None

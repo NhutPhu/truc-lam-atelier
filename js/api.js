@@ -37,7 +37,38 @@
     }
   }
 
+  const CATALOG_CACHE_KEY = 'truc_lam_catalog_cache_v1';
+  const CATALOG_CACHE_TTL_MS = 45000;
   let catalogPromise = null;
+
+  function applyCatalogData(remote) {
+    if (remote && Array.isArray(remote.PRODUCTS) && remote.PRODUCTS.length > 0) {
+      window.TrucLam.DATA = remote;
+      if (window.TrucLam.Store && typeof window.TrucLam.Store.refreshFromData === 'function') {
+        window.TrucLam.Store.refreshFromData();
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function readSessionCatalog() {
+    try {
+      const raw = window.sessionStorage.getItem(CATALOG_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.ts && (Date.now() - parsed.ts) < CATALOG_CACHE_TTL_MS && parsed.data) {
+        return parsed.data;
+      }
+    } catch (_e) {}
+    return null;
+  }
+
+  function writeSessionCatalog(data) {
+    try {
+      window.sessionStorage.setItem(CATALOG_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data }));
+    } catch (_e) {}
+  }
 
   async function requestJSON(path, options) {
     const opts = Object.assign({ headers: {} }, options || {});
@@ -67,13 +98,15 @@
       return Promise.resolve(window.TrucLam.DATA);
     }
     if (!catalogPromise) {
+      const cached = readSessionCatalog();
+      if (cached && applyCatalogData(cached)) {
+        catalogPromise = Promise.resolve(window.TrucLam.DATA);
+        return catalogPromise;
+      }
       catalogPromise = requestJSON('/api/catalog')
         .then(function (remote) {
-          if (remote && Array.isArray(remote.PRODUCTS) && remote.PRODUCTS.length > 0) {
-            window.TrucLam.DATA = remote;
-            if (window.TrucLam.Store && typeof window.TrucLam.Store.refreshFromData === 'function') {
-              window.TrucLam.Store.refreshFromData();
-            }
+          if (applyCatalogData(remote)) {
+            writeSessionCatalog(remote);
           }
           return window.TrucLam.DATA;
         })
