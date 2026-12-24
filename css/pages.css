@@ -115,6 +115,308 @@
   line-height: 1.4;
 }
 
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero__eyebrow,
+.hero__title,
+.hero__desc,
+.hero__actions,
+.hero__stats {
+  animation: heroRise 780ms var(--ease-gallery) both;
+}
+
+.hero__eyebrow { animation-delay: 80ms; }
+.hero__title { animation-delay: 180ms; }
+.hero__desc { animation-delay: 290ms; }
+.hero__actions { animation-delay: 390ms; }
+.hero__stats { animation-delay: 480ms; }
+
+/* --------------------------------------------------------------------------
+   HOME — 3D Scroll-Driven Bamboo-to-Product Morph Showcase
+   -------------------------------------------------------------------------- */
+.morph-section {
+  position: relative;
+  height: 255vh;
+  background-color: #181512;
+  color: var(--ink-inverse);
+  border-bottom: 1px solid rgba(231, 204, 160, 0.14);
+}
+
+.morph-sticky {
+  position: sticky;
+  top: var(--header-height);
+  height: calc(100vh - var(--header-height));
+  min-height: 580px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle 460px at 32% 52%,
+      rgba(222, 162, 86, calc(0.08 + var(--morph-glow) * 0.24)),
+      transparent 72%
+    ),
+    linear-gradient(180deg, #1B1815 0%, #15120F 100%);
+}
+
+.morph-grid {
+  display: grid;
+  grid-template-columns: 1.18fr 0.82fr;
+  align-items: center;
+  gap: clamp(1.75rem, 4vw, 4rem);
+  width: 100%;
+}
+
+.morph-stage {
+  position: relative;
+  width: 100%;
+  height: min(74vh, 610px);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(231, 204, 160, 0.16);
+  background: radial-gradient(circle at 50% 45%, rgba(62, 46, 30, 0.42), rgba(20, 17, 14, 0.85) 75%);
+  overflow: hidden;
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.36);
+}
+
+.morph-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.morph-canvas:active {
+  cursor: grabbing;
+}
+
+.morph-hud {
+  position: absolute;
+  top: 1rem;
+  left: 1.15rem;
+  right: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.morph-hud__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background-color: rgba(24, 21, 18, 0.72);
+  border: 1px solid rgba(231, 204, 160, 0.24);
+  backdrop-filter: blur(8px);
+  font-size: var(--text-xs);
+  color: #E7CCA0;
+  letter-spacing: 0.04em;
+}
+
+.morph-hud__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background-color: #E7CCA0;
+}
+
+.morph-hud__pct {
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+  color: var(--ink-inverse-soft);
+  padding: 0.32rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background-color: rgba(24, 21, 18, 0.72);
+  border: 1px solid rgba(247, 243, 236, 0.14);
+}
+
+.morph-progress-rail {
+  position: absolute;
+  left: 1.15rem;
+  right: 1.15rem;
+  bottom: 1rem;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background-color: rgba(247, 243, 236, 0.14);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.morph-progress-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #A97442, #E7CCA0);
+  will-change: transform;
+}
+
+.morph-product-card {
+  position: absolute;
+  left: 1.15rem;
+  right: 1.15rem;
+  bottom: 1.65rem;
+  display: grid;
+  grid-template-columns: 76px 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-xs);
+  background-color: rgba(255, 253, 249, 0.95);
+  color: var(--ink-primary);
+  border: 1px solid rgba(231, 204, 160, 0.45);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.38);
+  backdrop-filter: blur(12px);
+  opacity: 0;
+  transform: translateY(20px) scale(0.96);
+  pointer-events: none;
+  transition: opacity 420ms var(--ease-gallery), transform 420ms var(--ease-gallery);
+  z-index: 3;
+}
+
+.morph-product-card.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.morph-product-card__img {
+  width: 76px;
+  height: 92px;
+  object-fit: cover;
+  border-radius: var(--radius-xs);
+}
+
+.morph-product-card__meta {
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+  margin-bottom: 0.2rem;
+}
+
+.morph-product-card__title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.2;
+  color: var(--ink-primary);
+}
+
+.morph-product-card__price {
+  margin-top: 0.25rem;
+  color: var(--accent-primary);
+  font-size: var(--text-sm);
+}
+
+.morph-product-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.morph-copy__eyebrow {
+  color: #E7CCA0;
+  margin-bottom: 0.85rem;
+}
+
+.morph-copy__title {
+  color: var(--ink-inverse);
+  font-size: clamp(2rem, 3.2vw, 2.9rem);
+  margin-bottom: 0.85rem;
+}
+
+.morph-copy__title .italic-accent {
+  color: #E7CCA0;
+}
+
+.morph-copy__lead {
+  font-size: var(--text-sm);
+  color: var(--ink-inverse-soft);
+  max-width: 44ch;
+  margin-bottom: 1.75rem;
+}
+
+.morph-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.morph-step {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 0.9rem;
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid rgba(247, 243, 236, 0.12);
+  background-color: rgba(247, 243, 236, 0.03);
+  color: var(--ink-inverse-soft);
+  transition:
+    border-color var(--duration-base) var(--ease-gallery),
+    background-color var(--duration-base) var(--ease-gallery),
+    transform var(--duration-base) var(--ease-gallery);
+}
+
+.morph-step:hover {
+  border-color: rgba(231, 204, 160, 0.35);
+  background-color: rgba(231, 204, 160, 0.06);
+}
+
+.morph-step.is-active {
+  border-color: rgba(231, 204, 160, 0.6);
+  background-color: rgba(231, 204, 160, 0.11);
+  color: var(--ink-inverse);
+  transform: translateX(4px);
+}
+
+.morph-step__num {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #E7CCA0;
+}
+
+.morph-step__title {
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  color: var(--ink-inverse);
+  margin-bottom: 0.25rem;
+}
+
+.morph-step__desc {
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: var(--ink-inverse-soft);
+}
+
+.morph-scrubber {
+  display: none;
+  margin-top: 1rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--text-xs);
+  color: var(--ink-inverse-soft);
+}
+
+.morph-scrubber input[type="range"] {
+  flex: 1;
+  accent-color: #E7CCA0;
+}
+
 /* --------------------------------------------------------------------------
    HOME — 5-Category Editorial Bento Grid
    -------------------------------------------------------------------------- */
@@ -1439,6 +1741,30 @@
    RESPONSIVE BREAKPOINTS (<= 1024px, <= 768px, <= 480px)
    -------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
+  .morph-section {
+    height: auto;
+    padding-block: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .morph-sticky {
+    position: static;
+    height: auto;
+    min-height: 0;
+  }
+
+  .morph-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .morph-stage {
+    height: 440px;
+  }
+
+  .morph-scrubber {
+    display: flex;
+  }
+
   .hero__content {
     grid-template-columns: 1fr;
   }
@@ -1508,6 +1834,25 @@
 }
 
 @media (max-width: 768px) {
+  .morph-stage {
+    height: 380px;
+  }
+
+  .morph-product-card {
+    grid-template-columns: 60px 1fr;
+    gap: 0.75rem;
+  }
+
+  .morph-product-card__img {
+    width: 60px;
+    height: 74px;
+  }
+
+  .morph-product-card__actions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+
   .hero {
     min-height: 82vh;
   }

@@ -27,7 +27,7 @@ body {
   color: var(--ink-primary);
   background-color: var(--bg-canvas);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body.no-scroll {
@@ -417,6 +417,26 @@ h3 {
   min-height: 1rem;
 }
 
+/* Native Cross-Document View Transitions */
+@view-transition {
+  navigation: auto;
+}
+
+/* Scroll Progress Bar */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2.5px;
+  background: linear-gradient(90deg, var(--accent-primary), #D8A96B);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 320;
+  pointer-events: none;
+  will-change: transform;
+}
+
 /* Scroll Reveal */
 .reveal {
   opacity: 0;
@@ -427,6 +447,121 @@ h3 {
 .reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Staggered Card Entrance */
+.reveal .product-card,
+.reveal .bento-card,
+.reveal .testimonial-card {
+  transition:
+    opacity 540ms var(--ease-gallery),
+    transform 420ms var(--ease-gallery),
+    box-shadow var(--duration-base) var(--ease-gallery);
+}
+
+.reveal:not(.is-visible) .product-card,
+.reveal:not(.is-visible) .bento-card,
+.reveal:not(.is-visible) .testimonial-card {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.reveal.is-visible .product-card,
+.reveal.is-visible .bento-card,
+.reveal.is-visible .testimonial-card {
+  transition-delay: calc(var(--stagger-i) * 55ms);
+}
+
+/* 3D Perspective Tilt + Studio Warm Glare */
+.product-card,
+.bento-card,
+.testimonial-card,
+.product-gallery__main {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.product-card.is-tilting,
+.bento-card.is-tilting,
+.testimonial-card.is-tilting,
+.product-gallery__main.is-tilting {
+  transition: transform 90ms linear, box-shadow var(--duration-fast) ease;
+  transition-delay: 0ms;
+}
+
+.product-card__media::after,
+.testimonial-card::before,
+.product-gallery__main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle 260px at var(--glare-x) var(--glare-y),
+    rgba(255, 241, 214, 0.24),
+    transparent 70%
+  );
+  transition: opacity var(--duration-base) ease;
+  z-index: 1;
+}
+
+.testimonial-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.product-card.is-tilting .product-card__media::after,
+.testimonial-card.is-tilting::before,
+.product-gallery__main.is-tilting::after {
+  opacity: 1;
+}
+
+.product-card.is-tilting {
+  box-shadow: 0 22px 44px rgba(29, 27, 24, 0.14);
+}
+
+.testimonial-card.is-tilting {
+  box-shadow: 0 18px 36px rgba(29, 27, 24, 0.11);
+}
+
+/* Micro-interactions: Cart Badge Pop, Heart Pop, Fly-to-Cart */
+@keyframes cartBadgePop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.42); }
+  72% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+.icon-badge.is-popping {
+  animation: cartBadgePop 420ms var(--ease-gallery);
+}
+
+@keyframes heartPop {
+  0% { transform: scale(1); }
+  38% { transform: scale(1.3); }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+.product-card__wishlist.is-popping svg,
+.js-wishlist-toggle.is-popping svg {
+  animation: heartPop 380ms var(--ease-gallery);
+}
+
+.fly-to-cart-dot {
+  position: fixed;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+  border: 2px solid var(--accent-primary);
+  box-shadow: var(--shadow-float);
+  pointer-events: none;
+  z-index: 350;
+  transition:
+    transform 620ms cubic-bezier(0.22, 0.88, 0.32, 1),
+    opacity 620ms ease;
 }
 
 /* Reduced Motion */
@@ -443,9 +578,16 @@ h3 {
     transition-duration: 0.01ms !important;
   }
 
-  .reveal {
-    opacity: 1;
-    transform: none;
+  .reveal,
+  .reveal .product-card,
+  .reveal .bento-card,
+  .reveal .testimonial-card {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .scroll-progress {
+    display: none;
   }
 }
 

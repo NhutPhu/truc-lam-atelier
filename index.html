@@ -52,6 +52,71 @@
       </div>
     </section>
 
+    <!-- 1.5. Scroll-Driven 3D Bamboo-to-Product Morph -->
+    <section class="morph-section" id="bamboo-morph" aria-labelledby="morph-heading">
+      <div class="morph-sticky">
+        <div class="container">
+          <div class="morph-grid">
+            <div class="morph-stage">
+              <canvas id="bamboo-morph-canvas" class="morph-canvas" aria-label="Mô hình 3D chuyển đổi từ các nan tre thô thành đèn thả trần tre Vân Mây khi cuộn trang"></canvas>
+              <div class="morph-hud">
+                <span class="morph-hud__pill"><span class="morph-hud__dot" aria-hidden="true"></span><span id="morph-stage-label">Kéo để xoay 360 độ</span></span>
+                <span class="morph-hud__pct" id="morph-percent">0%</span>
+              </div>
+              <div class="morph-product-card" id="morph-product-card" aria-live="polite">
+                <img class="morph-product-card__img" src="assets/images/prod-den-van-may.jpg" alt="Đèn thả trần xoắn ốc Vân Mây hoàn thiện từ nan tre uốn xoắn" loading="lazy">
+                <div>
+                  <div class="morph-product-card__meta">Sản phẩm hoàn thiện · Thái Mỹ, Củ Chi</div>
+                  <h3 class="morph-product-card__title">Đèn thả trần xoắn ốc Vân Mây</h3>
+                  <div class="morph-product-card__price price">4.200.000₫</div>
+                </div>
+                <div class="morph-product-card__actions">
+                  <button type="button" class="btn btn-primary btn-sm js-quick-add" data-product-id="den-van-may">+ Thêm vào giỏ</button>
+                  <a href="product.html?id=den-van-may" class="btn btn-secondary btn-sm">Xem chi tiết</a>
+                </div>
+              </div>
+              <div class="morph-progress-rail" aria-hidden="true">
+                <div class="morph-progress-fill" id="morph-progress-fill"></div>
+              </div>
+            </div>
+
+            <div class="morph-copy">
+              <span class="eyebrow morph-copy__eyebrow">Chuyển động 3D theo nhịp cuộn</span>
+              <h2 class="morph-copy__title" id="morph-heading">Từ những <span class="italic-accent">nếp tre</span> đến sản phẩm hoàn thiện</h2>
+              <p class="morph-copy__lead">Cuộn xuống để quan sát 28 nan tre vót mỏng uốn xoắn dần trong không gian 3D, đan khóa bằng vòng mây rồi lên đèn thành chao đèn Vân Mây. Bạn có thể bấm giữ và kéo trực tiếp trên hình để xoay mọi góc nhìn.</p>
+              <div class="morph-steps" id="morph-steps">
+                <button type="button" class="morph-step is-active" data-morph-target="0.06">
+                  <span class="morph-step__num">01</span>
+                  <span>
+                    <span class="morph-step__title" style="display:block;">Chọn tre già và vót nan đều tay</span>
+                    <span class="morph-step__desc" style="display:block;">Tre trên 3 năm tuổi được chẻ dải, giữ đúng thớ và độ dẻo để khi uốn không gãy sợi.</span>
+                  </span>
+                </button>
+                <button type="button" class="morph-step" data-morph-target="0.52">
+                  <span class="morph-step__num">02</span>
+                  <span>
+                    <span class="morph-step__title" style="display:block;">Uốn xoắn ốc và khóa khung bằng sợi mây</span>
+                    <span class="morph-step__desc" style="display:block;">Các nan tre ôm theo đường cong xoắn ốc, nối vòng mây giữ dáng thông thoáng cho ánh sáng đi qua.</span>
+                  </span>
+                </button>
+                <button type="button" class="morph-step" data-morph-target="0.96">
+                  <span class="morph-step__num">03</span>
+                  <span>
+                    <span class="morph-step__title" style="display:block;">Lên đèn 2700K thành sản phẩm Vân Mây</span>
+                    <span class="morph-step__desc" style="display:block;">Lắp bóng LED ánh sáng vàng 2700K, kiểm tra độ khô và đóng gói 3 lớp sẵn sàng giao đến tay khách.</span>
+                  </span>
+                </button>
+              </div>
+              <label class="morph-scrubber" for="morph-range">
+                <span>Kéo xem tiến trình 3D</span>
+                <input type="range" id="morph-range" min="0" max="100" value="0" aria-label="Tiến trình biến đổi 3D từ nếp tre thành sản phẩm">
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 2. 5 Categories -->
     <section class="section" aria-labelledby="categories-heading">
       <div class="container">
@@ -216,5 +281,6 @@
   <script defer src="js/ui.js"></script>
   <script defer src="js/chatbot.js"></script>
   <script defer src="js/home.js"></script>
+  <script defer src="js/motion3d.js"></script>
 </body>
 </html>
