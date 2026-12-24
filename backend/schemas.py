@@ -1,0 +1,105 @@
+"""Pydantic v2 request and response schemas."""
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+class OrderItemInput(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    product_id: str = Field(..., min_length=1, max_length=80)
+    size_label: str = Field(default="", max_length=120)
+    finish_id: str = Field(default="", max_length=40)
+    qty: int = Field(..., ge=1, le=99)
+
+
+class VoucherValidateRequest(BaseModel):
+    code: str = Field(..., max_length=40)
+    subtotal: int = Field(..., ge=0)
+    shipping_method: Literal["standard", "crate"] = "standard"
+
+
+class OrderCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+
+    customer_name: str = Field(..., min_length=2, max_length=160)
+    customer_phone: str = Field(..., min_length=8, max_length=32)
+    customer_email: str = Field(..., min_length=5, max_length=160)
+    city: str = Field(..., min_length=2, max_length=120)
+    address: str = Field(..., min_length=5, max_length=400)
+    note: str = Field(default="", max_length=500)
+    shipping_method: Literal["standard", "crate"] = "standard"
+    payment_method: Literal["cod", "bank", "card"] = "cod"
+    voucher_code: str | None = Field(default=None, max_length=40)
+    items: list[OrderItemInput] = Field(..., min_length=1, max_length=50)
+
+    @field_validator("customer_phone")
+    @classmethod
+    def clean_phone(cls, v: str) -> str:
+        cleaned = "".join(ch for ch in v.strip() if ch not in " .-")
+        if len(cleaned) < 9:
+            raise ValueError("Số điện thoại không hợp lệ.")
+        return cleaned
+
+
+class ChatTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=1200)
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(..., min_length=1, max_length=500)
+    history: list[ChatTurn] = Field(default_factory=list, max_length=12)
+    session_id: str = Field(default="anonymous", max_length=64)
+
+    @field_validator("message")
+    @classmethod
+    def strip_message(cls, v: str) -> str:
+        s = v.strip()
+        if not s:
+            raise ValueError("Tin nhắn không được để trống.")
+        return s
+
+
+class AdminLoginRequest(BaseModel):
+    username: str = Field(..., min_length=1, max_length=64)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class OrderStatusUpdateRequest(BaseModel):
+    status: Literal["pending", "crafting", "shipping", "completed", "cancelled"]
+
+
+class AdminProductCreateRequest(BaseModel):
+    id: str | None = Field(default=None, max_length=80)
+    sku: str = Field(..., min_length=2, max_length=40)
+    name: str = Field(..., min_length=2, max_length=200)
+    category_slug: str = Field(..., min_length=2, max_length=64)
+    base_price: int = Field(..., ge=10000, le=500000000)
+    stock: int = Field(default=15, ge=0, le=9999)
+    badge: str | None = Field(default=None, max_length=40)
+    is_featured: bool = False
+    short_desc: str = Field(default="", max_length=1000)
+    dimensions: str = Field(default="Tiêu chuẩn thủ công", max_length=160)
+    image: str = Field(default="assets/images/prod-den-van-may.jpg", max_length=500)
+    spaces: list[str] = Field(default_factory=lambda: ["phong-khach", "qua-tang"])
+
+
+class AdminProductUpdateRequest(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=200)
+    base_price: int | None = Field(default=None, ge=10000, le=500000000)
+    stock: int | None = Field(default=None, ge=0, le=9999)
+    badge: str | None = None
+    is_featured: bool | None = None
+    is_active: bool | None = None
+    short_desc: str | None = Field(default=None, max_length=1000)
+    dimensions: str | None = Field(default=None, max_length=160)
+    image: str | None = Field(default=None, max_length=500)
+    spaces: list[str] | None = None
+
+
+class AISettingsUpdateRequest(BaseModel):
+    ollama_base_url: str = Field(default="", max_length=300)
+    llm_provider: Literal["auto", "ollama", "groq", "rag_only"] = "auto"
