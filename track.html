@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tra Cứu Đơn Hàng — TRÚC LÂM Atelier</title>
+  <meta name="description" content="Tra cứu trạng thái đơn hàng thủ công mỹ nghệ tre nứa theo mã đơn TL-2026-XXXX tại TRÚC LÂM Atelier.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/chatbot.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span>Tra cứu đơn hàng</span>
+        </nav>
+        <span class="eyebrow">Theo dõi hành trình tác phẩm</span>
+        <h1 style="margin-top:0.65rem;font-size:var(--text-3xl);">Tra cứu trạng thái đơn hàng</h1>
+        <p class="muted" style="margin-top:0.5rem;max-width:54ch;font-size:var(--text-sm);">Nhập mã đơn hàng do TRÚC LÂM Atelier cung cấp sau khi đặt hàng để xem tiến độ chuẩn bị, đóng kiện gỗ và vận chuyển theo thời gian thực.</p>
+      </div>
+    </section>
+
+    <section class="container">
+      <div class="track-wrap">
+        <div class="track-search-card">
+          <form id="track-form">
+            <label for="track-code-input" class="field__label">Mã đơn hàng <span>*</span></label>
+            <div class="track-search-row">
+              <input type="text" id="track-code-input" class="input" placeholder="Nhập mã đơn (VD: TL-2026-1001)" required autocomplete="off">
+              <button type="submit" class="btn btn-primary" id="track-submit-btn">Tra cứu ngay</button>
+            </div>
+          </form>
+          <div class="track-sample-codes">
+            <span>Mã đơn mẫu để thử nhanh:</span>
+            <button type="button" class="js-track-sample" data-code="TL-2026-1001">TL-2026-1001</button>
+            <button type="button" class="js-track-sample" data-code="TL-2026-1002">TL-2026-1002</button>
+            <button type="button" class="js-track-sample" data-code="TL-2026-1003">TL-2026-1003</button>
+          </div>
+        </div>
+
+        <div id="track-result" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <div id="site-overlays"></div>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/chatbot.js"></script>
+  <script defer src="js/track.js"></script>
+</body>
+</html>

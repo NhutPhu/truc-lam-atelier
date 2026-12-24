@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản Trị Hệ Thống — TRÚC LÂM Atelier</title>
+  <meta name="description" content="Trang quản trị đơn hàng, sản phẩm, nhật ký Chatbot RAG và cấu hình Local AI Ollama / Cloudflare Tunnel của TRÚC LÂM Atelier.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/chatbot.css">
+</head>
+<body>
+  <header class="admin-topbar">
+    <div class="container admin-topbar__inner">
+      <a href="index.html" class="brand-logo" style="align-items:flex-start;text-align:left;">
+        <span class="brand-logo__main" style="font-size:1.3rem;">TRÚC LÂM</span>
+        <span class="brand-logo__sub">ATELIER · ADMIN CONSOLE</span>
+      </a>
+      <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+        <a href="index.html" class="btn btn-outline-inverse btn-sm">Xem cửa hàng</a>
+        <a href="/docs" target="_blank" rel="noopener" class="btn btn-outline-inverse btn-sm">Swagger API /docs</a>
+        <button type="button" class="btn btn-accent btn-sm" id="admin-logout-btn" style="display:none;">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-bottom:4rem;">
+    <!-- Login Gate -->
+    <section id="admin-login-section">
+      <div class="admin-login-box">
+        <span class="eyebrow">Cổng quản trị Atelier</span>
+        <h1 style="font-size:2rem;margin-top:0.5rem;">Đăng nhập quản trị</h1>
+        <p class="muted" style="font-size:var(--text-xs);margin-top:0.45rem;">Tài khoản demo báo cáo: <strong>admin</strong> / mật khẩu mặc định <strong>truclam2026</strong> (hoặc biến môi trường <code>ADMIN_PASSWORD</code>).</p>
+        <form id="admin-login-form" style="display:flex;flex-direction:column;gap:1rem;margin-top:1.35rem;">
+          <div class="field">
+            <label for="admin-username" class="field__label">Tài khoản</label>
+            <input type="text" id="admin-username" class="input" value="admin" required>
+          </div>
+          <div class="field">
+            <label for="admin-password" class="field__label">Mật khẩu</label>
+            <input type="password" id="admin-password" class="input" placeholder="Nhập mật khẩu quản trị..." required>
+          </div>
+          <div class="field__error" id="admin-login-error"></div>
+          <button type="submit" class="btn btn-primary btn-full" id="admin-login-btn">Đăng nhập</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Authenticated Dashboard -->
+    <section id="admin-dashboard" style="display:none;">
+      <div class="admin-stats-grid" id="admin-stats-grid"></div>
+
+      <div class="admin-tabs" role="tablist">
+        <button type="button" class="filter-tab is-active" data-tab="orders" role="tab">Đơn hàng</button>
+        <button type="button" class="filter-tab" data-tab="products" role="tab">Sản phẩm & Tồn kho</button>
+        <button type="button" class="filter-tab" data-tab="chats" role="tab">Nhật ký Chatbot RAG</button>
+        <button type="button" class="filter-tab" data-tab="ai" role="tab">Cài đặt Local AI & Tunnel</button>
+      </div>
+
+      <!-- Tab 1: Orders -->
+      <div class="admin-panel is-active" id="panel-orders">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.75rem;">
+          <h2 style="font-size:1.6rem;">Quản lý đơn hàng</h2>
+          <select id="admin-order-filter" class="select" style="width:auto;min-width:190px;padding-block:0.5rem;">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="pending">Chờ xác nhận</option>
+            <option value="crafting">Đang chuẩn bị & đóng kiện</option>
+            <option value="shipping">Đang vận chuyển</option>
+            <option value="completed">Hoàn tất</option>
+            <option value="cancelled">Đã hủy</option>
+          </select>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Mã đơn</th>
+                <th>Khách hàng</th>
+                <th>Tác phẩm</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="admin-orders-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 2: Products -->
+      <div class="admin-panel" id="panel-products">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.75rem;">
+          <h2 style="font-size:1.6rem;">Danh mục tác phẩm (Tự đồng bộ RAG)</h2>
+          <button type="button" class="btn btn-primary btn-sm" id="open-add-product-btn">+ Thêm tác phẩm mới</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Tác phẩm</th>
+                <th>SKU</th>
+                <th>Giá gốc</th>
+                <th>Tồn kho</th>
+                <th>Hiển thị</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="admin-products-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tab 3: RAG Chat Logs -->
+      <div class="admin-panel" id="panel-chats">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:0.75rem;">
+          <h2 style="font-size:1.6rem;">Nhật ký hội thoại Chatbot RAG (30 lượt gần nhất)</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-chats-btn">Làm mới</button>
+        </div>
+        <div id="admin-chat-logs"></div>
+      </div>
+
+      <!-- Tab 4: Runtime AI & Cloudflare Tunnel Settings -->
+      <div class="admin-panel" id="panel-ai">
+        <div class="checkout-card" style="max-width:720px;">
+          <h2 style="font-size:1.6rem;margin-bottom:0.5rem;">Cấu hình Local AI (Ollama) & Cloudflare Tunnel</h2>
+          <p class="muted" style="font-size:var(--text-sm);margin-bottom:1.25rem;">Trước giờ thuyết trình, bật Ollama trên laptop RTX 4060 rồi chạy <code>cloudflared tunnel --url http://localhost:11434</code>, dán URL <code>https://...trycloudflare.com</code> vào đây để kết nối ngay mà không cần redeploy Render.</p>
+
+          <div id="admin-rag-health-box" style="padding:0.9rem 1.1rem;background:var(--bg-surface);border-radius:var(--radius-xs);font-size:var(--text-xs);margin-bottom:1.25rem;"></div>
+
+          <form id="admin-ai-form" style="display:flex;flex-direction:column;gap:1rem;">
+            <div class="field">
+              <label for="ai-provider-select" class="field__label">Chế độ LLM ưu tiên</label>
+              <select id="ai-provider-select" class="select">
+                <option value="auto">Tự động (Ollama Local/Tunnel → Groq Free → RAG nội bộ)</option>
+                <option value="ollama">Ưu tiên Local AI (Ollama)</option>
+                <option value="groq">Ưu tiên Cloud Free (Groq)</option>
+                <option value="rag_only">Chỉ dùng RAG nội bộ (0₫ không cần LLM)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="ai-ollama-url" class="field__label">Ollama Base URL (Local hoặc Cloudflare Quick Tunnel)</label>
+              <input type="url" id="ai-ollama-url" class="input" placeholder="http://127.0.0.1:11434 hoặc https://xxx.trycloudflare.com">
+              <span class="muted" style="font-size:var(--text-xs);">Chỉ cho phép <code>http://127.0.0.1:*</code>, <code>http://localhost:*</code> hoặc <code>https://*.trycloudflare.com</code> để bảo mật chống SSRF.</span>
+            </div>
+            <div class="field__error" id="admin-ai-feedback"></div>
+            <div>
+              <button type="submit" class="btn btn-accent" id="admin-ai-save-btn">Lưu & Đồng bộ Vector RAG</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add / Edit Product Modal -->
+  <div class="admin-modal-backdrop" id="product-modal-backdrop" role="dialog" aria-modal="true" aria-label="Thêm hoặc sửa tác phẩm">
+    <div class="admin-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;">
+        <h2 id="product-modal-title" style="font-size:1.6rem;">Thêm tác phẩm mới</h2>
+        <button type="button" class="btn-icon" id="close-product-modal" aria-label="Đóng">✕</button>
+      </div>
+      <form id="admin-product-form" style="display:flex;flex-direction:column;gap:0.9rem;">
+        <input type="hidden" id="pm-id">
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="pm-name" class="field__label">Tên tác phẩm <span>*</span></label>
+            <input type="text" id="pm-name" class="input" required>
+          </div>
+          <div class="field">
+            <label for="pm-sku" class="field__label">Mã SKU <span>*</span></label>
+            <input type="text" id="pm-sku" class="input" placeholder="TL-DEN-04" required>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="pm-category" class="field__label">Danh mục <span>*</span></label>
+            <select id="pm-category" class="select">
+              <option value="den-dieu-khac">Đèn Điêu Khắc Mây Tre</option>
+              <option value="binh-tuong-tre">Bình & Tác Phẩm Uốn Tre</option>
+              <option value="khay-tra-ban-an">Khay Trà & Đồ Bàn Ăn</option>
+              <option value="tranh-decor-tuong">Tranh Đan Nổi & Decor Tường</option>
+              <option value="gio-don-noi-that">Giỏ & Đôn Nội Thất</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pm-badge" class="field__label">Nhãn nổi bật</label>
+            <select id="pm-badge" class="select">
+              <option value="">Không có</option>
+              <option value="Mới">Mới</option>
+              <option value="Bán chạy">Bán chạy</option>
+              <option value="Giới hạn">Giới hạn</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="pm-price" class="field__label">Giá gốc (VNĐ) <span>*</span></label>
+            <input type="number" id="pm-price" class="input" min="10000" step="10000" required>
+          </div>
+          <div class="field">
+            <label for="pm-stock" class="field__label">Tồn kho <span>*</span></label>
+            <input type="number" id="pm-stock" class="input" min="0" max="9999" value="15" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pm-dimensions" class="field__label">Kích thước</label>
+          <input type="text" id="pm-dimensions" class="input" placeholder="Ø 50 × C 40 cm">
+        </div>
+        <div class="field">
+          <label for="pm-image-preset" class="field__label">Chọn ảnh studio có sẵn</label>
+          <select id="pm-image-preset" class="select">
+            <option value="assets/images/prod-den-van-may.jpg">Đèn Vân Mây (Studio)</option>
+            <option value="assets/images/prod-den-anh-truc.jpg">Đèn Ánh Trúc (Studio)</option>
+            <option value="assets/images/prod-den-ken-sang.jpg">Đèn Kén Sáng (Studio)</option>
+            <option value="assets/images/prod-binh-luc-binh.jpg">Bình Lục Bình Tre (Studio)</option>
+            <option value="assets/images/prod-tuong-dong-chay.jpg">Tượng Dòng Chảy (Studio)</option>
+            <option value="assets/images/prod-binh-dong-giao.jpg">Bình Đông Giao (Studio)</option>
+            <option value="assets/images/prod-khay-tinh-tam.jpg">Khay Trà Tĩnh Tâm (Studio)</option>
+            <option value="assets/images/prod-bat-hoang-hon.jpg">Bát Sơn Mài Hoàng Hôn (Studio)</option>
+            <option value="assets/images/prod-dia-nhat-nguyet.jpg">Bộ 5 Đĩa Nhật Nguyệt (Studio)</option>
+            <option value="assets/images/prod-tranh-song-lua.jpg">Tranh 3D Sóng Lúa (Studio)</option>
+            <option value="assets/images/prod-don-phu-vinh.jpg">Đôn Phú Vinh (Studio)</option>
+            <option value="assets/images/prod-gio-an-nhien.jpg">Giỏ An Nhiên (Studio)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="pm-image-url" class="field__label">Hoặc dán URL ảnh ngoài (https://...)</label>
+          <input type="text" id="pm-image-url" class="input" placeholder="Để trống nếu dùng ảnh studio đã chọn phía trên">
+        </div>
+        <div class="field">
+          <label for="pm-desc" class="field__label">Mô tả ngắn (đưa thẳng vào bộ nhớ RAG)</label>
+          <textarea id="pm-desc" class="textarea" rows="3"></textarea>
+        </div>
+        <div class="field__error" id="pm-error"></div>
+        <div style="display:flex;justify-content:flex-end;gap:0.75rem;margin-top:0.5rem;">
+          <button type="button" class="btn btn-secondary btn-sm" id="cancel-product-modal">Hủy</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="save-product-btn">Lưu tác phẩm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/admin.js"></script>
+</body>
+</html>
