@@ -1,5 +1,8 @@
 (function () {
-  document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener('DOMContentLoaded', async function () {
+    if (window.TrucLam.API) {
+      await window.TrucLam.API.loadCatalog();
+    }
     const DATA = window.TrucLam.DATA;
     const Store = window.TrucLam.Store;
     const UI = window.TrucLam.UI;

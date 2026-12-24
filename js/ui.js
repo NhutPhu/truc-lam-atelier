@@ -26,11 +26,19 @@
     const Store = window.TrucLam.Store;
     const wishActive = Store.isWishlisted(product.id);
     const cat = Store.getCategoryBySlug(product.category);
+    const outOfStock = typeof product.stock === 'number' && product.stock <= 0;
     const swatches = product.finishes.map(function (fId) {
       const fin = Store.getFinishById(fId);
       if (!fin) return '';
       return '<span class="swatch-dot" style="background-color:' + fin.hex + '" title="' + Store.escapeHTML(fin.name) + '"></span>';
     }).join('');
+
+    const badges = [];
+    if (outOfStock) {
+      badges.push('<span class="badge badge--out-of-stock">Tạm hết hàng</span>');
+    } else if (product.badge) {
+      badges.push('<span class="' + badgeClass(product.badge) + '">' + Store.escapeHTML(product.badge) + '</span>');
+    }
 
     return (
       '<article class="product-card" data-product-id="' + Store.escapeHTML(product.id) + '">' +
@@ -38,14 +46,14 @@
           '<a href="product.html?id=' + encodeURIComponent(product.id) + '" aria-label="Xem ' + Store.escapeHTML(product.name) + '">' +
             '<img src="' + Store.escapeHTML(product.image) + '" alt="' + Store.escapeHTML(product.name) + '" loading="lazy">' +
           '</a>' +
-          (product.badge
-            ? '<div class="product-card__badges"><span class="' + badgeClass(product.badge) + '">' + Store.escapeHTML(product.badge) + '</span></div>'
+          (badges.length
+            ? '<div class="product-card__badges">' + badges.join('') + '</div>'
             : '') +
           '<button type="button" class="product-card__wishlist js-wishlist-toggle' + (wishActive ? ' is-active' : '') + '" data-product-id="' + Store.escapeHTML(product.id) + '" aria-label="' + (wishActive ? 'Bỏ yêu thích' : 'Lưu vào yêu thích') + '">' +
             ICONS.heart +
           '</button>' +
           '<div class="product-card__actions">' +
-            '<button type="button" class="product-card__quick-add js-quick-add" data-product-id="' + Store.escapeHTML(product.id) + '">+ Thêm vào giỏ</button>' +
+            '<button type="button" class="product-card__quick-add js-quick-add" data-product-id="' + Store.escapeHTML(product.id) + '"' + (outOfStock ? ' disabled' : '') + '>' + (outOfStock ? 'Tạm hết hàng' : '+ Thêm vào giỏ') + '</button>' +
             '<a href="product.html?id=' + encodeURIComponent(product.id) + '" class="product-card__quick-view">Chi tiết</a>' +
           '</div>' +
         '</div>' +
@@ -81,7 +89,7 @@
           '<nav class="nav-desktop" aria-label="Điều hướng chính">' +
             '<a href="index.html" class="nav-link' + (activeNav === 'home' ? ' is-active' : '') + '">Trang chủ</a>' +
             '<a href="shop.html" class="nav-link' + (activeNav === 'shop' ? ' is-active' : '') + '">Bộ sưu tập</a>' +
-            '<a href="shop.html?category=den-dieu-khac" class="nav-link">Đèn điêu khắc</a>' +
+            '<a href="track.html" class="nav-link' + (activeNav === 'track' ? ' is-active' : '') + '">Tra cứu đơn</a>' +
             '<a href="index.html#craft-story" class="nav-link">Làng nghề</a>' +
           '</nav>' +
           '<a href="index.html" class="brand-logo" aria-label="TRÚC LÂM Atelier — Trang chủ">' +
@@ -137,11 +145,11 @@
             '<div>' +
               '<h3 class="footer-col__title">Dịch vụ Atelier</h3>' +
               '<ul class="footer-links">' +
+                '<li><a href="track.html">Tra cứu trạng thái đơn hàng</a></li>' +
                 '<li><a href="index.html#lookbook">Không gian Lookbook</a></li>' +
                 '<li><a href="index.html#craft-story">Quy trình hun tre 14 ngày</a></li>' +
-                '<li><a href="checkout.html">Đóng kiện gỗ & Vận chuyển</a></li>' +
-                '<li><a href="shop.html">Bảo hành mối mọt 24 tháng</a></li>' +
-                '<li><a href="shop.html">Chế tác riêng cho KTS & Resort</a></li>' +
+                '<li><a href="admin.html">Quản trị viên (Admin Demo)</a></li>' +
+                '<li><a href="/docs" target="_blank" rel="noopener">Tài liệu API (Swagger)</a></li>' +
               '</ul>' +
             '</div>' +
             '<div>' +
@@ -186,7 +194,9 @@
               return '<a href="shop.html?category=' + encodeURIComponent(c.slug) + '" class="mobile-nav-link">' + Store.escapeHTML(c.shortName) + '</a>';
             }).join('') +
             '<a href="index.html#craft-story" class="mobile-nav-link js-close-overlays">Câu chuyện làng nghề</a>' +
+            '<a href="track.html" class="mobile-nav-link">Tra cứu đơn hàng</a>' +
             '<a href="checkout.html" class="mobile-nav-link">Thanh toán</a>' +
+            '<a href="admin.html" class="mobile-nav-link">Quản trị viên</a>' +
           '</nav>' +
         '</div>' +
       '</aside>' +
@@ -517,9 +527,14 @@
 
       const quickAdd = target.closest('.js-quick-add');
       if (quickAdd) {
+        if (quickAdd.disabled) return;
         const pid = quickAdd.getAttribute('data-product-id');
         const p = Store.getProductById(pid);
         if (p) {
+          if (typeof p.stock === 'number' && p.stock <= 0) {
+            showToast('"' + p.name + '" hiện đang tạm hết hàng', 'error');
+            return;
+          }
           Store.addToCart({ productId: pid, qty: 1 });
           showToast('Đã thêm "' + p.name + '" vào giỏ hàng', 'success');
           openCart();
@@ -629,6 +644,9 @@
     bindGlobalEvents();
     updateBadgesAndDrawers();
     initRevealObserver();
+    if (window.TrucLam.Chatbot && activeNav !== 'admin') {
+      window.TrucLam.Chatbot.init();
+    }
   }
 
   window.TrucLam.UI = {

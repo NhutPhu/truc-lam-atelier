@@ -1,8 +1,12 @@
 (function () {
-  document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener('DOMContentLoaded', async function () {
+    if (window.TrucLam.API) {
+      await window.TrucLam.API.loadCatalog();
+    }
     const DATA = window.TrucLam.DATA;
     const Store = window.TrucLam.Store;
     const UI = window.TrucLam.UI;
+    const API = window.TrucLam.API;
 
     UI.init('checkout');
 
@@ -128,7 +132,7 @@
       }
     }
 
-    function applyVoucher(rawCode) {
+    async function applyVoucher(rawCode) {
       const code = String(rawCode || '').trim().toUpperCase();
       if (!code) {
         appliedVoucherCode = null;
@@ -136,7 +140,30 @@
         renderCheckout();
         return;
       }
-      const voucher = DATA.VOUCHERS[code];
+
+      if (API && API.isHTTP()) {
+        try {
+          const res = await API.validateVoucher({
+            code: code,
+            subtotal: Store.getCartSubtotal(),
+            shipping_method: selectedShipping
+          });
+          if (!res.valid) {
+            appliedVoucherCode = null;
+            renderVoucherFeedback(res.message || ('Mã "' + code + '" không hợp lệ.'), false);
+          } else {
+            appliedVoucherCode = res.code;
+            if (voucherInput) voucherInput.value = res.code;
+            renderVoucherFeedback(res.message, true);
+          }
+          renderCheckout();
+          return;
+        } catch (_err) {
+          // Fall back to local validation if backend unavailable
+        }
+      }
+
+      const voucher = Object.prototype.hasOwnProperty.call(DATA.VOUCHERS, code) ? DATA.VOUCHERS[code] : null;
       if (!voucher) {
         appliedVoucherCode = null;
         renderVoucherFeedback('Mã "' + code + '" không hợp lệ hoặc đã hết hạn.', false);
@@ -261,6 +288,7 @@
           '<div><dt>Tổng thanh toán</dt><dd class="price" style="font-weight:600;color:var(--accent-primary);">' + Store.formatVND(order.totals.total) + '</dd></div>' +
         '</dl>' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:0.85rem;">' +
+          '<a href="track.html?code=' + encodeURIComponent(order.orderCode) + '" class="btn btn-accent">Tra cứu trạng thái đơn</a>' +
           '<a href="index.html" class="btn btn-primary">Quay về Trang chủ</a>' +
           '<a href="shop.html" class="btn btn-secondary">Tiếp tục thưởng lãm</a>' +
         '</div>';
@@ -272,7 +300,7 @@
     }
 
     if (formEl) {
-      formEl.addEventListener('submit', function (e) {
+      formEl.addEventListener('submit', async function (e) {
         e.preventDefault();
         const customer = validateForm();
         if (!customer) {
@@ -280,17 +308,72 @@
           return;
         }
 
-        const randNum = Math.floor(1000 + Math.random() * 9000);
-        const order = {
-          orderCode: 'TL-2026-' + randNum,
-          createdAt: new Date().toISOString(),
-          customer: customer,
-          shipping: selectedShipping,
-          payment: selectedPayment,
-          voucher: appliedVoucherCode,
-          items: Store.getCart(),
-          totals: computeTotals()
-        };
+        const submitBtn = document.getElementById('submit-order-btn');
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Đang tạo đơn hàng...';
+        }
+
+        const cartItems = Store.getCart();
+        let order = null;
+
+        if (API && API.isHTTP()) {
+          try {
+            const apiRes = await API.createOrder({
+              customer_name: customer.name,
+              customer_phone: customer.phone,
+              customer_email: customer.email,
+              city: customer.city,
+              address: customer.address,
+              note: customer.note,
+              shipping_method: selectedShipping,
+              payment_method: selectedPayment,
+              voucher_code: appliedVoucherCode,
+              items: cartItems.map(function (it) {
+                return {
+                  product_id: it.productId,
+                  size_label: it.sizeLabel,
+                  finish_id: it.finishId,
+                  qty: it.qty
+                };
+              })
+            });
+            order = {
+              orderCode: apiRes.order_code,
+              createdAt: apiRes.created_at,
+              customer: apiRes.customer,
+              shipping: apiRes.shipping_method,
+              payment: apiRes.payment_method,
+              voucher: apiRes.voucher_code,
+              items: apiRes.items,
+              totals: apiRes.totals
+            };
+          } catch (err) {
+            if (err && err.status && err.status >= 400 && err.status < 500) {
+              UI.showToast(err.message || 'Không thể tạo đơn hàng.', 'error');
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Hoàn tất đặt hàng';
+              }
+              return;
+            }
+            // Network error -> fallback to local offline mock below
+          }
+        }
+
+        if (!order) {
+          const randNum = Math.floor(1000 + Math.random() * 9000);
+          order = {
+            orderCode: 'TL-2026-' + randNum,
+            createdAt: new Date().toISOString(),
+            customer: customer,
+            shipping: selectedShipping,
+            payment: selectedPayment,
+            voucher: appliedVoucherCode,
+            items: cartItems,
+            totals: computeTotals()
+          };
+        }
 
         orderCompleted = true;
         Store.saveLastOrder(order);

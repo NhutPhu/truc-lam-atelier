@@ -1,5 +1,8 @@
 (function () {
-  document.addEventListener('DOMContentLoaded', function () {
+  document.addEventListener('DOMContentLoaded', async function () {
+    if (window.TrucLam.API) {
+      await window.TrucLam.API.loadCatalog();
+    }
     const DATA = window.TrucLam.DATA;
     const Store = window.TrucLam.Store;
     const UI = window.TrucLam.UI;
@@ -48,6 +51,7 @@
     if (rootEl) {
       const wishActive = Store.isWishlisted(product.id);
       const initialFinish = Store.getFinishById(selectedFinishId);
+      const outOfStock = typeof product.stock === 'number' && product.stock <= 0;
 
       const thumbsHTML = product.gallery.map(function (src, idx) {
         return (
@@ -116,15 +120,15 @@
 
             '<div class="purchase-row">' +
               '<div class="qty-stepper" aria-label="Chọn số lượng">' +
-                '<button type="button" id="qty-minus" aria-label="Giảm số lượng">−</button>' +
+                '<button type="button" id="qty-minus" aria-label="Giảm số lượng"' + (outOfStock ? ' disabled' : '') + '>−</button>' +
                 '<span id="qty-value">1</span>' +
-                '<button type="button" id="qty-plus" aria-label="Tăng số lượng">+</button>' +
+                '<button type="button" id="qty-plus" aria-label="Tăng số lượng"' + (outOfStock ? ' disabled' : '') + '>+</button>' +
               '</div>' +
-              '<button type="button" class="btn btn-primary" id="add-to-cart-btn">Thêm vào giỏ hàng</button>' +
+              '<button type="button" class="btn btn-primary" id="add-to-cart-btn"' + (outOfStock ? ' disabled' : '') + '>' + (outOfStock ? 'Tạm hết hàng' : 'Thêm vào giỏ hàng') + '</button>' +
               '<button type="button" class="btn btn-secondary js-wishlist-toggle' + (wishActive ? ' is-active' : '') + '" data-product-id="' + Store.escapeHTML(product.id) + '" aria-label="' + (wishActive ? 'Bỏ yêu thích' : 'Lưu vào yêu thích') + '">' + UI.ICONS.heart + '</button>' +
             '</div>' +
 
-            '<button type="button" class="btn btn-accent btn-full" id="buy-now-btn">Mua ngay · Thanh toán nhanh</button>' +
+            '<button type="button" class="btn btn-accent btn-full" id="buy-now-btn"' + (outOfStock ? ' disabled' : '') + '>' + (outOfStock ? 'Hiện tạm hết hàng trong xưởng' : 'Mua ngay · Thanh toán nhanh') + '</button>' +
 
             '<div class="artisan-highlight">' +
               '<div>' +

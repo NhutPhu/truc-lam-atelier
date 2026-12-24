@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Validate HTML pages, local script/CSS/image references, duplicate IDs, and zero fetch() constraint."""
+"""Validate HTML pages, local script/CSS/image references, duplicate IDs, and API/offline script rules."""
 import os
-import re
 import sys
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ALLOWED_FETCH_SCRIPTS = {"js/api.js", "js/chatbot.js", "js/track.js", "js/admin.js"}
 
 
 class PageChecker(HTMLParser):
@@ -29,7 +29,7 @@ def fail(msg):
     sys.exit(1)
 
 
-def validate_page(filename, required_ids):
+def validate_page(filename, required_ids, required_refs):
     path = os.path.join(ROOT, filename)
     if not os.path.isfile(path):
         fail(f"Missing HTML file: {filename}")
@@ -39,7 +39,6 @@ def validate_page(filename, required_ids):
     parser = PageChecker()
     parser.feed(html)
 
-    # Duplicate ID check
     seen = set()
     dups = set()
     for i in parser.ids:
@@ -53,35 +52,60 @@ def validate_page(filename, required_ids):
         if req_id not in seen:
             fail(f"{filename} missing required element id='{req_id}'")
 
-    # Local asset/script/css existence check
+    clean_refs = set()
     for ref in parser.refs:
         if ref.startswith("http://") or ref.startswith("https://") or ref.startswith("data:"):
             continue
         clean_ref = ref.split("?")[0].split("#")[0]
+        clean_refs.add(clean_ref)
         full = os.path.join(ROOT, clean_ref)
         if not os.path.isfile(full):
             fail(f"{filename} references missing local file: {ref}")
 
-    # Check linked local JS has no fetch(
-    for ref in parser.refs:
-        if ref.endswith(".js") and not ref.startswith("http"):
+    for req_ref in required_refs:
+        if req_ref not in clean_refs:
+            fail(f"{filename} missing required asset/script: {req_ref}")
+
+    for ref in clean_refs:
+        if ref.endswith(".js") and ref not in ALLOWED_FETCH_SCRIPTS:
             with open(os.path.join(ROOT, ref), "r", encoding="utf-8") as jf:
                 if "fetch(" in jf.read():
-                    fail(f"{ref} contains forbidden fetch()")
+                    fail(f"{ref} contains forbidden fetch() (only HTTP API client modules may call fetch)")
 
 
 def main():
-    targets = sys.argv[1:] or ["index.html"]
+    targets = sys.argv[1:] or ["index.html", "shop.html", "product.html", "checkout.html"]
     specs = {
-        "index.html": ["site-header", "site-footer", "site-overlays", "bento-categories", "featured-grid", "lookbook-stage", "craft-story", "testimonials-grid"],
-        "shop.html": ["site-header", "site-footer", "site-overlays", "shop-sidebar", "shop-grid", "shop-search", "shop-sort", "active-chips"],
-        "product.html": ["site-header", "site-footer", "site-overlays", "product-detail-root", "product-lightbox", "related-grid"],
-        "checkout.html": ["site-header", "site-footer", "site-overlays", "checkout-form", "checkout-summary", "order-confirmation", "checkout-empty"],
+        "index.html": (
+            ["site-header", "site-footer", "site-overlays", "bento-categories", "featured-grid", "lookbook-stage", "craft-story", "testimonials-grid"],
+            ["css/chatbot.css", "js/api.js", "js/chatbot.js"],
+        ),
+        "shop.html": (
+            ["site-header", "site-footer", "site-overlays", "shop-sidebar", "shop-grid", "shop-search", "shop-sort", "active-chips"],
+            ["css/chatbot.css", "js/api.js", "js/chatbot.js"],
+        ),
+        "product.html": (
+            ["site-header", "site-footer", "site-overlays", "product-detail-root", "product-lightbox", "related-grid"],
+            ["css/chatbot.css", "js/api.js", "js/chatbot.js"],
+        ),
+        "checkout.html": (
+            ["site-header", "site-footer", "site-overlays", "checkout-form", "checkout-summary", "order-confirmation", "checkout-empty"],
+            ["css/chatbot.css", "js/api.js", "js/chatbot.js"],
+        ),
+        "track.html": (
+            ["site-header", "site-footer", "site-overlays", "track-form", "track-result"],
+            ["css/chatbot.css", "js/api.js", "js/chatbot.js", "js/track.js"],
+        ),
+        "admin.html": (
+            ["admin-login-section", "admin-dashboard", "admin-stats-grid", "admin-orders-tbody", "admin-products-tbody", "admin-chat-logs", "admin-ai-form"],
+            ["css/chatbot.css", "js/api.js", "js/admin.js"],
+        ),
     }
     for t in targets:
         if t not in specs:
             fail(f"Unknown target page: {t}")
-        validate_page(t, specs[t])
+        req_ids, req_refs = specs[t]
+        validate_page(t, req_ids, req_refs)
     print(f"PASS: Validated HTML structure & local assets for {', '.join(targets)}.")
 
 
